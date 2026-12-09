@@ -37,7 +37,10 @@ const TonalScene = lazy(() =>
 export function HomePage(): ReactElement {
   return (
     <>
-      <main>
+      <a href="#main-content" className="skip-link">
+        Skip to content
+      </a>
+      <main id="main-content">
         <Suspense fallback={<div aria-hidden className="fixed inset-0 -z-10 bg-paper" />}>
           <TonalScene>
             <TopBar />

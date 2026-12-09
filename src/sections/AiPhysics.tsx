@@ -3,6 +3,7 @@ import { Band, type Surface } from '@/components/ui/Band';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { EntryCard } from '@/components/ui/EntryCard';
 import { getPublishedCaseStudies } from '@/content/case-studies';
+import { countLabel } from '@/lib/count-label';
 
 interface AiPhysicsProps {
   surface?: Surface;
@@ -15,7 +16,7 @@ export function AiPhysics({ surface = 'scene' }: AiPhysicsProps): ReactElement {
   return (
     <Band id="ai-physics" ariaLabel="AI and physics" tone="night" surface={surface}>
       <SectionHeader
-        eyebrow="SECTOR 03 · CORE TELEMETRY · 3 STUDIES"
+        eyebrow={`SECTOR 03 · CORE TELEMETRY · ${countLabel(studies.length, 'STUDY', 'STUDIES')}`}
         title="Core Telemetry: Where the Thinking Shows"
         intro="Problem → Approach → Result. Long-form case studies open as their own routes."
       />

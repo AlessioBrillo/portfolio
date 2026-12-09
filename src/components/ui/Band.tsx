@@ -52,7 +52,7 @@ export function Band({
       id={id}
       aria-label={ariaLabel}
       className={cn(
-        'scroll-mt-16 px-6 py-[var(--space-section)]',
+        'relative scroll-mt-16 px-6 py-[var(--space-section)]',
         background,
         text,
         'border-y',
@@ -60,7 +60,12 @@ export function Band({
       )}
       style={style}
     >
-      <div className="mx-auto max-w-page grid-blueprint">{children}</div>
+      {/* Decorative 12-column blueprint, never a layout container (ADR-0029).
+          `currentColor` follows the live scene tone through the crossfade. */}
+      <div aria-hidden className="blueprint-lines" />
+      {/* Right gutter at xl+ is reserved for the altitude gauge so the fixed
+          instrument can never sit on top of a line of text. */}
+      <div className="relative z-10 mx-auto w-full max-w-page min-w-0 xl:pr-32">{children}</div>
     </section>
   );
 }

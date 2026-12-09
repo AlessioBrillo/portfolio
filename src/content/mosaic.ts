@@ -29,6 +29,12 @@ const MOSAIC_ENTRIES: readonly MosaicEntry[] = [
   },
   { id: 'tennis', title: 'Tennis', line: 'Discipline on the court.', href: '#sky-sport' },
   { id: 'mtb', title: 'MTB', line: 'Lines down the mountain.', href: '#sky-sport' },
+  {
+    id: 'archive',
+    title: 'The Archive',
+    line: 'Every study, project and detour in one place.',
+    href: '/archive',
+  },
 ];
 
 /** The curated mosaic entries, as an immutable snapshot. */

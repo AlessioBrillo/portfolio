@@ -22,9 +22,15 @@ describe('Who', () => {
     }
   });
 
-  it('renders the portrait slot with its honest placeholder label', () => {
+  it('renders a real portrait when one exists, otherwise an identity plate', () => {
     render(<Who />);
-    expect(screen.getByText(getWhoPortrait().alt)).toBeInTheDocument();
+    const portrait = getWhoPortrait();
+    if (portrait.src) {
+      expect(screen.getByRole('img', { name: portrait.alt })).toBeInTheDocument();
+    } else {
+      expect(screen.getByText(/IDENTITY · 01/i)).toBeInTheDocument();
+      expect(document.body.textContent).not.toMatch(/photo pending/i);
+    }
   });
 
   it('uses the night muted tone for statements when the scene is on night', () => {

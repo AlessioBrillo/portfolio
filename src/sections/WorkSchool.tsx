@@ -3,6 +3,7 @@ import { Band, type Surface } from '@/components/ui/Band';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { EntryCard } from '@/components/ui/EntryCard';
 import { getProjectEntries } from '@/content/projects';
+import { countLabel } from '@/lib/count-label';
 
 interface WorkSchoolProps {
   surface?: Surface;
@@ -15,7 +16,7 @@ export function WorkSchool({ surface = 'scene' }: WorkSchoolProps): ReactElement
   return (
     <Band id="work-school" ariaLabel="Work and school" tone="night" surface={surface}>
       <SectionHeader
-        eyebrow="SECTOR 04 · OPERATIONAL LOG · 2 ENTRIES"
+        eyebrow={`SECTOR 04 · OPERATIONAL LOG · ${countLabel(entries.length, 'ENTRY', 'ENTRIES')}`}
         title="Operational Log: Projects That Enlarge"
         intro="Built end to end, from the first commit to the deploy that proves it."
       />

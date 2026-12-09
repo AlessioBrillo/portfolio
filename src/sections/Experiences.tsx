@@ -4,6 +4,7 @@ import { Band, type Surface } from '@/components/ui/Band';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SCENE_SOFT_TEXT, useSceneTone } from '@/components/ascent/tone-context';
 import { getExperienceEntries } from '@/content/experiences';
+import { countLabel } from '@/lib/count-label';
 
 interface ExperiencesProps {
   surface?: Surface;
@@ -12,15 +13,16 @@ interface ExperiencesProps {
 /** 06 — Curated storytelling; "dig deeper" opens the chronological archive (ADR-0019). */
 export function Experiences({ surface = 'scene' }: ExperiencesProps): ReactElement {
   const { softTone } = useSceneTone();
+  const entries = getExperienceEntries();
   return (
     <Band id="experiences" ariaLabel="Experiences" tone="paper" surface={surface}>
       <SectionHeader
-        eyebrow="SECTOR 06 · ARCHIVE ACCESS · N RECORDS"
+        eyebrow={`SECTOR 06 · ARCHIVE ACCESS · ${countLabel(entries.length, 'RECORD')}`}
         title="Archive: Curated Storytelling"
         intro="What I choose to show, told short — the archive holds the full record."
       />
       <ol className="mt-12 flex list-none flex-col divide-y divide-ink/10 p-0">
-        {getExperienceEntries().map((entry) => (
+        {entries.map((entry) => (
           <li key={entry.id} className="flex flex-col gap-1 py-6 sm:flex-row sm:gap-6">
             {entry.year ? (
               <span
