@@ -1,4 +1,4 @@
-import { act, render } from '@testing-library/react';
+import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToneProvider } from '@/components/ascent/ToneProvider';
 import { TopBar } from '@/components/navigation/TopBar';
@@ -159,5 +159,30 @@ describe('TopBar', () => {
     const header = container.querySelector('header')!;
     expect(header.className).toContain('bg-night/70');
     expect(header.className).toContain('text-phosphor');
+  });
+
+  it('opens and closes the mobile menu and handles keyboard navigation', () => {
+    const { getByRole, queryByRole } = render(<TopBar />);
+    const toggle = getByRole('button', { name: /open navigation/i });
+    fireEvent.click(toggle);
+    expect(getByRole('dialog', { name: /navigation/i })).toBeInTheDocument();
+
+    // Press Escape to close
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(queryByRole('dialog', { name: /navigation/i })).not.toBeInTheDocument();
+
+    // Reopen and test tab trapping
+    fireEvent.click(toggle);
+    const dialog = getByRole('dialog', { name: /navigation/i });
+    expect(dialog).toBeInTheDocument();
+
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
+    fireEvent.keyDown(document, { key: 'Tab', shiftKey: false });
+    fireEvent.keyDown(document, { key: 'ArrowDown' }); // non-tab key
+
+    // Close via menu item click
+    const aboutLink = dialog.querySelectorAll('a')[0]!;
+    fireEvent.click(aboutLink);
+    expect(queryByRole('dialog', { name: /navigation/i })).not.toBeInTheDocument();
   });
 });

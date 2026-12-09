@@ -1,25 +1,28 @@
 /*
  * Blueprint Grid System — Industrial Brutalist Layout
- * Visible compartmentalization via CSS Grid with 1px gap trick
+ *
+ * The 12-column blueprint is a *decorative overlay*, never a layout container
+ * (ADR-0029). An earlier revision used `.grid-blueprint` as the wrapper around
+ * every band's children; because `display: grid` auto-placed each child into a
+ * single column, sections collapsed to ~20px and overflowed. The lines are now
+ * a pointer-transparent layer painted with `currentColor`, so they follow the
+ * live scene tone through every crossfade (ADR-0011) and cannot affect flow.
  */
 
-/* Grid container utility */
-.grid-blueprint {
-  display: grid;
-  grid-template-columns: repeat(var(--grid-columns), 1fr);
-  gap: var(--grid-gap);
-  background-color: var(--color-hairline-light);
+.blueprint-lines {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: linear-gradient(to right, currentColor 1px, transparent 1px);
+  background-size: calc(100% / var(--grid-columns)) 100%;
 }
 
-@media (prefers-color-scheme: dark) {
-  .grid-blueprint {
-    background-color: var(--color-hairline-dark);
+@media (min-width: 768px) {
+  .blueprint-lines {
+    display: block;
   }
-}
-
-/* Grid child — each cell gets contrasting background for visible lines */
-.grid-blueprint > * {
-  background-color: inherit;
 }
 
 /* Explicit column spans for common patterns */

@@ -45,10 +45,6 @@ export function AltitudeGauge(): ReactElement {
     () => ({ width: `${Math.round(progress * 100)}%` }),
     [progress],
   );
-  const gridTemplateStyle = useMemo(
-    () => ({ gridTemplateColumns: 'repeat(var(--grid-columns), 1fr)' }),
-    [],
-  );
   const altitudeFillStyle = useMemo(
     () => ({ height: `${Math.round(altitude * 100)}%` }),
     [altitude],
@@ -59,18 +55,14 @@ export function AltitudeGauge(): ReactElement {
       <div
         aria-hidden
         data-testid="gauge-progress-bar"
-        className={cn('fixed inset-x-0 top-0 z-40 h-1 border-b md:hidden', borderClass)}
+        className={cn('fixed inset-x-0 top-0 z-40 h-1 border-b xl:hidden', borderClass)}
       >
         <div
           data-testid="gauge-progress-fill"
           className="h-full bg-accent"
           style={progressFillStyle}
         />
-        <div
-          aria-hidden
-          className="absolute inset-x-0 top-full h-[4px] grid-blueprint"
-          style={gridTemplateStyle}
-        >
+        <div aria-hidden className="absolute inset-x-0 top-full grid h-[4px] grid-cols-12">
           {Array.from({ length: 12 }).map((_, i) => (
             <div key={i} className={borderClass} />
           ))}
@@ -78,7 +70,7 @@ export function AltitudeGauge(): ReactElement {
       </div>
       <nav
         aria-label="Altitude navigation"
-        className="fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-5 md:flex"
+        className="fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-5 xl:flex"
       >
         <div className="relative">
           <div

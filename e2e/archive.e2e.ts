@@ -28,8 +28,8 @@ test.describe('archive route', () => {
       'Viewport-independent DOM assertion; a single project suffices.',
     );
     await page.goto('/');
-    // Locate by href since the link text contains an em dash that may not match regex reliably
-    const link = page.locator('a[href="/archive"]');
+    // Locate specifically the "Dig Deeper" link in the Experiences band
+    const link = page.locator('a[href="/archive"].group');
     await expect(link).toBeVisible({ timeout: 10000 });
     await link.click();
     await expect(page).toHaveURL(/\/archive$/);

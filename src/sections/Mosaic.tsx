@@ -3,6 +3,7 @@ import { Band, type Surface } from '@/components/ui/Band';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { MosaicTile } from '@/components/ui/MosaicTile';
 import { getMosaicEntries } from '@/content/mosaic';
+import { countLabel } from '@/lib/count-label';
 import { cn } from '@/lib/utils';
 
 interface MosaicProps {
@@ -16,7 +17,7 @@ export function Mosaic({ surface = 'scene' }: MosaicProps): ReactElement {
   return (
     <Band id="mosaic" ariaLabel="The mosaic" tone="paper" surface={surface}>
       <SectionHeader
-        eyebrow="SECTOR 02 · MOSAIC INDEX · 6 PIECES"
+        eyebrow={`SECTOR 02 · MOSAIC INDEX · ${countLabel(entries.length, 'PIECE')}`}
         title="Puzzle Index: Pieces Under One Roof"
       />
       <ul className="mt-12 grid list-none p-0 gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 lg:grid-rows-[auto_auto_auto_auto_auto_auto]">

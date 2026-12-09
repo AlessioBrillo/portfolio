@@ -70,12 +70,14 @@
 
   /* ===== FLUID TYPE SCALE — Extreme macro/micro contrast ===== */
   /* Hero / Macro: Archivo Black, massive scale, optical sizing high */
-  --text-macro: clamp(4rem, 10vw, 15rem);
-  --text-macro-sm: clamp(3rem, 6vw, 8rem);
+  /* Fluid floors are sized so the longest committed word fits a 320px viewport
+     (verified by e2e/layout.e2e.ts); a 4rem floor clipped "ALESSIO" there. */
+  --text-macro: clamp(2.25rem, 9vw, 15rem);
+  --text-macro-sm: clamp(2rem, 6vw, 8rem);
   /* Sector / H2: Archivo Black */
-  --text-sector: clamp(2.5rem, 4vw, 5rem);
+  --text-sector: clamp(1.75rem, 4vw, 5rem);
   /* Standard headings */
-  --text-h2: clamp(2rem, 3vw, 3.5rem);
+  --text-h2: clamp(1.5rem, 3vw, 3.5rem);
   --text-h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
   /* Body: Archivo, readable measure */
   --text-body: clamp(0.9375rem, 0.9rem + 0.2vw, 1rem);

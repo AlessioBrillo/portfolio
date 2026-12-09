@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { Contact } from '@/sections/Contact';
 import { SITE } from '@/lib/site';
 
@@ -23,5 +23,34 @@ describe('Contact', () => {
     const linkedin = screen.getByRole('link', { name: 'LinkedIn' });
     expect(linkedin).toHaveAttribute('href', SITE.linkedinUrl);
     expect(linkedin).toHaveAttribute('target', '_blank');
+  });
+
+  it('copies email to clipboard on click', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    render(<Contact />);
+    const copyButton = screen.getByRole('button', { name: /copy email/i });
+    fireEvent.click(copyButton);
+    expect(writeText).toHaveBeenCalledWith(SITE.email);
+    expect(
+      await screen.findByText(new RegExp(`${SITE.email} copied to clipboard`, 'i')),
+    ).toBeInTheDocument();
+  });
+
+  it('handles clipboard copy failure', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('Clipboard denied'));
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    });
+    render(<Contact />);
+    const copyButton = screen.getByRole('button', { name: /copy email/i });
+    fireEvent.click(copyButton);
+    expect(writeText).toHaveBeenCalled();
+    // Verify it doesn't show copied message
+    expect(screen.queryByText(/copied to clipboard/i)).not.toBeInTheDocument();
   });
 });

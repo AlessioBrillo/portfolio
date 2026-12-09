@@ -35,6 +35,25 @@
     outline-offset: 2px;
   }
 
+  /* Skip link — offscreen until focused, then the first Tab stop. */
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 1rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    background-color: var(--color-accent);
+    color: var(--color-ink);
+    font-family: var(--font-mono);
+    font-size: var(--text-micro);
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .skip-link:focus {
+    top: 1rem;
+  }
+
   /* Selection — accent background, ink text */
   ::selection {
     background-color: var(--color-accent);

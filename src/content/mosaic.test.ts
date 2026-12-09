@@ -5,6 +5,9 @@ import { SECTION_ORDER } from '@/lib/altitude';
 /** Anchors may only point at sections that actually exist on the page. */
 const SECTION_ANCHORS = new Set(SECTION_ORDER.map((id) => `#${id}`));
 
+/** First-class app routes are valid mosaic destinations alongside studies. */
+const APP_ROUTES = new Set(['/archive', '/privacy', '/legal']);
+
 describe('mosaic content module', () => {
   it('exposes at least five curated entries', () => {
     expect(getMosaicEntries().length).toBeGreaterThanOrEqual(5);
@@ -21,13 +24,14 @@ describe('mosaic content module', () => {
     }
   });
 
-  it('links every route href to a /{domain}/{slug} shape', () => {
+  it('links every route href to a study or a first-class app route', () => {
     const routeHrefs = getMosaicEntries()
       .map((e) => e.href)
       .filter((href): href is string => href !== undefined && !href.startsWith('#'));
     expect(routeHrefs.length).toBeGreaterThan(0);
     for (const href of routeHrefs) {
-      expect(href).toMatch(/^\/[a-z0-9-]+\/[a-z0-9-]+$/);
+      const isStudy = /^\/[a-z0-9-]+\/[a-z0-9-]+$/.test(href);
+      expect(isStudy || APP_ROUTES.has(href)).toBe(true);
     }
   });
 

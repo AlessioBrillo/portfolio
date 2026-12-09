@@ -54,14 +54,14 @@ export function EntryCard({ title, line, meta, href, tone }: EntryCardProps): Re
   const content = (
     <>
       <div className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-4">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h3 className="font-display text-[length:var(--text-h3)] font-medium leading-[var(--leading-snug)] tracking-[var(--tracking-tight-sm)] text-balance text-current">
             {title}
           </h3>
           {meta ? (
             <span
               className={cn(
-                'shrink-0 font-mono text-[length:var(--text-micro-sm)] uppercase tracking-[var(--tracking-widest)]',
+                'font-mono text-[length:var(--text-micro-sm)] uppercase tracking-[var(--tracking-widest)] break-words',
                 META_COLOR[effectiveTone],
               )}
             >
