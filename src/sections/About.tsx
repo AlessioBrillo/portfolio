@@ -1,18 +1,23 @@
 import type { ReactElement } from 'react';
+import { Link } from 'react-router-dom';
 import { Band, type Surface } from '@/components/ui/Band';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { ImageBlock } from '@/components/ui/ImageBlock';
 import { SCENE_SOFT_TEXT, useSceneTone } from '@/components/ascent/tone-context';
+import { getStartEntries } from '@/content/start';
 import { getWhoPortrait, getWhoStatements } from '@/content/who';
 import { useCopy } from '@/hooks/useCopy';
-import { useLocale } from '@/lib/locale';
+import { localizedPath, useLocale } from '@/lib/locale';
 import { cn } from '@/lib/utils';
 
 interface AboutProps {
   surface?: Surface;
 }
 
-/** 01 — What I study, how I work, where I am heading. Full width until a portrait exists. */
+const START_LINK =
+  'inline-flex min-h-11 items-center font-medium text-current underline decoration-accent decoration-2 underline-offset-4 hover:decoration-4';
+
+/** 01 — What I study, why I build, how I work, and where each reader can start. */
 export function About({ surface = 'scene' }: AboutProps): ReactElement {
   const copy = useCopy();
   const locale = useLocale();
@@ -43,6 +48,39 @@ export function About({ surface = 'scene' }: AboutProps): ReactElement {
           ))}
         </ul>
       </div>
+      <h3 className="mt-16 font-display text-[length:var(--text-h3)] font-medium leading-[var(--leading-snug)] tracking-[var(--tracking-tight-sm)]">
+        {copy.about.start}
+      </h3>
+      <dl className="mt-4">
+        {getStartEntries(locale).map(({ id, reader, links }) => (
+          <div
+            key={id}
+            className={cn(
+              'grid items-center gap-x-10 border-t py-2 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]',
+              borderClass,
+            )}
+          >
+            <dt className={SCENE_SOFT_TEXT[tone]}>{reader}</dt>
+            <dd className="flex flex-wrap gap-x-8">
+              {links.map(({ label, href }) =>
+                href.startsWith('https:') ? (
+                  <a key={href} href={href} target="_blank" rel="noreferrer" className={START_LINK}>
+                    {label}
+                  </a>
+                ) : (
+                  <Link
+                    key={href}
+                    to={href.startsWith('#') ? href : localizedPath(locale, href)}
+                    className={START_LINK}
+                  >
+                    {label}
+                  </Link>
+                ),
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
     </Band>
   );
 }

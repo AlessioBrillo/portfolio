@@ -2,8 +2,8 @@ import { useEffect } from 'react';
 import { SITE } from '@/lib/site';
 
 export interface DocumentMeta {
-  /** Full page title, e.g. "A transformer on an Italian-language corpus". */
-  readonly title: string;
+  /** Page title, shown before the author's name. The home page has only the name. */
+  readonly title?: string;
   readonly description?: string;
   readonly canonical?: string;
   /**
@@ -13,8 +13,8 @@ export interface DocumentMeta {
   readonly robots?: 'noindex';
 }
 
-function titled(title: string): string {
-  return `${title} — ${SITE.name}`;
+function titled(title?: string): string {
+  return title ? `${title} — ${SITE.name}` : SITE.name;
 }
 
 function metaNode(selector: string): HTMLMetaElement | null {

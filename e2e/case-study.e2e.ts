@@ -38,8 +38,8 @@ test.describe('case study routes', () => {
   test('unknown slug lands on the 404 in voice', async ({ page }) => {
     await page.goto('/en/ai/does-not-exist');
 
-    await expect(page.getByRole('heading', { name: 'Lost altitude.' })).toBeVisible();
-    await expect(page).toHaveTitle(/Lost altitude/);
+    await expect(page.getByRole('heading', { name: 'Page not found.' })).toBeVisible();
+    await expect(page).toHaveTitle(/Page not found/);
   });
 
   test('link previews read the right language and title without running scripts', async ({
@@ -50,7 +50,7 @@ test.describe('case study routes', () => {
     expect(await head('/')).toContain('<html lang="it">');
     // `vite preview` needs the slash; `npm run smoke` checks `/en` on Vercel.
     expect(await head('/en/')).toContain('<html lang="en">');
-    expect(await head('/en/')).toContain('content="Student building');
+    expect(await head('/en/')).toContain('content="Student. I build things');
     expect(await head('/en/work/the-ascent/')).toContain('<title>The Ascent, engineered in the open');
     expect(await head('/work/the-ascent/')).toContain('<title>The Ascent, progettato in pubblico');
   });
@@ -78,12 +78,12 @@ test.describe('case study routes', () => {
 
     await page.goto(`/en/${first?.domain}/${first?.slug}`);
     for (const study of PUBLISHED.slice(1)) {
-      await page.getByRole('link', { name: /Next study/ }).click();
+      await page.getByRole('link', { name: /Next project/ }).click();
       await expect(page).toHaveURL(new RegExp(`/${study.domain}/${escapeRegExp(study.slug)}$`));
     }
 
     for (const study of [...PUBLISHED].reverse().slice(1)) {
-      await page.getByRole('link', { name: /Previous study/ }).click();
+      await page.getByRole('link', { name: /Previous project/ }).click();
       await expect(page).toHaveURL(new RegExp(`/${study.domain}/${escapeRegExp(study.slug)}$`));
     }
   });

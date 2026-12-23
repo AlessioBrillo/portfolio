@@ -4,7 +4,6 @@ import type { ProjectStatus, SectionId } from '@/types/domain';
 /** Every interface string of the site. The type makes a missing translation a compile error. */
 interface Copy {
   readonly tagline: string;
-  readonly homeTitle: string;
   readonly skip: string;
   /** One name per section, shared by the top bar, the footer and the eyebrows. */
   readonly nav: Readonly<Record<SectionId, string>>;
@@ -17,12 +16,13 @@ interface Copy {
     readonly cta: string;
     readonly scroll: string;
   };
-  readonly about: { readonly title: string };
+  readonly about: { readonly title: string; readonly start: string };
   readonly projects: { readonly title: string; readonly intro: string };
   readonly status: Readonly<Record<ProjectStatus, string>>;
   readonly beyond: { readonly title: string; readonly intro: string };
   readonly contact: {
     readonly title: string;
+    readonly intro: string;
     readonly email: string;
     readonly copy: string;
     readonly copied: string;
@@ -51,8 +51,7 @@ interface Copy {
 
 export const COPY: Readonly<Record<Locale, Copy>> = {
   it: {
-    tagline: 'Studente. Costruisco software e firmware open source.',
-    homeTitle: 'The Ascent',
+    tagline: 'Studente. Costruisco cose per capire come funzionano, in open source.',
     skip: 'Vai al contenuto',
     nav: {
       hero: 'Inizio',
@@ -66,12 +65,11 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
     closeMenu: 'Chiudi il menu',
     switchLanguage: 'Read in English',
     hero: {
-      manifesto:
-        'Studente. Costruisco software e firmware open source, e sono curioso di AI, fisica e volo.',
+      manifesto: 'Costruisco cose per capire come funzionano.',
       cta: 'Guarda i progetti',
-      scroll: 'Inizia la salita',
+      scroll: 'Chi sono',
     },
-    about: { title: 'Imparo costruendo' },
+    about: { title: 'Imparo costruendo', start: 'Da dove partire' },
     projects: {
       title: 'Cosa sto costruendo',
       intro: 'Ogni scheda dice cosa funziona oggi e cosa manca.',
@@ -79,11 +77,14 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
     status: {
       'pre-alpha': 'Pre-alpha',
       'pre-hardware': 'Solo simulato',
+      'self-hosted': 'Usabile sul tuo server',
       'in-progress': 'In corso',
     },
     beyond: { title: 'Fuori dal codice', intro: 'Quello che faccio lontano dallo schermo.' },
     contact: {
       title: 'Scrivimi',
+      intro:
+        'Per uno stage o un lavoro, per parlare di studio e università, o se vuoi usare o migliorare uno dei progetti.',
       email: 'Invia una email',
       copy: 'Copia indirizzo',
       copied: 'Indirizzo copiato',
@@ -98,11 +99,11 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
     study: {
       all: 'Tutti i progetti',
       contact: 'Scrivimi',
-      loading: 'Caricamento dello studio',
-      previous: 'Studio precedente',
-      next: 'Studio successivo',
-      more: 'Altri studi',
-      failed: 'Lo studio non si è caricato.',
+      loading: 'Caricamento della pagina',
+      previous: 'Progetto precedente',
+      next: 'Progetto successivo',
+      more: 'Altri progetti',
+      failed: 'La pagina non si è caricata.',
       failedLine: 'Può essere la connessione, o una nuova versione del sito.',
       reload: 'Ricarica la pagina',
     },
@@ -112,14 +113,13 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
       back: 'Torna alla pagina iniziale',
     },
     notFound: {
-      title: 'Quota persa.',
-      line: 'Questa pagina non esiste. Torniamo a terra.',
+      title: 'Pagina non trovata.',
+      line: 'Questo indirizzo non esiste, o la pagina è stata spostata.',
       back: 'Torna alla pagina iniziale',
     },
   },
   en: {
-    tagline: 'Student building open-source software and firmware.',
-    homeTitle: 'The Ascent',
+    tagline: 'Student. I build things to understand how they work, in open source.',
     skip: 'Skip to content',
     nav: {
       hero: 'Start',
@@ -133,12 +133,11 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
     closeMenu: 'Close menu',
     switchLanguage: 'Leggi in italiano',
     hero: {
-      manifesto:
-        'Student building open-source software and firmware, curious about AI, physics and flight.',
+      manifesto: 'I build things to understand how they work.',
       cta: 'See the projects',
-      scroll: 'Begin the ascent',
+      scroll: 'About me',
     },
-    about: { title: 'I learn by building' },
+    about: { title: 'I learn by building', start: 'Where to start' },
     projects: {
       title: 'What I am building',
       intro: 'Each card says what works today and what is missing.',
@@ -146,11 +145,14 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
     status: {
       'pre-alpha': 'Pre-alpha',
       'pre-hardware': 'Simulated only',
+      'self-hosted': 'Usable, self-hosted',
       'in-progress': 'In progress',
     },
     beyond: { title: 'Off the keyboard', intro: 'What I do away from the screen.' },
     contact: {
       title: 'Write to me',
+      intro:
+        'About an internship or a job, about studying and university, or if you want to use or improve one of the projects.',
       email: 'Send an email',
       copy: 'Copy address',
       copied: 'Address copied',
@@ -166,8 +168,8 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
       all: 'All projects',
       contact: 'Write to me',
       loading: 'Loading case study',
-      previous: 'Previous study',
-      next: 'Next study',
+      previous: 'Previous project',
+      next: 'Next project',
       more: 'More case studies',
       failed: 'This case study did not load.',
       failedLine: 'It may be the connection, or a new version of the site.',
@@ -179,8 +181,8 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
       back: 'Return to the start page',
     },
     notFound: {
-      title: 'Lost altitude.',
-      line: 'This page does not exist. Back to the ground.',
+      title: 'Page not found.',
+      line: 'This address does not exist, or the page has moved.',
       back: 'Return to the start page',
     },
   },

@@ -12,8 +12,8 @@ const SPORT_ENTRIES: Readonly<Record<Locale, readonly Omit<SportEntry, 'image'>[
       title: 'Volo',
       line: 'Una passione. La licenza ultraleggeri è un obiettivo, non ce l’ho ancora.',
     },
-    { id: 'tennis', title: 'Tennis', line: 'Disciplina in campo.' },
-    { id: 'mtb', title: 'Mountain bike', line: 'Linee giù per la montagna.' },
+    { id: 'tennis', title: 'Tennis', line: 'Ci gioco nel tempo libero.' },
+    { id: 'mtb', title: 'Mountain bike', line: 'In bici, sui sentieri di montagna.' },
   ],
   en: [
     {
@@ -21,8 +21,8 @@ const SPORT_ENTRIES: Readonly<Record<Locale, readonly Omit<SportEntry, 'image'>[
       title: 'Flying',
       line: 'A passion. The ultralight licence is a goal, not something I have yet.',
     },
-    { id: 'tennis', title: 'Tennis', line: 'Discipline on the court.' },
-    { id: 'mtb', title: 'Mountain bike', line: 'Lines down the mountain.' },
+    { id: 'tennis', title: 'Tennis', line: 'I play in my free time.' },
+    { id: 'mtb', title: 'Mountain bike', line: 'Out on mountain trails.' },
   ],
 };
 

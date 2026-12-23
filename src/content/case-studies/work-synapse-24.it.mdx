@@ -1,0 +1,41 @@
+## Perché l'ho iniziato
+
+Volevo capire come si passa da un segnale del corpo a un dato affidabile.
+
+## Cosa fa
+
+SYNAPSE-24 è il progetto di un bracciale di ricerca, con il suo software. Una piccola
+scheda deve leggere il segnale elettrico del cuore (ECG), il battito attraverso la pelle
+(PPG) e il movimento, e inviare tutto via Bluetooth. Un computer registra i segnali
+grezzi per analizzarli, e [Averyn](/work/averyn) mostra battito e qualità del segnale.
+
+<Picture id="synapse-24-flow" />
+
+**È una piattaforma di ricerca, non un dispositivo medico.** Non va usata per fare
+diagnosi.
+
+## Cosa ho capito
+
+Un dato è affidabile solo se conti anche i campioni persi e segni i valori stimati.
+Perciò ogni campione porta con sé il suo istante, ogni buco viene contato e un valore
+calcolato non passa mai per misurato.
+
+<Picture id="synapse-24-signal" />
+
+## Cosa funziona oggi
+
+Il software della scheda, la ricezione sul computer e l'analisi dei segnali sono
+costruiti. Sono stati provati su dataset pubblici, segnali registrati e un bracciale
+simulato.
+
+## Cosa manca
+
+- **Non ha mai girato su una scheda reale.** I componenti sono in acquisto, e la prima
+  giornata di prove è già scritta passo per passo.
+- Nessuna sessione è stata registrata con una persona.
+- I valori di precisione nella repo sono obiettivi, non risultati.
+
+## Link
+
+- [Il codice](https://github.com/AlessioBrillo/SYNAPSE-24) (in inglese)
+- [Cosa è provato e cosa no](https://github.com/AlessioBrillo/SYNAPSE-24/blob/master/docs/hardware/STATUS.md) (in inglese)

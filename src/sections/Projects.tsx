@@ -30,7 +30,7 @@ export function Projects({ surface = 'scene' }: ProjectsProps): ReactElement {
               line={entry.line}
               image={entry.image}
               meta={`${copy.status[entry.status]} · ${entry.year}`}
-              href={entry.href.startsWith('/') ? localizedPath(locale, entry.href) : entry.href}
+              href={localizedPath(locale, entry.href)}
             />
           </li>
         ))}

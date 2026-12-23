@@ -1,0 +1,39 @@
+## Why I started it
+
+I wanted to understand how a signal from the body becomes data you can rely on.
+
+## What it does
+
+SYNAPSE-24 is the design of a research wristband, with its software. A small board is
+meant to read the heart's electrical signal (ECG), the pulse through the skin (PPG) and
+movement, then send everything over Bluetooth. A computer records the raw signals for
+analysis, and [Averyn](/en/work/averyn) shows heart rate and signal quality.
+
+<Picture id="synapse-24-flow" />
+
+**It is a research platform, not a medical device.** It must not be used for diagnosis.
+
+## What I understood
+
+Data can be trusted only if you also count the samples that were lost and mark the
+values that were estimated. So every sample carries its time, every gap is counted, and
+a calculated value never passes for a measured one.
+
+<Picture id="synapse-24-signal" />
+
+## What works today
+
+The board's software, the reception on the computer and the signal analysis are built.
+They have been tested on public datasets, recorded signals and a simulated wristband.
+
+## What is missing
+
+- **It has never run on a real board.** The parts are being bought, and the first day of
+  tests is already written step by step.
+- No session has been recorded with a person.
+- The accuracy figures in the repository are targets, not results.
+
+## Links
+
+- [The code](https://github.com/AlessioBrillo/SYNAPSE-24)
+- [What is proven and what is not](https://github.com/AlessioBrillo/SYNAPSE-24/blob/master/docs/hardware/STATUS.md)

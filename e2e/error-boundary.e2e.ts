@@ -24,8 +24,8 @@ test.describe('case study error boundaries', () => {
   test('unknown slug lands on the 404 in voice', async ({ page }) => {
     await page.goto('/en/ai/does-not-exist');
 
-    await expect(page.getByRole('heading', { name: 'Lost altitude.' })).toBeVisible();
-    await expect(page).toHaveTitle(/Lost altitude/);
+    await expect(page.getByRole('heading', { name: 'Page not found.' })).toBeVisible();
+    await expect(page).toHaveTitle(/Page not found/);
   });
 
   test('back navigation from case study returns to ascent', async ({ page }) => {

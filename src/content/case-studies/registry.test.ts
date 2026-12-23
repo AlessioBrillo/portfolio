@@ -14,11 +14,9 @@ import {
 import type { CaseStudyDomain } from '@/types/domain';
 
 /** Reads a study body as raw source text, off the transform pipeline. */
-function readRawBody(slug: string): string {
-  return readFileSync(join(process.cwd(), 'src', 'content', 'case-studies', `${slug}.mdx`), 'utf8');
+function readRawBody(name: string): string {
+  return readFileSync(join(process.cwd(), 'src', 'content', 'case-studies', `${name}.mdx`), 'utf8');
 }
-
-const ascentBody = readRawBody('work-the-ascent');
 
 const VALID_DOMAINS: readonly CaseStudyDomain[] = ['ai', 'work', 'sky'];
 
@@ -127,16 +125,10 @@ interface MarkerDebt {
  */
 const KNOWN_DEBT: readonly MarkerDebt[] = [];
 
-const PUBLISHED_BODIES: Readonly<Record<string, string>> = {
-  'the-ascent': ascentBody,
-};
-
 describe('published body contract', () => {
   for (const meta of getPublishedCaseStudies()) {
-    it(`${meta.slug} body is free of author-slot markers, exact match with KNOWN_DEBT`, () => {
-      const body = PUBLISHED_BODIES[meta.slug];
-      expect(body, `published body missing for ${meta.slug}`).toBeDefined();
-      const actual = collectMarkerLines(body ?? '');
+    it.each(['', '.it'])(`${meta.slug}%s body is free of author-slot markers`, (edition) => {
+      const actual = collectMarkerLines(readRawBody(`${meta.domain}-${meta.slug}${edition}`));
       const expected =
         KNOWN_DEBT.find((debt) => debt.slug === meta.slug)?.markers ?? Object.freeze({});
       expect(actual).toEqual(expected);
@@ -166,12 +158,18 @@ describe('published metadata contract', () => {
 describe('getPublishedCaseStudies', () => {
   it('returns every registered study exactly once, in curated order', () => {
     const slugs = getPublishedCaseStudies().map((meta) => meta.slug);
-    expect(slugs).toEqual(['the-ascent']);
+    expect(slugs).toEqual([
+      'from-gradient-to-transformer',
+      'dominus',
+      'averyn',
+      'synapse-24',
+      'the-ascent',
+    ]);
   });
 
   it('exposes the metadata the sitemap and prev/next navigation need', () => {
     const first = getPublishedCaseStudies()[0];
-    expect(first).toMatchObject({ domain: 'work', slug: 'the-ascent' });
+    expect(first).toMatchObject({ domain: 'ai', slug: 'from-gradient-to-transformer' });
     expect(first).toHaveProperty('title');
     expect(first).toHaveProperty('year');
   });
@@ -186,7 +184,7 @@ describe('localizeStudy', () => {
       expect(italian.meta.summary).not.toBe(meta.summary);
       expect((await italian.load()).default).toBeTypeOf('function');
     }
-    expect(getPublishedCaseStudies('it')[0]?.title).toBe('The Ascent, progettato in pubblico');
+    expect(getPublishedCaseStudies('it').at(-1)?.title).toBe('The Ascent, progettato in pubblico');
   });
 
   it('falls back to English when a draft has no Italian edition', () => {

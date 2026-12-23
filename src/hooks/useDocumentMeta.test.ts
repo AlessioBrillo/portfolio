@@ -17,6 +17,11 @@ describe('useDocumentMeta', () => {
       .forEach((node) => node.remove());
     document.title = '';
   });
+  it('shows only the name when the page has no title of its own', () => {
+    renderHook(() => useDocumentMeta({}));
+    expect(document.title).toBe('Alessio Brillo');
+  });
+
   it('sets the document title with the site brand', () => {
     renderHook(() => useDocumentMeta({ title: 'A transformer on Italian' }));
     expect(document.title).toBe('A transformer on Italian — Alessio Brillo');

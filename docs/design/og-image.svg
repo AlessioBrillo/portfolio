@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <!--
-    The Ascent — social card source (1200x630, 1.91:1).
+    Social card source (1200x630, 1.91:1).
 
     Regenerate public/og-image.png with:
 
@@ -33,33 +33,17 @@
     </style>
   </defs>
 
-  <!-- Daylight ground -->
+  <!-- Daylight ground and the night edge: the two states of the page -->
   <rect width="1200" height="630" fill="#f4f4f0" />
+  <path d="M0 372 L1200 302 L1200 0 L0 0 Z" fill="#0a0a0a" />
 
-  <!-- Night cruise, rising edge (50px over 1200px) -->
-  <path d="M0 352 L1200 302 L1200 0 L0 0 Z" fill="#0a0a0a" />
+  <text x="92" y="228" font-family="Archivo" font-size="124" font-weight="500"
+        letter-spacing="-5" fill="#eaeaea">Alessio Brillo</text>
 
-  <!-- Eyebrow -->
-  <text x="96" y="110" font-family="JetBrains Mono" font-size="22" font-weight="500"
-        letter-spacing="6" fill="#e61919">PORTFOLIO — THE ASCENT</text>
-
-  <!-- Title -->
-  <text x="96" y="215" font-family="Archivo Black" font-size="82" font-weight="900"
-        letter-spacing="-4" fill="#eaeaea">THE ASCENT</text>
-
-  <!-- Author -->
-  <text x="96" y="285" font-family="JetBrains Mono" font-size="28" font-weight="500"
-        letter-spacing="4" fill="#eaeaea">ALESSIO BRILLO</text>
-
-  <!-- The climb, apex kissing the night edge -->
-  <path d="M140 560 L300 352 L460 560" fill="none" stroke="#e61919" stroke-width="14"
-        stroke-linecap="round" stroke-linejoin="round" />
-
-  <!-- Tagline -->
-  <text x="540" y="470" font-family="Archivo" font-size="26" font-weight="400" fill="#48453f">
-    Student building open-source
+  <text x="96" y="470" font-family="Archivo" font-size="42" font-weight="500" fill="#050505">
+    Costruisco cose per capire come funzionano.
   </text>
-  <text x="540" y="515" font-family="Archivo" font-size="26" font-weight="400" fill="#48453f">
-    software and firmware.
+  <text x="96" y="532" font-family="Archivo" font-size="32" font-weight="400" fill="#48453f">
+    I build things to understand how they work.
   </text>
 </svg>

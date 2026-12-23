@@ -13,13 +13,13 @@ describe('NotFoundPage', () => {
     expect(screen.getByText('404')).toBeInTheDocument();
   });
 
-  it('renders "Lost altitude." as the heading', () => {
+  it('renders "Page not found." as the heading', () => {
     render(
       <MemoryRouter>
         <NotFoundPage />
       </MemoryRouter>,
     );
-    expect(screen.getByText('Lost altitude.')).toBeInTheDocument();
+    expect(screen.getByText('Page not found.')).toBeInTheDocument();
   });
 
   it('provides a link back to the home page', () => {

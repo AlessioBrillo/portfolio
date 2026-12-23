@@ -15,8 +15,8 @@ describe('router', () => {
     ['/en/work/the-ascent', 'en', 'The Ascent, engineered in the open'],
     ['/privacy', 'it', 'Privacy'],
     ['/legal', 'it', 'Legal'],
-    ['/nope', 'it', 'Quota persa.'],
-    ['/en/nope', 'en', 'Lost altitude.'],
+    ['/nope', 'it', 'Pagina non trovata.'],
+    ['/en/nope', 'en', 'Page not found.'],
   ])('%s renders in %s', async (path, lang, heading) => {
     const memoryRouter = createMemoryRouter(router.routes, { initialEntries: [path] });
     render(<RouterProvider router={memoryRouter} />);

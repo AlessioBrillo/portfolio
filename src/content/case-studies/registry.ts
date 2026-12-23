@@ -30,6 +30,86 @@ function studyKey(meta: Pick<CaseStudyMeta, 'domain' | 'slug'>): DomainKey {
  * the sitemap, and the prev/next navigation until it is added to the order.
  */
 export const CASE_STUDIES: Readonly<Record<DomainKey, CaseStudyEntry>> = {
+  'ai/from-gradient-to-transformer': {
+    meta: {
+      slug: 'from-gradient-to-transformer',
+      domain: 'ai',
+      title: 'From gradient to transformer',
+      role: 'Personal project',
+      year: '2026',
+      stack: ['Python', 'PyTorch'],
+      summary:
+        'I train small transformers and take them apart to see what they learned, mistakes in my own measurements included.',
+    },
+    load: () => import('./ai-from-gradient-to-transformer.mdx'),
+    it: {
+      title: 'From gradient to transformer',
+      role: 'Progetto personale',
+      summary:
+        'Addestro piccoli transformer e li smonto per vedere cosa hanno imparato, compresi gli errori delle mie misure.',
+      load: () => import('./ai-from-gradient-to-transformer.it.mdx'),
+    },
+  },
+  'work/dominus': {
+    meta: {
+      slug: 'dominus',
+      domain: 'work',
+      title: 'Dominus',
+      role: 'Personal project',
+      year: '2026',
+      stack: ['TypeScript', 'React', 'Node.js', 'SQLite'],
+      summary:
+        'A tool to decide which internet domains to renew and which to drop, with the evidence behind each choice.',
+    },
+    load: () => import('./work-dominus.mdx'),
+    it: {
+      title: 'Dominus',
+      role: 'Progetto personale',
+      summary:
+        'Uno strumento per decidere quali domini internet rinnovare e quali lasciare, con le prove di ogni scelta.',
+      load: () => import('./work-dominus.it.mdx'),
+    },
+  },
+  'work/averyn': {
+    meta: {
+      slug: 'averyn',
+      domain: 'work',
+      title: 'Averyn',
+      role: 'Personal project',
+      year: '2026',
+      stack: ['Kotlin', 'Swift', 'React', 'PostgreSQL'],
+      summary:
+        'An app to record runs and rides and keep the data on your own server. Not yet verified on real phones.',
+    },
+    load: () => import('./work-averyn.mdx'),
+    it: {
+      title: 'Averyn',
+      role: 'Progetto personale',
+      summary:
+        'Un’app per registrare corse e uscite in bici e tenere i dati sul proprio server. Non ancora verificata su telefoni reali.',
+      load: () => import('./work-averyn.it.mdx'),
+    },
+  },
+  'work/synapse-24': {
+    meta: {
+      slug: 'synapse-24',
+      domain: 'work',
+      title: 'SYNAPSE-24',
+      role: 'Personal project',
+      year: '2026',
+      stack: ['C', 'ESP32-S3', 'Python'],
+      summary:
+        'The design of a research wristband for ECG, pulse and movement. Simulated so far, and not a medical device.',
+    },
+    load: () => import('./work-synapse-24.mdx'),
+    it: {
+      title: 'SYNAPSE-24',
+      role: 'Progetto personale',
+      summary:
+        'Il progetto di un bracciale di ricerca per ECG, battito e movimento. Finora solo simulato, e non è un dispositivo medico.',
+      load: () => import('./work-synapse-24.it.mdx'),
+    },
+  },
   'work/the-ascent': {
     meta: {
       slug: 'the-ascent',
@@ -66,7 +146,13 @@ export function getCaseStudy(domain: CaseStudyDomain, slug: string): CaseStudyEn
  * Stored as a mutable object property to allow controlled mutation via
  * publishStudy/unpublishStudy while keeping the public API readonly.
  */
-const _publishedOrder: string[] = ['work/the-ascent'];
+const _publishedOrder: string[] = [
+  'ai/from-gradient-to-transformer',
+  'work/dominus',
+  'work/averyn',
+  'work/synapse-24',
+  'work/the-ascent',
+];
 
 /** Public readonly view of the published order. */
 export const PUBLISHED_ORDER: readonly string[] = _publishedOrder;
