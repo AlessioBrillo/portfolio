@@ -1,3 +1,5 @@
+import type { Locale } from '@/lib/locale';
+
 /**
  * Domain model for the portfolio.
  *
@@ -24,9 +26,8 @@ export interface CaseStudyMeta {
 
 /**
  * A responsive photo asset: the image itself, its intrinsic dimensions and the
- * delivery hints. `src` is optional — while absent, components render a
- * labelled placeholder so the layout stays honest before real photos land
- * (roadmap Phase 5). `sources` lists typed variants (AVIF/WebP) for `<picture>`
+ * delivery hints. A photo that does not exist yet has no asset at all, so nothing
+ * can render a placeholder for it. `sources` lists typed variants (AVIF/WebP) for `<picture>`
  * delivery; `srcSet`/`sizes` pass through to the fallback `<img>`.
  *
  * `width`/`height` are the *intrinsic* pixel dimensions of `src` — they let
@@ -36,7 +37,7 @@ export interface CaseStudyMeta {
  */
 export interface ImageAsset {
   /** Fallback/primary URL, relative to the site root (`/photos/...`). */
-  readonly src?: string;
+  readonly src: string;
   /** Typed responsive variants, rendered as `<picture>` sources. */
   readonly sources?: ReadonlyArray<{ readonly type: string; readonly srcSet: string }>;
   /** Flat srcSet for the fallback `<img>` (used when no `sources` are given). */
@@ -53,6 +54,12 @@ export interface ImageAsset {
   readonly caption?: string;
 }
 
+/** An image as the content modules write it: alt text and caption in both languages. */
+export interface LocalizedImage extends Omit<ImageAsset, 'alt' | 'caption'> {
+  readonly alt: Readonly<Record<Locale, string>>;
+  readonly caption?: Readonly<Record<Locale, string>>;
+}
+
 /** How far a project really is; the wording must match its own README. */
 export type ProjectStatus = 'pre-alpha' | 'pre-hardware' | 'in-progress';
 
@@ -67,6 +74,8 @@ export interface ProjectEntry {
   readonly status: ProjectStatus;
   /** Public repository URL, or a locale-free site path such as `/work/the-ascent`. */
   readonly href: string;
+  /** Set on the one featured project: its card is wide and shows this picture. */
+  readonly image?: ImageAsset;
 }
 
 /** A discipline shown in the beyond section. */
@@ -75,8 +84,8 @@ export interface SportEntry {
   readonly title: string;
   /** One-line teaser shown under the title. */
   readonly line: string;
-  /** The discipline's photo slot — a full responsive asset (ADR-0009). */
-  readonly image: ImageAsset;
+  /** Absent until a real, author-owned photo exists. */
+  readonly image?: ImageAsset;
 }
 
 /** One of the statements in the about section. */

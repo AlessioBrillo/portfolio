@@ -1,39 +1,34 @@
 import type { Locale } from '@/lib/locale';
-import type { ImageAsset, SportEntry } from '@/types/domain';
+import type { LocalizedImage, SportEntry } from '@/types/domain';
+import { localizeImage } from './localize-image.ts';
 
-/**
- * The beyond section. Photo slots stay empty until real, author-owned photos go
- * through `npm run images` (docs/content/photos.md); flying has no photo planned.
- */
-const IMAGES: Readonly<Record<'vds' | 'tennis' | 'mtb', ImageAsset>> = {
-  vds: { alt: 'Photo pending: flying' },
-  tennis: { alt: 'Photo pending: tennis' },
-  mtb: { alt: 'Photo pending: mountain bike' },
-};
+/** Photos by entry id. To add one: `npm run images`, then paste the block here (docs/content/photos.md). */
+const IMAGES: Readonly<Partial<Record<string, LocalizedImage>>> = {};
 
-const SPORT_ENTRIES: Readonly<Record<Locale, readonly SportEntry[]>> = {
+const SPORT_ENTRIES: Readonly<Record<Locale, readonly Omit<SportEntry, 'image'>[]>> = {
   it: [
     {
       id: 'vds',
       title: 'Volo',
       line: 'Una passione. La licenza ultraleggeri è un obiettivo, non ce l’ho ancora.',
-      image: IMAGES.vds,
     },
-    { id: 'tennis', title: 'Tennis', line: 'Disciplina in campo.', image: IMAGES.tennis },
-    { id: 'mtb', title: 'Mountain bike', line: 'Linee giù per la montagna.', image: IMAGES.mtb },
+    { id: 'tennis', title: 'Tennis', line: 'Disciplina in campo.' },
+    { id: 'mtb', title: 'Mountain bike', line: 'Linee giù per la montagna.' },
   ],
   en: [
     {
       id: 'vds',
       title: 'Flying',
       line: 'A passion. The ultralight licence is a goal, not something I have yet.',
-      image: IMAGES.vds,
     },
-    { id: 'tennis', title: 'Tennis', line: 'Discipline on the court.', image: IMAGES.tennis },
-    { id: 'mtb', title: 'Mountain bike', line: 'Lines down the mountain.', image: IMAGES.mtb },
+    { id: 'tennis', title: 'Tennis', line: 'Discipline on the court.' },
+    { id: 'mtb', title: 'Mountain bike', line: 'Lines down the mountain.' },
   ],
 };
 
 export function getSportEntries(locale: Locale = 'en'): readonly SportEntry[] {
-  return SPORT_ENTRIES[locale].map((entry) => Object.freeze({ ...entry }));
+  return SPORT_ENTRIES[locale].map((entry) => {
+    const image = IMAGES[entry.id];
+    return Object.freeze(image ? { ...entry, image: localizeImage(image, locale) } : { ...entry });
+  });
 }

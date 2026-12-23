@@ -25,8 +25,14 @@ vi.mock('sharp', () => ({
 }));
 
 describe('collectReferencedPhotoPaths', () => {
-  it('returns an empty list for an asset without src or sources', () => {
-    const asset: ImageAsset = { alt: 'x', width: 100, height: 100, sizes: '100vw' };
+  it('ignores images outside the photo pipeline', () => {
+    const asset: ImageAsset = {
+      alt: 'x',
+      src: '/other.jpg',
+      width: 100,
+      height: 100,
+      sizes: '100vw',
+    };
     expect(collectReferencedPhotoPaths([asset])).toEqual([]);
   });
 
@@ -47,6 +53,7 @@ describe('collectReferencedPhotoPaths', () => {
   it('parses a flat fallback srcSet', () => {
     const asset: ImageAsset = {
       alt: 'x',
+      src: '/other.jpg',
       srcSet: '/photos/p-480-a1b2c3d4.jpg 480w, /photos/p-1600-a1b2c3d4.jpg 1600w',
     };
     expect(collectReferencedPhotoPaths([asset])).toEqual([

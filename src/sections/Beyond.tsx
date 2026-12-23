@@ -29,7 +29,7 @@ export function Beyond({ surface = 'scene' }: BeyondProps): ReactElement {
         {entries.map((entry) => (
           <li key={entry.id}>
             <article className={cn('flex h-full flex-col gap-2 border-t pt-4', borderClass)}>
-              {entry.image.src ? <ImageBlock {...entry.image} /> : null}
+              {entry.image ? <ImageBlock {...entry.image} /> : null}
               <h3 className="font-display text-[length:var(--text-h3)] font-medium leading-[var(--leading-snug)] tracking-[var(--tracking-tight-sm)] text-balance">
                 {entry.title}
               </h3>

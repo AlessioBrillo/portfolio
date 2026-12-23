@@ -17,7 +17,7 @@ export function About({ surface = 'scene' }: AboutProps): ReactElement {
   const copy = useCopy();
   const locale = useLocale();
   const { tone } = useSceneTone();
-  const portrait = getWhoPortrait();
+  const portrait = getWhoPortrait(locale);
   const borderClass = tone === 'night' ? 'border-phosphor/10' : 'border-ink/10';
 
   return (
@@ -26,16 +26,11 @@ export function About({ surface = 'scene' }: AboutProps): ReactElement {
       <div
         className={cn(
           'mt-12',
-          portrait.src && 'grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]',
+          portrait && 'grid gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]',
         )}
       >
-        {portrait.src ? <ImageBlock {...portrait} className="lg:sticky lg:top-24" /> : null}
-        <ul
-          className={cn(
-            'grid list-none content-start gap-8 p-0',
-            !portrait.src && 'lg:grid-cols-3',
-          )}
-        >
+        {portrait ? <ImageBlock {...portrait} className="lg:sticky lg:top-24" /> : null}
+        <ul className={cn('grid list-none content-start gap-8 p-0', !portrait && 'lg:grid-cols-3')}>
           {getWhoStatements(locale).map((statement) => (
             <li key={statement.id} className={cn('flex flex-col gap-2 border-t pt-4', borderClass)}>
               <h3 className="font-display text-[length:var(--text-h3)] font-medium leading-[var(--leading-snug)] tracking-[var(--tracking-tight-sm)] text-balance">

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { mdxComponents } from '@/content/mdx-components';
 
@@ -187,5 +187,15 @@ describe('mdxComponents', () => {
     const Tr = mdxComponents.tr!;
     render(<Tr />);
     expect(document.querySelector('tr')).toHaveClass('border-b', 'border-ink/10');
+  });
+
+  it('renders a project picture with its caption, and rejects an unknown one', () => {
+    const { Picture } = mdxComponents;
+    render(<Picture id="averyn-list" />);
+    expect(screen.getByRole('img')).toHaveAttribute('width', '1580');
+    expect(screen.getByText(/Test data/)).toBeInTheDocument();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    expect(() => render(<Picture id={'nope' as 'averyn-list'} />)).toThrow('Unknown project image');
+    vi.mocked(console.error).mockRestore();
   });
 });

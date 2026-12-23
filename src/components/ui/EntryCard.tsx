@@ -1,7 +1,9 @@
 import type { ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import { useSceneTone } from '@/components/ascent/tone-context';
+import { ImageBlock } from '@/components/ui/ImageBlock';
 import { cn } from '@/lib/utils';
+import type { ImageAsset } from '@/types/domain';
 
 export type CardTone = 'paper' | 'night';
 
@@ -10,6 +12,8 @@ interface EntryCardProps {
   line: string;
   /** Optional mono metadata line (year, role, stack). */
   meta?: string;
+  /** Makes the card wide, with the picture beside the text. */
+  image?: ImageAsset;
   /** Optional deep link to a case-study route. */
   href?: string;
   /** Defaults to the live scene tone; set it only on a fixed surface such as Contact. */
@@ -37,10 +41,10 @@ const CARD_BASE = cn(
 );
 
 /** A project or study card in the cruise bands; links when a route exists. */
-export function EntryCard({ title, line, meta, href, tone }: EntryCardProps): ReactElement {
+export function EntryCard({ title, line, meta, image, href, tone }: EntryCardProps): ReactElement {
   const sceneTone = useSceneTone();
   const effectiveTone: CardTone = tone ?? (sceneTone.tone === 'night' ? 'night' : 'paper');
-  const classes = cn(CARD_BASE, CARD_SURFACE[effectiveTone]);
+  const classes = cn(CARD_BASE, CARD_SURFACE[effectiveTone], image && 'gap-6 lg:p-8');
 
   const content = (
     <>
@@ -69,6 +73,9 @@ export function EntryCard({ title, line, meta, href, tone }: EntryCardProps): Re
           {line}
         </p>
       </div>
+      {image ? (
+        <ImageBlock {...image} caption={undefined} sizes="(min-width: 1200px) 1136px, 100vw" />
+      ) : null}
     </>
   );
 
@@ -79,7 +86,7 @@ export function EntryCard({ title, line, meta, href, tone }: EntryCardProps): Re
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className={cn(classes, 'block no-underline text-current')}
+        className={cn(classes, 'no-underline text-current')}
       >
         {content}
       </a>
@@ -87,7 +94,7 @@ export function EntryCard({ title, line, meta, href, tone }: EntryCardProps): Re
   }
 
   return href ? (
-    <Link to={href} className={cn(classes, 'block no-underline text-current')}>
+    <Link to={href} className={cn(classes, 'no-underline text-current')}>
       {content}
     </Link>
   ) : (

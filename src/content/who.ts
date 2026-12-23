@@ -1,5 +1,6 @@
 import type { Locale } from '@/lib/locale';
-import type { ImageAsset, WhoStatement } from '@/types/domain';
+import type { ImageAsset, LocalizedImage, WhoStatement } from '@/types/domain';
+import { localizeImage } from './localize-image.ts';
 
 /** The about section: what I study, how I work, where I am heading. */
 const WHO_STATEMENTS: Readonly<Record<Locale, readonly WhoStatement[]>> = {
@@ -39,19 +40,13 @@ const WHO_STATEMENTS: Readonly<Record<Locale, readonly WhoStatement[]>> = {
   ],
 };
 
-/**
- * The portrait slot. No photograph is committed yet: until an author-owned one
- * is generated through `npm run images` (docs/content/photos.md) the section
- * shows a typographic identity plate.
- */
-const PORTRAIT: ImageAsset = {
-  alt: 'Portrait photo pending',
-};
+/** The portrait. To add it: `npm run images`, then paste the block here (docs/content/photos.md). */
+const PORTRAIT: LocalizedImage | undefined = undefined;
 
 export function getWhoStatements(locale: Locale = 'en'): readonly WhoStatement[] {
   return WHO_STATEMENTS[locale].map((statement) => Object.freeze({ ...statement }));
 }
 
-export function getWhoPortrait(): ImageAsset {
-  return Object.freeze({ ...PORTRAIT });
+export function getWhoPortrait(locale: Locale = 'en'): ImageAsset | undefined {
+  return PORTRAIT && localizeImage(PORTRAIT, locale);
 }

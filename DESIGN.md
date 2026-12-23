@@ -122,16 +122,16 @@ and hairlines. There are no textures or ornaments.
 
 ## Components
 
-| Component          | Use                                                          |
-| ------------------ | ------------------------------------------------------------ |
-| `ButtonLink`       | The one primary action of a section                          |
-| `GhostLink`        | Secondary links, underlined on hover                         |
-| `SectionHeader`    | Section name, title, rule, optional one-line introduction    |
-| `EntryCard`        | A project: title, status and year, what works, what does not |
-| `ImageBlock`       | A photo with its ratio reserved. No photo, no frame          |
-| `Band`             | Section shell; `scene` shows the backdrop, `solid` paints it |
-| `TonalScene`       | The backdrop and the text tone that follows it               |
-| `TopBar`, `Footer` | Navigation, with one name per section                        |
+| Component          | Use                                                           |
+| ------------------ | ------------------------------------------------------------- |
+| `ButtonLink`       | The one primary action of a section                           |
+| `GhostLink`        | Secondary links, underlined on hover                          |
+| `SectionHeader`    | Section name, title, rule, optional one-line introduction     |
+| `EntryCard`        | A project: title, status, year, what works. The first is wide |
+| `ImageBlock`       | A photo with its ratio reserved. No photo, no frame           |
+| `Band`             | Section shell; `scene` shows the backdrop, `solid` paints it  |
+| `TonalScene`       | The backdrop and the text tone that follows it                |
+| `TopBar`, `Footer` | Navigation, with one name per section                         |
 
 ## Motion and access
 

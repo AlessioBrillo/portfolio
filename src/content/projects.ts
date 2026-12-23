@@ -1,13 +1,30 @@
 import type { Locale } from '@/lib/locale';
-import type { ProjectEntry } from '@/types/domain';
+import type { LocalizedImage, ProjectEntry } from '@/types/domain';
+import { localizeImage } from './localize-image.ts';
+import { PROJECT_IMAGES } from './project-images.ts';
 
 /**
  * Real repositories with an honest status. What each line claims must match the
- * repository's own README; update it here when the project moves on.
+ * repository's own README; update it here when the project moves on. The first one is featured.
  */
 const PROJECTS: ReadonlyArray<
-  Omit<ProjectEntry, 'line'> & { readonly line: Readonly<Record<Locale, string>> }
+  Omit<ProjectEntry, 'line' | 'image'> & {
+    readonly line: Readonly<Record<Locale, string>>;
+    readonly image?: LocalizedImage;
+  }
 > = [
+  {
+    id: 'from-gradient-to-transformer',
+    title: 'From gradient to transformer',
+    year: '2026',
+    status: 'in-progress',
+    href: 'https://github.com/AlessioBrillo/from-gradient-to-transformer',
+    image: PROJECT_IMAGES['transformer-grokking'],
+    line: {
+      it: 'Addestro piccoli transformer e cerco di capire cosa imparano, risultati negativi compresi. Ogni numero pubblicato rimanda a un esperimento salvato nella repo.',
+      en: 'I train small transformers and try to work out what they learn, negative results included. Every published number traces to a run committed in the repo.',
+    },
+  },
   {
     id: 'averyn',
     title: 'Averyn',
@@ -31,17 +48,6 @@ const PROJECTS: ReadonlyArray<
     },
   },
   {
-    id: 'from-gradient-to-transformer',
-    title: 'From gradient to transformer',
-    year: '2026',
-    status: 'in-progress',
-    href: 'https://github.com/AlessioBrillo/from-gradient-to-transformer',
-    line: {
-      it: 'Addestro piccoli transformer e cerco di capire cosa imparano, risultati negativi compresi. Ogni numero pubblicato rimanda a un esperimento salvato nella repo.',
-      en: 'I train small transformers and try to work out what they learn, negative results included. Every published number traces to a run committed in the repo.',
-    },
-  },
-  {
     id: 'the-ascent',
     title: 'The Ascent',
     year: '2026',
@@ -55,5 +61,11 @@ const PROJECTS: ReadonlyArray<
 ];
 
 export function getProjectEntries(locale: Locale = 'en'): readonly ProjectEntry[] {
-  return PROJECTS.map((entry) => Object.freeze({ ...entry, line: entry.line[locale] }));
+  return PROJECTS.map(({ image, line, ...entry }) =>
+    Object.freeze({
+      ...entry,
+      line: line[locale],
+      ...(image && { image: localizeImage(image, locale) }),
+    }),
+  );
 }
