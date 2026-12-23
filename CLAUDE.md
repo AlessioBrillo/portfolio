@@ -4,8 +4,8 @@ Guidance for AI assistants (and humans) working in this repository.
 
 ## What this is
 
-**The Ascent**: the personal site of Alessio Brillo. One page whose backdrop climbs from
-paper to night and back as you scroll. The repository is part of the portfolio, so code
+**The Ascent**: the personal site of Alessio Brillo. A home page whose backdrop goes from
+paper to night and back as you scroll, and one page per project. The repository is part of the portfolio, so code
 and documentation count as much as the page.
 
 ## Stack
@@ -35,7 +35,7 @@ MDX (case studies), React Router (case-study routes), Vitest. Package manager: *
 - Decisions: `docs/adr/`
 - Design tokens: `src/styles/tokens.css` (`@theme`),
   `src/styles/typography.css`
-- Page order and navigation: `docs/architecture/page-architecture.md`,
+- Overview (routes, content, engine, build): `docs/architecture/page-architecture.md`,
   `src/lib/flight-profile.ts`
 - Look and components: `DESIGN.md`. Voice and claims: `PRODUCT.md`, `docs/content/rules.md`
 - Roadmap and current phase: `docs/roadmap.md`
@@ -68,12 +68,12 @@ GitHub Actions is not the gate. The single source of truth is `.woodpecker/ci.ym
 
 ## Current state
 
-One page of five sections (ADR-0030) in Italian at `/` and English at `/en` (ADR-0031),
-one case study, legal pages, no analytics (ADR-0033). The site is not deployed yet.
+A home of five sections (ADR-0030) in Italian at `/` and English at `/en` (ADR-0031),
+five project pages, legal pages, no analytics (ADR-0033). The site is not deployed yet.
 
 - **Only verifiable claims ship.** The author is a high-school student; flying is a
   passion and the ultralight licence a future goal. `public-claims.test.ts` enforces this.
-- Project status text must match each repository's own README.
+- Project texts must match each repository's own README; motives and lessons come from the author.
 - Every string needs both languages (`src/content/copy.ts` and the content modules).
 - In-page links are router `Link`s, never `<a href="#id">` (ADR-0030).
 - See `docs/roadmap.md` for what is next. `main` accepts only squash-merged PRs with

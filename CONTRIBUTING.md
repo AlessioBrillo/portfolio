@@ -8,7 +8,10 @@ A personal site, kept with the habits of a shared project.
 2. Make focused changes; keep files small and cohesive.
 3. Run `npm run ci`, and `npm run e2e` after touching the page. Husky runs the type check
    and lint-staged on commit.
-4. Open a PR using the template; link any relevant ADR.
+4. Open a PR using the template; link any relevant ADR. The merge gate is
+   `.woodpecker/ci.yml`.
+
+To add or change a project page see [`docs/content/rules.md`](docs/content/rules.md).
 
 ## Commit messages
 
