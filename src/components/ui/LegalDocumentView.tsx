@@ -44,7 +44,7 @@ export function LegalDocumentView({ documents }: LegalDocumentViewProps): ReactE
           <a
             key={document.lang}
             href={`#${document.lang}`}
-            className="font-mono text-xs uppercase tracking-widest text-ink-soft no-underline hover:text-accent"
+            className="text-sm font-medium text-ink-soft no-underline underline-offset-4 decoration-accent decoration-2 hover:underline"
           >
             {document.label}
           </a>
@@ -60,14 +60,9 @@ export function LegalDocumentView({ documents }: LegalDocumentViewProps): ReactE
           <h2 className="font-display text-[length:var(--text-h2)] font-medium text-ink">
             {document.title} · {document.label}
           </h2>
-          <p className="mt-3 font-mono text-xs uppercase tracking-widest text-ink-soft">
-            {document.intro}
-          </p>
+          <p className="mt-3 text-sm font-medium text-ink-soft">{document.intro}</p>
           {document.note ? (
-            <p
-              role="note"
-              className="mt-6 border-l-[var(--hairline-thick)] border-accent pl-4 text-ink"
-            >
+            <p role="note" className="mt-6 border-l-2 border-accent pl-4 text-ink">
               {document.note}
             </p>
           ) : null}

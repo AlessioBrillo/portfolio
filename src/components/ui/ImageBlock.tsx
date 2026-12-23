@@ -62,10 +62,7 @@ export function ImageBlock({
   );
   return (
     <figure className={cn('flex flex-col gap-3', className)}>
-      <div
-        className="relative overflow-hidden rounded-[var(--radius-card)] border border-black/10"
-        style={frameStyle}
-      >
+      <div className="relative overflow-hidden border border-black/10" style={frameStyle}>
         {src ? (
           <>
             {!isLoaded && shimmer}
@@ -82,20 +79,12 @@ export function ImageBlock({
           </>
         ) : (
           <div className="flex aspect-[4/3] items-center justify-center bg-black/5">
-            <span
-              className={`font-mono text-xs uppercase tracking-widest ${SCENE_SOFT_TEXT[tone]}`}
-            >
-              {alt}
-            </span>
+            <span className={`font-mono text-xs ${SCENE_SOFT_TEXT[tone]}`}>{alt}</span>
           </div>
         )}
       </div>
       {caption ? (
-        <figcaption
-          className={`font-mono text-xs uppercase tracking-widest ${SCENE_SOFT_TEXT[tone]}`}
-        >
-          {caption}
-        </figcaption>
+        <figcaption className={`font-mono text-xs ${SCENE_SOFT_TEXT[tone]}`}>{caption}</figcaption>
       ) : null}
     </figure>
   );

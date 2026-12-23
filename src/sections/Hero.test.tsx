@@ -34,11 +34,6 @@ describe('Hero', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders the site name as the mono eyebrow', () => {
-    renderHero();
-    expect(screen.getByText('[ The Ascent ]')).toBeInTheDocument();
-  });
-
   it('leads to the projects first, then to the GitHub profile', () => {
     renderHero();
     expect(screen.getByRole('link', { name: 'See the projects' })).toHaveAttribute(

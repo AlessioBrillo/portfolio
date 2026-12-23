@@ -22,7 +22,7 @@ export function About({ surface = 'scene' }: AboutProps): ReactElement {
 
   return (
     <Band id="about" ariaLabel={copy.nav.about} tone="paper" surface={surface}>
-      <SectionHeader eyebrow={`01 · ${copy.nav.about}`} title={copy.about.title} />
+      <SectionHeader eyebrow={copy.nav.about} title={copy.about.title} />
       <div
         className={cn(
           'mt-12',

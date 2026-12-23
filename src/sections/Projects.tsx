@@ -18,7 +18,7 @@ export function Projects({ surface = 'scene' }: ProjectsProps): ReactElement {
   return (
     <Band id="projects" ariaLabel={copy.nav.projects} tone="night" surface={surface}>
       <SectionHeader
-        eyebrow={`02 · ${copy.nav.projects}`}
+        eyebrow={copy.nav.projects}
         title={copy.projects.title}
         intro={copy.projects.intro}
       />

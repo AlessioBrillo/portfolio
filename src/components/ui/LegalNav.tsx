@@ -18,14 +18,14 @@ export function LegalNav({
           key={route.path}
           to={route.path}
           aria-current={current === route.path ? 'page' : undefined}
-          className="font-mono text-xs uppercase tracking-widest text-ink-soft no-underline hover:text-accent"
+          className="text-sm font-medium text-ink-soft no-underline underline-offset-4 decoration-accent decoration-2 hover:underline"
         >
           {route.title}
         </Link>
       ))}
       <Link
         to="/"
-        className="font-mono text-xs uppercase tracking-widest text-ink-soft no-underline hover:text-accent"
+        className="text-sm font-medium text-ink-soft no-underline underline-offset-4 decoration-accent decoration-2 hover:underline"
       >
         &larr; Home
       </Link>

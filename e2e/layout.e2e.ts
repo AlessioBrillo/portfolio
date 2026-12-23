@@ -36,7 +36,7 @@ test('every section fills its content column', async ({ page }) => {
   for (const id of SECTION_IDS) {
     const box = await page.evaluate((sectionId) => {
       const section = document.getElementById(sectionId);
-      const wrapper = section?.querySelector<HTMLElement>(':scope > div:not(.blueprint-lines)');
+      const wrapper = section?.querySelector<HTMLElement>(':scope > div');
       if (!section || !wrapper) return null;
       const children = Array.from(wrapper.children).map((child) => child.getBoundingClientRect().width);
       return {

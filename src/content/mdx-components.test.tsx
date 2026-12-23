@@ -75,10 +75,7 @@ describe('mdxComponents', () => {
   it('renders blockquotes with the accent editorial edge', () => {
     const Blockquote = mdxComponents.blockquote!;
     render(<Blockquote>Quote</Blockquote>);
-    expect(screen.getByText('Quote')).toHaveClass(
-      'border-l-[var(--hairline-thick)]',
-      'border-accent',
-    );
+    expect(screen.getByText('Quote')).toHaveClass('border-l-2', 'border-accent');
   });
 
   it('keeps the accent underline link treatment', () => {
@@ -171,13 +168,11 @@ describe('mdxComponents', () => {
     expect(screen.getByText('body')).toBeInTheDocument();
   });
 
-  it('styles table headers in the mono eyebrow treatment', () => {
+  it('styles table headers as mono data', () => {
     const Th = mdxComponents.th!;
     render(<Th scope="col">Signal</Th>);
     expect(screen.getByRole('columnheader', { name: 'Signal' })).toHaveClass(
       'font-mono',
-      'uppercase',
-      'tracking-widest',
       'text-ink-soft',
     );
   });

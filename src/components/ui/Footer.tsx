@@ -11,8 +11,8 @@ export function Footer(): ReactElement {
   const copy = useCopy();
 
   return (
-    <footer className="bg-night text-phosphor">
-      <div className="mx-auto flex max-w-page flex-col gap-2 px-6 py-12">
+    <footer className="bg-night px-6 text-phosphor">
+      <div className="mx-auto flex max-w-page flex-col gap-2 py-12">
         <span className="font-display text-lg">{SITE.name}</span>
         <span className="text-sm text-phosphor-dim">{copy.tagline}</span>
         <nav aria-label={copy.footer.sections} className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
@@ -20,7 +20,7 @@ export function Footer(): ReactElement {
             <Link
               key={id}
               to={`#${id}`}
-              className="font-mono text-xs uppercase tracking-widest text-phosphor-dim no-underline transition-colors hover:text-phosphor"
+              className="text-sm font-medium text-phosphor-dim no-underline transition-colors hover:text-phosphor"
             >
               {copy.nav[id]}
             </Link>
@@ -28,7 +28,7 @@ export function Footer(): ReactElement {
         </nav>
         <a
           href={`mailto:${SITE.email}`}
-          className="mt-4 font-mono text-xs uppercase tracking-widest text-phosphor no-underline transition-colors hover:text-accent"
+          className="mt-4 text-sm font-medium text-phosphor no-underline underline-offset-4 decoration-accent decoration-2 hover:underline"
         >
           {SITE.email}
         </a>
@@ -40,7 +40,7 @@ export function Footer(): ReactElement {
             href={SITE.githubUrl}
             target="_blank"
             rel="noreferrer"
-            className="font-mono text-xs uppercase tracking-widest text-phosphor-dim no-underline transition-colors hover:text-phosphor"
+            className="text-sm font-medium text-phosphor-dim no-underline transition-colors hover:text-phosphor"
           >
             GitHub
           </a>
@@ -50,19 +50,19 @@ export function Footer(): ReactElement {
             <Link
               key={route.path}
               to={route.path}
-              className="font-mono text-xs uppercase tracking-widest text-phosphor-dim no-underline transition-colors hover:text-phosphor"
+              className="text-sm font-medium text-phosphor-dim no-underline transition-colors hover:text-phosphor"
             >
               {route.title}
             </Link>
           ))}
         </nav>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
-          <span className="font-mono text-xs uppercase tracking-widest text-phosphor-dim">
+          <span className="text-sm font-medium text-phosphor-dim">
             &copy; {year} &middot; Archivo / JetBrains Mono &middot; {copy.footer.note}
           </span>
           <Link
             to="#hero"
-            className="font-mono text-xs uppercase tracking-widest text-phosphor-dim no-underline transition-colors hover:text-phosphor"
+            className="text-sm font-medium text-phosphor-dim no-underline transition-colors hover:text-phosphor"
           >
             &uarr; {copy.footer.top}
           </Link>

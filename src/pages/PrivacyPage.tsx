@@ -20,7 +20,7 @@ export function PrivacyPage(): ReactElement {
 
   return (
     <SubPage className="bg-paper text-ink">
-      <div className="mx-auto max-w-[760px] px-6 py-[var(--space-section)]">
+      <div className="mx-auto max-w-[760px] px-6 pb-[var(--space-section)] pt-32">
         <header className="flex flex-col gap-4">
           <Eyebrow>Legal · Privacy</Eyebrow>
           <h1 className="font-display text-[length:var(--text-h2)] font-medium leading-tight text-balance">

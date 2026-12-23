@@ -30,11 +30,11 @@ describe('Button', () => {
     expect(screen.getByRole('button')).toBeDisabled();
   });
 
-  it('carries the sole accent surface (never diluted) with AA-clean ink', () => {
+  it('carries the sole accent surface (never diluted) with an AA-clean label', () => {
     render(<Button>Primary</Button>);
     const button = screen.getByRole('button');
     expect(button).toHaveClass('bg-accent');
-    expect(button).toHaveClass('text-ink');
+    expect(button).toHaveClass('text-paper-elevated');
   });
 
   it('merges a custom className', () => {

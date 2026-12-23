@@ -65,18 +65,18 @@ function Paragraph(props: ComponentProps<'p'>): ReactElement {
 function Link(props: ComponentProps<'a'>): ReactElement {
   return (
     <a
-      className="font-medium text-accent underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent/80"
+      className="font-medium text-ink underline decoration-accent decoration-2 underline-offset-4 hover:decoration-4"
       {...props}
     />
   );
 }
 
 function UnorderedList(props: ComponentProps<'ul'>): ReactElement {
-  return <ul className="list-disc space-y-2 pl-6 marker:text-accent" {...props} />;
+  return <ul className="list-disc space-y-2 pl-6 marker:text-ink-soft" {...props} />;
 }
 
 function OrderedList(props: ComponentProps<'ol'>): ReactElement {
-  return <ol className="list-decimal space-y-2 pl-6 marker:text-accent" {...props} />;
+  return <ol className="list-decimal space-y-2 pl-6 marker:text-ink-soft" {...props} />;
 }
 
 function ListItem(props: ComponentProps<'li'>): ReactElement {
@@ -92,30 +92,20 @@ function Emphasis(props: ComponentProps<'em'>): ReactElement {
 }
 
 function InlineCode(props: ComponentProps<'code'>): ReactElement {
-  return (
-    <code
-      className="rounded-none bg-night/50 px-1.5 py-0.5 font-mono text-[0.875em] text-phosphor"
-      {...props}
-    />
-  );
+  return <code className="bg-ink/10 px-1.5 py-0.5 font-mono text-[0.875em] text-ink" {...props} />;
 }
 
 function Preformatted(props: ComponentProps<'pre'>): ReactElement {
   return (
     <pre
-      className="overflow-x-auto rounded-none bg-night px-5 py-4 font-mono text-sm leading-relaxed text-phosphor [&>code]:bg-transparent [&>code]:p-0"
+      className="overflow-x-auto bg-night px-5 py-4 font-mono text-sm leading-relaxed text-phosphor [&>code]:bg-transparent [&>code]:p-0 [&>code]:text-inherit"
       {...props}
     />
   );
 }
 
 function Blockquote(props: ComponentProps<'blockquote'>): ReactElement {
-  return (
-    <blockquote
-      className="border-l-[var(--hairline-thick)] border-accent pl-5 italic text-ink"
-      {...props}
-    />
-  );
+  return <blockquote className="border-l-2 border-accent pl-5 italic text-ink" {...props} />;
 }
 
 function Hr(props: ComponentProps<'hr'>): ReactElement {
@@ -130,7 +120,7 @@ function Hr(props: ComponentProps<'hr'>): ReactElement {
  */
 function Table(props: ComponentProps<'table'>): ReactElement {
   return (
-    <div className="overflow-x-auto rounded-[var(--radius-card)] border border-ink/10">
+    <div className="overflow-x-auto border border-ink/10">
       <table
         className="w-full border-collapse text-left text-[length:var(--text-body)]"
         {...props}
@@ -154,7 +144,7 @@ function TableRow(props: ComponentProps<'tr'>): ReactElement {
 function TableHeaderCell(props: ComponentProps<'th'>): ReactElement {
   return (
     <th
-      className="border-b border-ink/10 px-4 py-2.5 font-mono text-xs font-medium uppercase tracking-widest text-ink-soft"
+      className="border-b border-ink/10 px-4 py-2.5 font-mono text-xs font-medium text-ink-soft"
       {...props}
     />
   );

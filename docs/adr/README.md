@@ -27,8 +27,8 @@ trade-offs without re-running the original arguments.
 | [0018](0018-bundle-size-budget.md)                     | The JavaScript payload has a CI-enforced budget                 | 2026-08-18 | Accepted                   |
 | [0019](0019-experiences-archive-route.md)              | The experiences archive is a real route                         | 2026-08-18 | Superseded by 0030         |
 | [0020](0020-plausible-proxy-staged-before-domain.md)   | Plausible self-proxy staged before the domain                   | 2026-08-19 | Superseded by 0033         |
-| [0021](0021-palette-shift-brutalist.md)                | Palette shift — Swiss Industrial Print (brutalist)              | 2026-08-22 | Accepted                   |
-| [0022](0022-typography-overhaul.md)                    | Typography overhaul — Archivo Black / JetBrains Mono            | 2026-08-22 | Accepted                   |
+| [0021](0021-palette-shift-brutalist.md)                | Palette shift — Swiss Industrial Print (brutalist)              | 2026-08-22 | Superseded in part by 0036 |
+| [0022](0022-typography-overhaul.md)                    | Typography overhaul — Archivo Black / JetBrains Mono            | 2026-08-22 | Superseded in part by 0036 |
 | [0023](0023-body-floor-near-flips.md)                  | Body contrast floor near flip lines (brutalist palette)         | 2026-09-05 | Accepted                   |
 | [0024](0024-domain-landing-proxy-and-canonical.md)     | Domain landing — proxy mechanism, script cache, and canonical   | 2026-09-06 | Superseded in part by 0033 |
 | [0025](0025-font-cache-not-immutable.md)               | Font binaries are not immutable — short cache for `/fonts/*`    | 2026-09-07 | Accepted                   |
@@ -38,10 +38,11 @@ trade-offs without re-running the original arguments.
 | [0029](0029-analytics-disclosure-and-legal-surface.md) | Truthful analytics disclosure and a public legal surface        | 2026-11-23 | Superseded in part by 0033 |
 | [0030](0030-five-sections-and-direct-crossfades.md)    | Five sections, two direct crossfades, an index that stays       | 2026-12-23 | Superseded in part by 0035 |
 | [0031](0031-italian-and-english-routes.md)             | Italian at the root, English under `/en`                        | 2026-12-23 | Superseded in part by 0034 |
-| [0032](0032-blueprint-grid-is-decorative.md)           | The blueprint grid is decorative (first filed as a second 0029) | 2026-12-09 | Accepted                   |
+| [0032](0032-blueprint-grid-is-decorative.md)           | The blueprint grid is decorative (first filed as a second 0029) | 2026-12-09 | Superseded by 0036         |
 | [0033](0033-verifiable-content-and-no-tracking.md)     | Verifiable content, no tracking                                 | 2026-12-23 | Accepted                   |
 | [0034](0034-one-text-tone-and-per-page-heads.md)       | One text tone while blending, one HTML head per page            | 2026-12-23 | Accepted                   |
 | [0035](0035-one-navigation-and-project-pages.md)       | One navigation, on every page                                   | 2026-12-23 | Accepted                   |
+| [0036](0036-settled-visual-style.md)                   | The visual style is settled: less decoration, readable text     | 2026-12-23 | Accepted                   |
 
 ## Conventions
 

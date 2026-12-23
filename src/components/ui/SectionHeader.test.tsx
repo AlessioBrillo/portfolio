@@ -4,8 +4,8 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 
 describe('SectionHeader', () => {
   it('renders the eyebrow and the display heading', () => {
-    render(<SectionHeader eyebrow="03 · AI & Physics" title="Where the thinking shows" />);
-    expect(screen.getByText('[03 · AI & Physics]')).toBeInTheDocument();
+    render(<SectionHeader eyebrow="AI & Physics" title="Where the thinking shows" />);
+    expect(screen.getByText('AI & Physics')).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { level: 2, name: 'Where the thinking shows' }),
     ).toBeInTheDocument();
@@ -23,11 +23,11 @@ describe('SectionHeader', () => {
 
   it('defaults the eyebrow to the light tone', () => {
     render(<SectionHeader eyebrow="Ground" title="Hero" />);
-    expect(screen.getByText('[Ground]')).toHaveClass('text-ink-soft');
+    expect(screen.getByText('Ground')).toHaveClass('text-ink-soft');
   });
 
   it('passes the dark tone to the eyebrow', () => {
     render(<SectionHeader eyebrow="Cruise" title="Night" tone="night" />);
-    expect(screen.getByText('[Cruise]')).toHaveClass('text-phosphor-dim');
+    expect(screen.getByText('Cruise')).toHaveClass('text-phosphor-dim');
   });
 });

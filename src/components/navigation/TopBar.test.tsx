@@ -39,10 +39,10 @@ describe('TopBar', () => {
       'link',
     );
     expect(links.map((link) => link.textContent)).toEqual([
-      '01 About',
-      '02 Projects',
-      '03 Beyond',
-      '04 Contact',
+      'About',
+      'Projects',
+      'Beyond',
+      'Contact',
     ]);
     expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([
       null,
@@ -55,9 +55,7 @@ describe('TopBar', () => {
   it('names the current section on the menu button, for narrow screens', () => {
     currentSection.mockReturnValue('beyond');
     renderBar();
-    expect(screen.getByRole('button', { name: 'Open menu. Beyond' })).toHaveTextContent(
-      '03 · Beyond',
-    );
+    expect(screen.getByRole('button', { name: 'Open menu. Beyond' })).toHaveTextContent('Beyond');
   });
 
   it.each([
@@ -83,7 +81,7 @@ describe('TopBar', () => {
 
   it('on a project page marks Projects, stays on paper and links back to the home', () => {
     expect(renderBar('/en/work/x', 'en', 'paper', 'projects')).toHaveClass('bg-paper');
-    const current = screen.getByRole('link', { name: '02 Projects' });
+    const current = screen.getByRole('link', { name: 'Projects' });
     expect(current).toHaveAttribute('aria-current', 'true');
     expect(current).toHaveAttribute('href', '/en#projects');
     expect(screen.getByRole('link', { name: 'Leggi in italiano' })).toHaveAttribute(

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-05T00:00:00.000Z",
+  "generatedAt": "2026-12-23T00:00:00.000Z",
   "title": "Design System: The Ascent",
   "extensions": {
     "colorMeta": {
@@ -17,21 +17,6 @@
           "#ec6666",
           "#f19999",
           "#f8cccc"
-        ]
-      },
-      "accent-hover": {
-        "role": "primary",
-        "displayName": "Hazard Deep",
-        "canonical": "#CC1414",
-        "tonalRamp": [
-          "#360505",
-          "#610909",
-          "#8c0d0d",
-          "#b71111",
-          "#cc1414",
-          "#d64343",
-          "#e07272",
-          "#efa1a1"
         ]
       },
       "paper": {
@@ -109,21 +94,6 @@
           "#dddddd"
         ]
       },
-      "night-elevated": {
-        "role": "neutral",
-        "displayName": "Night Elevated",
-        "canonical": "#121212",
-        "tonalRamp": [
-          "#121212",
-          "#2b2b2b",
-          "#444444",
-          "#5d5d5d",
-          "#7d7d7d",
-          "#9d9d9d",
-          "#bdbdbd",
-          "#dedede"
-        ]
-      },
       "phosphor": {
         "role": "neutral",
         "displayName": "White Phosphor",
@@ -153,58 +123,32 @@
           "#bfbfbf",
           "#d8d8d8"
         ]
-      },
-      "foschia": {
-        "role": "neutral",
-        "displayName": "Climb Haze",
-        "canonical": "#7A7A7A",
-        "tonalRamp": [
-          "#1b1b1b",
-          "#313131",
-          "#474747",
-          "#5d5d5d",
-          "#7a7a7a",
-          "#959595",
-          "#b0b0b0",
-          "#cbcbcb"
-        ]
-      },
-      "alba": {
-        "role": "neutral",
-        "displayName": "Descent Dawn",
-        "canonical": "#858585",
-        "tonalRamp": [
-          "#1e1e1e",
-          "#353535",
-          "#4c4c4c",
-          "#636363",
-          "#858585",
-          "#9d9d9d",
-          "#b5b5b5",
-          "#d3d3d3"
-        ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Hero name only. Archivo Black 900, uppercase, clamp(4rem, 10vw, 15rem), -0.06em."
+        "purpose": "Hero name only. Archivo Black, uppercase, clamp(2.25rem, 9vw, 15rem)."
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Sector H2, one per band. Archivo Black 900, uppercase, clamp(2.5rem, 4vw, 5rem)."
+        "purpose": "One H2 per section. Archivo Black, sentence case, clamp(1.75rem, 4vw, 5rem)."
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Sub-heads and mosaic tile titles. Archivo 600, sentence case."
+        "purpose": "Cards and statements. Archivo Black, sentence case."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "Hero line and section introductions. Archivo 400, 1.125 to 1.5rem."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Prose and UI. Archivo 400, fluid 0.9375–1rem, 1.5 leading, max 65–75ch."
+        "purpose": "Prose, links and buttons. Archivo, 1 to 1.125rem, 1.5 leading, 65 to 75ch."
       },
       "label": {
-        "displayName": "Label",
-        "purpose": "Mono telemetry. JetBrains Mono 500, fixed 0.75rem, uppercase, 0.1em tracking."
+        "displayName": "Data",
+        "purpose": "Status, year, stack, captions. JetBrains Mono 500, 0.8125rem, sentence case."
       }
     },
     "shadows": [],
@@ -212,36 +156,54 @@
       {
         "name": "duration-fast",
         "value": "150ms",
-        "purpose": "Micro interactions: hover, press, border flash."
+        "purpose": "Button press and hover."
       },
       {
         "name": "duration-normal",
         "value": "300ms",
-        "purpose": "Standard transitions: tile hover, border flash."
+        "purpose": "Card hover."
       },
       {
         "name": "duration-slow",
         "value": "600ms",
-        "purpose": "Macro reveals and tonal crossfade."
+        "purpose": "Hero entrance and top bar tone."
       },
       {
         "name": "ease-sharp",
         "value": "cubic-bezier(0.4, 0, 0.2, 1)",
-        "purpose": "Primary easing for all state transitions and reveals."
+        "purpose": "State transitions."
       },
       {
         "name": "ease-out-expo",
         "value": "cubic-bezier(0.16, 1, 0.3, 1)",
-        "purpose": "Legacy easing for the altitude gauge fill; being phased out."
+        "purpose": "Hero entrance."
       }
     ],
     "breakpoints": [
-      { "name": "xs", "value": "320px" },
-      { "name": "sm", "value": "375px" },
-      { "name": "md", "value": "768px" },
-      { "name": "lg", "value": "1024px" },
-      { "name": "xl", "value": "1440px" },
-      { "name": "2xl", "value": "1920px" }
+      {
+        "name": "xs",
+        "value": "320px"
+      },
+      {
+        "name": "sm",
+        "value": "375px"
+      },
+      {
+        "name": "md",
+        "value": "768px"
+      },
+      {
+        "name": "lg",
+        "value": "1024px"
+      },
+      {
+        "name": "xl",
+        "value": "1440px"
+      },
+      {
+        "name": "2xl",
+        "value": "1920px"
+      }
     ]
   },
   "components": [
@@ -249,115 +211,76 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Brutalist actuator, final CTA only. Solid hazard red with carbon-ink mono label.",
-      "html": "<button class=\"ds-btn-primary\">GET IN TOUCH</button>",
-      "css": ".ds-btn-primary { background: var(--color-accent, #E61919); color: var(--color-ink, #050505); font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; padding: 1rem 2rem; border: 2px solid transparent; border-radius: 0; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; transition: transform 150ms cubic-bezier(0.4,0,0.2,1), border-color 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-primary:hover { border-color: var(--color-ink, #050505); transform: translateY(-4px); } .ds-btn-primary:active { transform: translateY(1px) scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-accent, #E61919); outline-offset: 2px; }"
+      "description": "The one primary action of a section. Solid red, square, pure white label.",
+      "html": "<a class=\"ds-btn-primary\" href=\"#\">See the projects</a>",
+      "css": ".ds-btn-primary { display: inline-flex; padding: 1rem 2rem; background: #E61919; color: #FFFFFF; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-size: 1rem; font-weight: 600; text-decoration: none; transition: transform 150ms cubic-bezier(0.4,0,0.2,1); } .ds-btn-primary:hover { transform: translateY(-2px); }"
     },
     {
-      "name": "Mosaic Tile",
+      "name": "Project Card",
       "kind": "card",
-      "refersTo": "mosaic-tile",
-      "description": "Puzzle cell: sharp corners, structural border, ASCII corners. Hazard edge on hover.",
-      "html": "<article class=\"ds-tile\"><h3 class=\"ds-tile-title\">AI &amp; PHYSICS</h3><p class=\"ds-tile-line\">How I think, in problems and proofs.</p></article>",
-      "css": ".ds-tile { position: relative; background: var(--color-paper, #F4F4F0); color: var(--color-ink, #050505); border: 2px solid rgba(0,0,0,0.1); border-radius: 0; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; transition: transform 300ms cubic-bezier(0.4,0,0.2,1), border-color 300ms cubic-bezier(0.4,0,0.2,1); } .ds-tile:hover { transform: translateY(-8px); border-color: var(--color-accent, #E61919); } .ds-tile:active { transform: translateY(1px) scale(0.98); } .ds-tile-title { font-family: 'Archivo Black', 'Archivo', ui-sans-serif, sans-serif; font-weight: 900; font-size: 1.25rem; line-height: 1.1; letter-spacing: -0.04em; text-transform: uppercase; margin: 0; } .ds-tile-line { font-family: 'Archivo', ui-sans-serif, sans-serif; font-size: 0.875rem; line-height: 1.5; color: var(--color-ink-soft, #48453F); margin: 0; }"
+      "refersTo": "card",
+      "description": "Square card with a hairline border: title, status and year in mono, one or two sentences.",
+      "html": "<article class=\"ds-card\"><h3>Averyn</h3><span>Pre-alpha · 2026</span><p>What works and what is missing.</p></article>",
+      "css": ".ds-card { padding: 1.5rem; border: 1px solid rgba(0,0,0,0.1); color: #050505; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; } .ds-card h3 { margin: 0; font-family: 'Archivo Black', sans-serif; } .ds-card span { font-family: 'JetBrains Mono', monospace; font-size: 0.8125rem; color: #48453F; }"
     },
     {
       "name": "Ghost Link",
       "kind": "nav",
       "refersTo": "ghost-link",
-      "description": "Standard link. Mono uppercase; prepends >>> on hover; tints accent.",
-      "html": "<a class=\"ds-ghost\" href=\"#\">Read the case study</a>",
-      "css": ".ds-ghost { display: inline-flex; align-items: center; gap: 0.25rem; color: inherit; text-decoration: none; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; } .ds-ghost::before { content: '>>> '; opacity: 0; transition: opacity 150ms cubic-bezier(0.4,0,0.2,1); } .ds-ghost:hover { color: var(--color-accent, #E61919); } .ds-ghost:hover::before { opacity: 1; } .ds-ghost:active { transform: scale(0.98); } .ds-ghost:focus-visible { outline: 2px solid var(--color-accent, #E61919); outline-offset: 2px; }"
-    },
-    {
-      "name": "Eyebrow",
-      "kind": "custom",
-      "refersTo": "eyebrow",
-      "description": "Telemetry label in ASCII brackets. Mono uppercase; carries real data, never decoration.",
-      "html": "<span class=\"ds-eyebrow\">[ 45.6306&deg; N &middot; 8.7281&deg; E &mdash; VDS ]</span>",
-      "css": ".ds-eyebrow { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; font-weight: 500; line-height: 1.1; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-ink-soft, #48453F); }"
-    },
-    {
-      "name": "Altitude Gauge",
-      "kind": "nav",
-      "refersTo": "altitude-gauge",
-      "description": "Flight instrument nav. Mono stops with a hazard-red position square; altitude fill tracks the flight profile.",
-      "html": "<nav class=\"ds-gauge\" aria-label=\"Altitude navigation\"><button class=\"ds-gauge-stop ds-gauge-active\">Cruise</button><button class=\"ds-gauge-stop\">Descent</button><span class=\"ds-gauge-track\"><span class=\"ds-gauge-fill\"></span></span></nav>",
-      "css": ".ds-gauge { display: flex; align-items: center; gap: 1.25rem; } .ds-gauge-stop { position: relative; background: none; border: none; cursor: pointer; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--color-ink-soft, #48453F); padding-right: 1rem; } .ds-gauge-stop:hover { color: var(--color-ink, #050505); } .ds-gauge-active { color: var(--color-accent, #E61919); } .ds-gauge-active::after { content: ''; position: absolute; right: 0; top: 50%; width: 0.75rem; height: 0.75rem; background: var(--color-accent, #E61919); transform: translateY(-50%); } .ds-gauge-track { position: relative; width: 2px; height: 14rem; background: rgba(0,0,0,0.1); } .ds-gauge-fill { position: absolute; left: 0; right: 0; bottom: 0; height: 55%; background: var(--color-accent, #E61919); transition: height 600ms cubic-bezier(0.16,1,0.3,1); }"
+      "description": "Secondary link, underlined in red on hover.",
+      "html": "<a class=\"ds-ghost\" href=\"#\">GitHub</a>",
+      "css": ".ds-ghost { color: inherit; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; font-weight: 500; text-decoration: none; } .ds-ghost:hover { text-decoration: underline 2px #E61919; text-underline-offset: 4px; }"
     },
     {
       "name": "Section Header",
       "kind": "custom",
       "refersTo": "section-header",
-      "description": "Sector header: framed telemetry eyebrow, Archivo Black H2, full-width structural rule.",
-      "html": "<header class=\"ds-sector\"><span class=\"ds-eyebrow\">[ SECTOR 03 &middot; CRUISE ]</span><h2 class=\"ds-sector-title\">AI &amp; Physics</h2><hr class=\"ds-sector-rule\" /><p class=\"ds-sector-intro\">HOW I THINK, IN PROBLEMS AND PROOFS.</p></header>",
-      "css": ".ds-sector { display: flex; flex-direction: column; gap: 1rem; } .ds-sector-title { font-family: 'Archivo Black', 'Archivo', ui-sans-serif, sans-serif; font-weight: 900; font-size: clamp(2.5rem, 4vw, 5rem); line-height: 0.95; letter-spacing: -0.04em; text-transform: uppercase; text-wrap: balance; margin: 0; } .ds-sector-rule { width: 100%; height: 2px; background: currentColor; opacity: 0.15; border: none; margin: 0; } .ds-sector-intro { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; max-width: 48rem; margin: 0; }"
+      "description": "Section name, title, rule, optional introduction.",
+      "html": "<header class=\"ds-section\"><span>Projects</span><h2>What I am building</h2><hr></header>",
+      "css": ".ds-section { display: flex; flex-direction: column; gap: 1rem; font-family: 'Archivo', ui-sans-serif, system-ui, sans-serif; } .ds-section span { font-size: 0.875rem; font-weight: 500; color: #48453F; } .ds-section h2 { margin: 0; font-family: 'Archivo Black', sans-serif; font-size: clamp(1.75rem, 4vw, 5rem); } .ds-section hr { width: 100%; height: 2px; margin: 0; border: 0; background: currentColor; opacity: 0.15; }"
     }
   ],
   "narrative": {
-    "northStar": "The Night Flight Deck",
-    "overview": "A flight deck at altitude is the whole system in one image: matte newsprint and deactivated-CRT surfaces, mono-spaced instruments reading real data, one hazard-red signal light, and beyond the glass a sky that runs paper to night and back as you scroll. The interface is calm and exact almost everywhere, so the one scenographic thing — the tonal flight the background performs — lands like a view, not a gimmick. Depth comes from tone and atmosphere, not from drop shadows and glass.",
+    "northStar": "A page that travels from paper to night and back",
+    "overview": "Plain, exact and readable. Heavy sans titles, one red, and a single effect: the backdrop that changes from day to night as you scroll. Images and text carry the rest.",
     "keyCharacteristics": [
-      "One accent (hazard red), one scenographic effect (the tonal flight), everything else quiet.",
-      "Extreme macro/micro contrast: Archivo Black uppercase mass against JetBrains Mono telemetry.",
-      "Mono type carries real data — coordinates, dates, altitude, stack — never decoration.",
-      "Atmosphere over elevation: depth from tone, space, and 1px hairlines, never shadows.",
-      "AA-or-better body contrast at every blend instant; reduced motion is a first-class path."
+      "One accent and one effect; everything else is quiet.",
+      "Archivo Black titles over plain Archivo text.",
+      "JetBrains Mono for data only: status, year, stack, captions, code.",
+      "Depth from tone, space and hairlines, never shadows or textures."
     ],
     "rules": [
       {
-        "name": "The Single Accent Rule",
-        "body": "Red appears on a small fraction of any view; its rarity is the signal. If red is doing decoration, remove it. There is no olive, no second accent.",
+        "name": "One accent",
+        "body": "Red marks the primary button, the current position, focus and link underlines. It never sets text.",
         "section": "colors"
       },
       {
-        "name": "The True Substrate Rule",
-        "body": "Paper is #F4F4F0 (matte newsprint), never warm carta. Night is #0A0A0A (deactivated CRT), never blue-black.",
+        "name": "Two backgrounds",
+        "body": "A section rests on paper #F4F4F0 or night #0A0A0A, never in between.",
         "section": "colors"
       },
       {
-        "name": "The Phosphor Rule",
-        "body": "Text on night is #EAEAEA, never pure white. Flip lines are computed against these exact values.",
-        "section": "colors"
-      },
-      {
-        "name": "The Real-Data Rule",
-        "body": "The mono label carries true information — coordinates, a date, an altitude, a stack — never a decorative kicker. If the eyebrow does not say something true, it does not ship.",
+        "name": "Data in mono",
+        "body": "Links, buttons and section names use Archivo in sentence case.",
         "section": "typography"
       },
       {
-        "name": "The Uppercase Macro Rule",
-        "body": "Display and headline are always uppercase; body and titles never are. Uppercase outside macro/micro is forbidden.",
-        "section": "typography"
-      },
-      {
-        "name": "The No-Shadow Rule",
-        "body": "Surfaces are flat at rest. Tiles lift on hover with a translateY and a hazard-red hairline edge — a response to state, not a resting elevation.",
+        "name": "No shadow",
+        "body": "Surfaces are flat. Cards lift slightly on hover.",
         "section": "elevation"
       }
     ],
     "dos": [
-      "Do keep hazard red to a small fraction of any view; let its rarity be the signal.",
-      "Do make every mono eyebrow carry true data (coordinates, dates, altitude, stack, rev).",
-      "Do build depth from tone, space, and 1px hairlines — atmosphere over elevation.",
-      "Do pair on the contrast axis: Archivo Black macro against Archivo body against JetBrains Mono micro.",
-      "Do give prefers-reduced-motion a real path: tonal shifts instant, reveals off, textures off.",
-      "Do verify every text/background pair against AA at every blend instant.",
-      "Do use the blueprint grid (grid-blueprint) for all major layouts.",
-      "Do use ASCII framing ([ ], >>>, corners) for structural decoration.",
-      "Do render macro display uppercase."
+      "Do check every text pair against AA in tokens.test.ts.",
+      "Do give prefers-reduced-motion and forced colours a real path.",
+      "Do keep corners square."
     ],
     "donts": [
-      "Don't ship the generic AI-generator look — cream background + humanist serif + terracotta accent.",
-      "Don't ship a stock portfolio template — uniform project-card grids, identical tiles, no hierarchy, no editorial voice.",
-      "Don't build the template SaaS hero (big-number metric + gradient blob + generic CTA).",
-      "Don't add a dark/light toggle. Tone follows altitude; the journey is the theme.",
-      "Don't ship the superseded Italian Warmth lane — warm carta, blue-black notte, terracotta orange, olive accent, Fraunces serif display.",
-      "Don't use border-radius above 0 on buttons, tiles, or gauge markers.",
-      "Don't use box-shadow or glassmorphism to fake depth. Use tone and space.",
-      "Don't dilute red into decorative fills, or use it as small body text.",
-      "Don't use pure white (#FFFFFF) for text on night — use phosphor (#EAEAEA).",
-      "Don't mix Swiss Industrial Print with Italian Warmth — one archetype."
+      "Don't add a dark/light toggle; the backdrop is the theme.",
+      "Don't add grids, brackets, grain or other ornament (ADR-0036).",
+      "Don't use placeholders or stock photos.",
+      "Don't use pure white for text on night, except on the red button."
     ]
   }
 }

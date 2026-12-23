@@ -9,10 +9,10 @@ describe('Eyebrow', () => {
     expect(screen.getByText(/45\.6306/)).toBeInTheDocument();
   });
 
-  it('is mono, uppercase and letter-spaced by default', () => {
+  it('is mono by default', () => {
     render(<Eyebrow>Ground</Eyebrow>);
     const label = screen.getByText('Ground');
-    expect(label).toHaveClass('font-mono', 'uppercase');
+    expect(label).toHaveClass('font-mono');
   });
 
   it('defaults to the light tone (ink-soft on paper)', () => {

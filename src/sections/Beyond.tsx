@@ -21,7 +21,7 @@ export function Beyond({ surface = 'scene' }: BeyondProps): ReactElement {
   return (
     <Band id="beyond" ariaLabel={copy.nav.beyond} tone="paper" surface={surface}>
       <SectionHeader
-        eyebrow={`03 · ${copy.nav.beyond}`}
+        eyebrow={copy.nav.beyond}
         title={copy.beyond.title}
         intro={copy.beyond.intro}
       />
@@ -34,7 +34,7 @@ export function Beyond({ surface = 'scene' }: BeyondProps): ReactElement {
                 {entry.title}
               </h3>
               <p
-                className={`font-sans text-[length:var(--text-body-sm)] leading-[var(--leading-relaxed)] ${SCENE_SOFT_TEXT[tone]}`}
+                className={`text-[length:var(--text-body)] leading-[var(--leading-relaxed)] ${SCENE_SOFT_TEXT[tone]}`}
               >
                 {entry.line}
               </p>

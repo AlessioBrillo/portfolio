@@ -35,3 +35,8 @@ export const TONAL_TRANSITIONS: readonly TonalTransition[] = [
 
 /** Sections that rest on night: the cruise and the landing (Contact paints its own). */
 export const NIGHT_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>(['projects', 'contact']);
+
+/** Sections followed by a crossfade: they fill the viewport, or they would rest on the blend. */
+export const FADE_AFTER: ReadonlySet<SectionId> = new Set(
+  TONAL_TRANSITIONS.map(({ trigger }) => SECTION_ORDER[SECTION_ORDER.indexOf(trigger) - 1]!),
+);

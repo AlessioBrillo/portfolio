@@ -1,6 +1,8 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { DURATION, EASE_OUT_EXPO, REVEAL_OFFSET_PX } from '@/lib/animation';
-import { TONE } from '@/lib/tone';
+import { SOFT_TEXT_TONE, TEXT_TONE, TONE, contrastRatio } from '@/lib/tone';
 
 /**
  * Verify JS motion and colour constants are internally consistent.
@@ -41,5 +43,51 @@ describe('design token sync (JS internal consistency)', () => {
     // Exact values from the Swiss Industrial Print spec (ADR-0021)
     expect(TONE.paper).toBe('#F4F4F0'); // Newsprint
     expect(TONE.night).toBe('#0A0A0A'); // Deactivated CRT
+  });
+});
+
+const css = readFileSync(join(process.cwd(), 'src/styles/tokens.css'), 'utf8');
+/** The first declaration is the theme value; forced colours override it further down. */
+const token = (name: string): string => {
+  const value = new RegExp(`--color-${name}: (#[0-9a-f]{6});`).exec(css)?.[1];
+  if (!value) throw new Error(`--color-${name} is not a hex colour`);
+  return value;
+};
+
+describe('contrast of the settled palette (ADR-0036)', () => {
+  it.each([
+    ['button label on red', token('paper-elevated'), token('accent')],
+    ['text on paper', token('ink'), token('paper')],
+    ['secondary text on paper', token('ink-soft'), token('paper')],
+    ['text on night', token('phosphor'), token('night')],
+    ['secondary text on night', token('phosphor-dim'), token('night')],
+    // `bg-ink/10` over paper
+    ['inline code', token('ink'), '#DCDCD9'],
+  ])('%s clears AA', (_name, text, surface) => {
+    expect(contrastRatio(text, surface)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('red is visible as a line on both tones, but never sets text', () => {
+    expect(contrastRatio(token('accent'), token('paper'))).toBeGreaterThanOrEqual(3);
+    expect(contrastRatio(token('accent'), token('night'))).toBeGreaterThanOrEqual(3);
+    const offenders = readdirSync(join(process.cwd(), 'src'), { recursive: true })
+      .map(String)
+      .filter((file) => file.endsWith('.tsx') && !file.endsWith('.test.tsx'))
+      .filter((file) =>
+        readFileSync(join(process.cwd(), 'src', file), 'utf8').includes('text-accent'),
+      );
+    expect(offenders).toEqual([]);
+  });
+
+  it('the JS tones mirror the tokens', () => {
+    const pairs = [
+      [TONE.paper, 'paper'],
+      [TONE.night, 'night'],
+      [TEXT_TONE.paper, 'ink'],
+      [TEXT_TONE.night, 'phosphor'],
+      [SOFT_TEXT_TONE.paper, 'ink-soft'],
+      [SOFT_TEXT_TONE.night, 'phosphor-dim'],
+    ] as const;
+    for (const [value, name] of pairs) expect(value.toLowerCase()).toBe(token(name));
   });
 });

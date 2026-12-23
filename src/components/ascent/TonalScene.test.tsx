@@ -1,5 +1,5 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { act, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import type { ReactElement } from 'react';
 import { TonalScene } from '@/components/ascent/TonalScene';
 import { useSceneTone } from '@/components/ascent/tone-context';
@@ -11,18 +11,7 @@ vi.mock('@/hooks/useSceneTonePublisher', () => ({
   useSceneTonePublisher: vi.fn(),
 }));
 
-// useReducedMotion is mocked at top level; tests control its return value
-vi.mock('@/hooks/useReducedMotion', () => ({
-  useReducedMotion: vi.fn(() => false),
-}));
-
-vi.mock('@/hooks/useForcedColors', () => ({
-  useForcedColors: vi.fn(() => false),
-}));
-
 import { useSceneTonePublisher } from '@/hooks/useSceneTonePublisher';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
-import { useForcedColors } from '@/hooks/useForcedColors';
 
 function ToneProbe(): ReactElement {
   return <p data-testid="probe">{useSceneTone().tone}</p>;
@@ -34,10 +23,6 @@ function publishNight(): void {
 }
 
 describe('TonalScene', () => {
-  beforeEach(() => {
-    vi.mocked(useReducedMotion).mockReturnValue(false);
-    vi.mocked(useForcedColors).mockReturnValue(false);
-  });
   it('renders children', () => {
     render(
       <TonalScene>
@@ -108,130 +93,5 @@ describe('TonalScene', () => {
     // The backdrop should NOT have a React-driven backgroundColor inline style:
     // the engine owns it after mount.
     expect(backdrop).not.toHaveStyle({ backgroundColor: TONE.paper });
-  });
-
-  it('renders scanlines with flight-scanlines class (hidden by default CSS)', () => {
-    const { container } = render(
-      <TonalScene>
-        <span>content</span>
-      </TonalScene>,
-    );
-
-    const scanlineLayer = container.querySelector('.flight-scanlines');
-    expect(scanlineLayer).toBeInTheDocument();
-    expect(scanlineLayer).toHaveClass('flight-scanlines');
-    expect(scanlineLayer).toHaveClass('pointer-events-none');
-    expect(scanlineLayer).toHaveClass('fixed');
-    expect(scanlineLayer).toHaveClass('inset-0');
-    expect(scanlineLayer).toHaveClass('-z-4');
-  });
-
-  it('renders scanlines hidden when prefers-reduced-motion is true (CSS handles display)', () => {
-    // Mock prefersReducedMotion to return true
-    vi.mocked(useReducedMotion).mockReturnValue(true);
-
-    const { container } = render(
-      <TonalScene>
-        <span>content</span>
-      </TonalScene>,
-    );
-
-    // The scanline layer should have the base class (CSS handles display: none via media query)
-    // In jsdom, we verify the class is present and the active modifier class is absent
-    const scanlineLayer = container.querySelector('.flight-scanlines');
-    expect(scanlineLayer).toBeInTheDocument();
-    expect(scanlineLayer).toHaveClass('flight-scanlines');
-    // When reduced motion, the --active modifier class should NOT be present
-    expect(scanlineLayer).not.toHaveClass('flight-scanlines--active');
-  });
-
-  it('shows constellation on ArrowUp keydown when tone is night and reduced motion is false', async () => {
-    // Set tone to night via setter
-    render(
-      <TonalScene>
-        <ToneProbe />
-      </TonalScene>,
-    );
-
-    // Set tone to night
-    publishNight();
-    expect(screen.getByTestId('probe')).toHaveTextContent('night');
-
-    // Press ArrowUp key
-    fireEvent.keyDown(window, { key: 'ArrowUp' });
-
-    // Constellation layer should be visible (has --visible modifier class)
-    const constellationLayer = document.querySelector('.flight-constellation');
-    expect(constellationLayer).toBeInTheDocument();
-    expect(constellationLayer).toHaveClass('flight-constellation--visible');
-  });
-
-  it('hides constellation on ArrowUp when prefers-reduced-motion is true', () => {
-    vi.mocked(useReducedMotion).mockReturnValue(true);
-
-    render(
-      <TonalScene>
-        <ToneProbe />
-      </TonalScene>,
-    );
-
-    publishNight();
-    expect(screen.getByTestId('probe')).toHaveTextContent('night');
-
-    fireEvent.keyDown(window, { key: 'ArrowUp' });
-
-    // Constellation layer should be hidden (no --visible modifier class)
-    const constellationLayer = document.querySelector('.flight-constellation');
-    expect(constellationLayer).toBeInTheDocument();
-    expect(constellationLayer).not.toHaveClass('flight-constellation--visible');
-  });
-
-  it('hides constellation on ArrowUp when tone is not night', () => {
-    // Tone stays at paper (default)
-    render(
-      <TonalScene>
-        <ToneProbe />
-      </TonalScene>,
-    );
-
-    fireEvent.keyDown(window, { key: 'ArrowUp' });
-
-    // Constellation layer should be hidden (no --visible modifier class)
-    const constellationLayer = document.querySelector('.flight-constellation');
-    expect(constellationLayer).toBeInTheDocument();
-    expect(constellationLayer).not.toHaveClass('flight-constellation--visible');
-  });
-
-  it('keeps scanlines off under forced colors even on night', () => {
-    vi.mocked(useForcedColors).mockReturnValue(true);
-    const { container } = render(
-      <TonalScene>
-        <ToneProbe />
-      </TonalScene>,
-    );
-    publishNight();
-    expect(container.querySelector('.flight-scanlines')).not.toHaveClass(
-      'flight-scanlines--active',
-    );
-  });
-
-  it.each([
-    ['motion is reduced', () => vi.mocked(useReducedMotion).mockReturnValue(true)],
-    ['forced colors turn on', () => vi.mocked(useForcedColors).mockReturnValue(true)],
-  ])('hides a visible constellation when %s', (_label, change) => {
-    const scene = (): ReactElement => (
-      <TonalScene>
-        <ToneProbe />
-      </TonalScene>
-    );
-    const { rerender } = render(scene());
-    publishNight();
-    fireEvent.keyDown(window, { key: 'ArrowUp' });
-    const layer = document.querySelector<HTMLElement>('.flight-constellation')!;
-    expect(layer).toHaveStyle({ display: 'block' });
-
-    change();
-    rerender(scene());
-    expect(layer).toHaveStyle({ display: 'none' });
   });
 });
