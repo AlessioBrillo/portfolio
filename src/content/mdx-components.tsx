@@ -8,7 +8,7 @@ import { useLocale } from '@/lib/locale';
  * Maps the HTML blocks an MDX case study body can produce onto the design
  * system. Tailwind's preflight neutralises native heading styles, so without
  * this map the long-form body would render typographically flat — Phase 4's
- * missing half (see docs/content/case-study-guide.md).
+ * missing half (see docs/content/rules.md).
  *
  * Discipline: typography only — the cover/meta frame is the page's job, this
  * map never introduces decoration beyond the site's own accents.
