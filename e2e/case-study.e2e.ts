@@ -48,10 +48,11 @@ test.describe('case study routes', () => {
     test.skip(!testInfo.config.webServer?.command.includes('preview'), 'written by the build');
     const head = async (path: string): Promise<string> => (await request.get(path)).text();
     expect(await head('/')).toContain('<html lang="it">');
-    expect(await head('/en')).toContain('<html lang="en">');
-    expect(await head('/en')).toContain('content="Student building');
-    expect(await head('/en/work/the-ascent')).toContain('<title>The Ascent, engineered in the open');
-    expect(await head('/work/the-ascent')).toContain('<title>The Ascent, progettato in pubblico');
+    // `vite preview` needs the slash; `npm run smoke` checks `/en` on Vercel.
+    expect(await head('/en/')).toContain('<html lang="en">');
+    expect(await head('/en/')).toContain('content="Student building');
+    expect(await head('/en/work/the-ascent/')).toContain('<title>The Ascent, engineered in the open');
+    expect(await head('/work/the-ascent/')).toContain('<title>The Ascent, progettato in pubblico');
   });
 
   test('the page talks to no other origin', async ({ page, baseURL }) => {

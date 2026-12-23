@@ -421,9 +421,19 @@ test.describe('tonal signature', () => {
       const line = E2E_FLIP_PROGRESS_MAP[trigger]!;
       for (const progress of [0.25, line - 0.03, line + 0.03, 0.75]) {
         await scrollToTransitionProgress(page, trigger, progress);
-        const muted = await currentVisibleMutedColor(page, trigger);
-        expect(muted, `${trigger} eyebrow at ${progress}`).not.toBeNull();
-        const ratio = contrastRatio(parseRgb(muted!), parseRgb(await backdropColor(page)));
+        // One read for both colours: the engine commits them in the same frame, so
+        // any single moment must be readable, even while a slow machine catches up.
+        const seen = await page.evaluate((id) => {
+          const eyebrow = document.querySelector(`#${id} header > data`);
+          const backdrop = document.querySelector('[data-testid="tonal-backdrop"]');
+          if (!eyebrow || !backdrop) return null;
+          return {
+            text: getComputedStyle(eyebrow).color,
+            background: getComputedStyle(backdrop).backgroundColor,
+          };
+        }, trigger);
+        expect(seen, `${trigger} eyebrow at ${progress}`).not.toBeNull();
+        const ratio = contrastRatio(parseRgb(seen!.text), parseRgb(seen!.background));
         expect(ratio, `${trigger} secondary text at ${progress}`).toBeGreaterThanOrEqual(
           BODY_NEAR_FLIP_FLOOR,
         );
