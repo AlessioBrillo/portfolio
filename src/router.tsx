@@ -1,11 +1,11 @@
-import type { ReactElement } from 'react';
+import { useEffect, type ReactElement } from 'react';
 import { createBrowserRouter, Outlet, ScrollRestoration } from 'react-router-dom';
 import { HomePage } from '@/pages/HomePage';
-import { ArchivePage } from '@/pages/ArchivePage';
 import { LegalPage } from '@/pages/LegalPage';
 import { PrivacyPage } from '@/pages/PrivacyPage';
 import { CaseStudyPage } from '@/pages/CaseStudyPage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+import { LocaleContext, type Locale } from '@/lib/locale';
 
 /**
  * Case studies are shareable, indexable routes (`/{domain}/{slug}`) rather than
@@ -16,6 +16,10 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
  * exact scroll position on the single page (ADR-0005's premise, covered by
  * `e2e/case-study.e2e.ts`) — deterministic behaviour instead of whatever the
  * browser happens to do with `history.scrollRestoration`.
+ *
+ * In-page anchors must be router `Link`s. A native `<a href="#id">` reaches the
+ * router as a back/forward step, and `ScrollRestoration` then puts the page
+ * back where it was instead of at the section (ADR-0030).
  */
 function RootLayout(): ReactElement {
   return (
@@ -26,19 +30,42 @@ function RootLayout(): ReactElement {
   );
 }
 
+/** Provides the locale of a route branch and keeps `<html lang>` in step (ADR-0031). */
+function LocaleLayout({ locale }: { locale: Locale }): ReactElement {
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
+  return (
+    <LocaleContext value={locale}>
+      <Outlet />
+    </LocaleContext>
+  );
+}
+
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
     children: [
-      { path: '/', element: <HomePage /> },
-      // The experiences archive (ADR-0019): a real route, like the case
-      // studies — shareable and indexable, deep-linkable from the band.
-      { path: '/archive', element: <ArchivePage /> },
-      // Legal documents are static routes, ahead of the dynamic study route.
-      { path: '/privacy', element: <PrivacyPage /> },
-      { path: '/legal', element: <LegalPage /> },
-      { path: '/:domain/:slug', element: <CaseStudyPage /> },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        element: <LocaleLayout locale="it" />,
+        children: [
+          { path: '/', element: <HomePage /> },
+          // One bilingual document each, ahead of the dynamic study route.
+          { path: '/privacy', element: <PrivacyPage /> },
+          { path: '/legal', element: <LegalPage /> },
+          { path: '/:domain/:slug', element: <CaseStudyPage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+      {
+        path: '/en',
+        element: <LocaleLayout locale="en" />,
+        children: [
+          { index: true, element: <HomePage /> },
+          { path: ':domain/:slug', element: <CaseStudyPage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ]);

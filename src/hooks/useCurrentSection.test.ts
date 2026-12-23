@@ -1,110 +1,65 @@
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useCurrentSection } from '@/hooks/useCurrentSection';
-import { SECTION_ORDER } from '@/lib/altitude';
+import { SECTION_ORDER } from '@/lib/flight-profile';
 
-interface ObserverEntry {
-  target: Element;
-  intersectionRatio: number;
-}
+let notify: (entries: ReadonlyArray<{ id: string; isIntersecting: boolean }>) => void;
+let options: IntersectionObserverInit | undefined;
+const observe = vi.fn();
+const disconnect = vi.fn();
 
-class MockIntersectionObserver implements IntersectionObserver {
-  readonly root: Element | null = null;
-  readonly rootMargin: string = '';
-  readonly thresholds: number[] = [];
-  observe = vi.fn();
-  unobserve = vi.fn();
-  disconnect = vi.fn();
-  takeRecords = vi.fn(() => []);
+class MockIntersectionObserver {
+  observe = observe;
+  disconnect = disconnect;
 
-  constructor(callback: IntersectionObserverCallback) {
-    triggerObserver = (entries: ObserverEntry[]) => {
+  constructor(callback: IntersectionObserverCallback, init?: IntersectionObserverInit) {
+    options = init;
+    notify = (entries) =>
       callback(
-        entries.map((e) => ({
-          target: e.target,
-          intersectionRatio: e.intersectionRatio,
-          boundingClientRect: {} as DOMRectReadOnly,
-          intersectionRect: {} as DOMRectReadOnly,
-          isIntersecting: e.intersectionRatio > 0,
-          rootBounds: null,
-          time: Date.now(),
-        })),
-        null! as unknown as IntersectionObserver,
+        entries.map(({ id, isIntersecting }) => ({
+          target: document.getElementById(id)!,
+          isIntersecting,
+        })) as unknown as IntersectionObserverEntry[],
+        this as unknown as IntersectionObserver,
       );
-    };
   }
 }
 
-let triggerObserver: (entries: ObserverEntry[]) => void;
-
 describe('useCurrentSection', () => {
   beforeEach(() => {
+    observe.mockClear();
+    disconnect.mockClear();
     document.body.innerHTML = SECTION_ORDER.map((id) => `<section id="${id}"></section>`).join('');
-
     vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
-    vi.useFakeTimers();
   });
 
   afterEach(() => {
     document.body.innerHTML = '';
-    vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
-  it('returns null initially', () => {
+  it('watches every section against a line 40% down the viewport', () => {
     const { result } = renderHook(() => useCurrentSection());
     expect(result.current).toBeNull();
+    expect(observe).toHaveBeenCalledTimes(SECTION_ORDER.length);
+    expect(options?.rootMargin).toBe('-40% 0px -59% 0px');
   });
 
-  it('returns the section with the highest intersection ratio', () => {
+  it('follows the section that crosses the line, not the one leaving it', () => {
     const { result } = renderHook(() => useCurrentSection());
-
-    act(() => {
-      triggerObserver([
-        { target: document.getElementById('hero')!, intersectionRatio: 0.2 },
-        { target: document.getElementById('who')!, intersectionRatio: 0.8 },
-      ]);
-    });
-
-    act(() => {
-      vi.advanceTimersByTime(16);
-    });
-
-    expect(result.current).toBe('who');
+    act(() => notify([{ id: 'about', isIntersecting: true }]));
+    expect(result.current).toBe('about');
+    act(() =>
+      notify([
+        { id: 'projects', isIntersecting: true },
+        { id: 'about', isIntersecting: false },
+      ]),
+    );
+    expect(result.current).toBe('projects');
   });
 
-  it('returns null when no section elements exist in the DOM', () => {
-    document.body.innerHTML = '';
-    const { result } = renderHook(() => useCurrentSection());
-    expect(result.current).toBeNull();
-  });
-
-  it('ignores entries whose target is outside the section order', () => {
-    const { result } = renderHook(() => useCurrentSection());
-    const foreign = document.createElement('section');
-    foreign.id = 'advert';
-    document.body.appendChild(foreign);
-
-    act(() => {
-      triggerObserver([{ target: foreign, intersectionRatio: 1 }]);
-    });
-    act(() => {
-      vi.advanceTimersByTime(16);
-    });
-
-    expect(result.current).toBeNull();
-  });
-
-  it('coalesces a burst of callbacks into a single frame update', () => {
-    const { result } = renderHook(() => useCurrentSection());
-
-    act(() => {
-      triggerObserver([{ target: document.getElementById('hero')!, intersectionRatio: 0.2 }]);
-      triggerObserver([{ target: document.getElementById('who')!, intersectionRatio: 0.9 }]);
-    });
-    act(() => {
-      vi.advanceTimersByTime(16);
-    });
-
-    expect(result.current).toBe('who');
+  it('stops observing on unmount', () => {
+    renderHook(() => useCurrentSection()).unmount();
+    expect(disconnect).toHaveBeenCalled();
   });
 });

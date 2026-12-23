@@ -7,7 +7,7 @@ describe('buildSitemapXml', () => {
       { loc: '/' },
       { loc: '/ai/transformer-italian-corpus' },
     ]);
-    expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">');
+    expect(xml).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"');
     expect(xml).toContain('<loc>https://example.com/</loc>');
     expect(xml).toContain('<loc>https://example.com/ai/transformer-italian-corpus</loc>');
     expect(xml).toMatch(/^<\?xml version="1\.0" encoding="UTF-8"\?>/);
@@ -21,6 +21,16 @@ describe('buildSitemapXml', () => {
   it('emits lastmod for entries that carry it', () => {
     const xml = buildSitemapXml('https://example.com', [{ loc: '/ai/x', lastmod: '2026-08-13' }]);
     expect(xml).toContain('<lastmod>2026-08-13</lastmod>');
+  });
+
+  it('links the language alternates of an entry', () => {
+    const xml = buildSitemapXml('https://example.com', [
+      { loc: '/en', alternates: { it: '/', en: '/en' } },
+    ]);
+    expect(xml).toContain(
+      '<xhtml:link rel="alternate" hreflang="it" href="https://example.com/"/>',
+    );
+    expect(xml).toContain('hreflang="en" href="https://example.com/en"/>');
   });
 
   it('normalises a trailing slash on the origin', () => {

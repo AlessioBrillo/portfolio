@@ -7,14 +7,12 @@ describe('Contact', () => {
   it('renders the closing invitation', () => {
     render(<Contact />);
     expect(screen.getByRole('region', { name: /contact/i })).toBeInTheDocument();
-    expect(
-      screen.getByRole('heading', { name: 'Landing Protocol: Establish Communications' }),
-    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Write to me' })).toBeInTheDocument();
   });
 
   it('links the primary CTA to the public email address', () => {
     render(<Contact />);
-    const emailLink = screen.getByRole('link', { name: 'Email Me' });
+    const emailLink = screen.getByRole('link', { name: 'Send an email' });
     expect(emailLink).toHaveAttribute('href', `mailto:${SITE.email}`);
   });
 
@@ -32,12 +30,10 @@ describe('Contact', () => {
       configurable: true,
     });
     render(<Contact />);
-    const copyButton = screen.getByRole('button', { name: /copy email/i });
+    const copyButton = screen.getByRole('button', { name: /copy address/i });
     fireEvent.click(copyButton);
     expect(writeText).toHaveBeenCalledWith(SITE.email);
-    expect(
-      await screen.findByText(new RegExp(`${SITE.email} copied to clipboard`, 'i')),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(`Address copied: ${SITE.email}`)).toBeInTheDocument();
   });
 
   it('handles clipboard copy failure', async () => {
@@ -47,10 +43,10 @@ describe('Contact', () => {
       configurable: true,
     });
     render(<Contact />);
-    const copyButton = screen.getByRole('button', { name: /copy email/i });
+    const copyButton = screen.getByRole('button', { name: /copy address/i });
     fireEvent.click(copyButton);
     expect(writeText).toHaveBeenCalled();
     // Verify it doesn't show copied message
-    expect(screen.queryByText(/copied to clipboard/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/address copied/i)).not.toBeInTheDocument();
   });
 });

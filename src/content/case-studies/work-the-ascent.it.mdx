@@ -1,0 +1,45 @@
+## Contesto
+
+È il sito che stai leggendo: una sola pagina il cui sfondo parte come carta,
+diventa notte sotto i progetti e torna carta prima della fine. Non c'è un
+interruttore chiaro/scuro, perché il passaggio fa parte della pagina. Il codice è
+pubblico, quindi il sito deve reggere anche per chi legge il sorgente.
+
+## Problema
+
+Il testo deve restare leggibile mentre lo sfondo passa dal chiaro allo scuro.
+Il nero funziona sulla carta e sparisce di notte; il chiaro fa il contrario.
+Nel mezzo, ogni pagina come questa ha un momento in cui nessuno dei due va bene.
+
+## Approccio
+
+**Il passaggio è calcolato, non animato a mano.** Una funzione pura riceve la
+posizione di due titoli nella finestra e restituisce il colore dello sfondo e
+quello del testo ([ADR-0026](https://github.com/AlessioBrillo/portfolio/blob/main/docs/adr/0026-scroll-driven-tonal-engine.md)).
+Non ha memoria: la stessa posizione di scorrimento ha sempre lo stesso aspetto.
+
+**Il testo cambia dove i due colori si leggono allo stesso modo.** Quel punto si
+trova per bisezione sui valori reali di contrasto. Al momento del cambio il testo
+principale scende a circa 4:1, sotto il 4,5:1 richiesto da WCAG AA. Il limite è
+documentato nell'ADR-0023, non nascosto.
+
+**Lo controlla un browser.** Playwright scorre la pagina a diverse larghezze, con
+animazioni ridotte e con colori forzati, e misura il contrasto dei titoli lungo
+entrambi i passaggi.
+
+## Cosa è andato storto
+
+- **La pagina si fermava sul grigio.** Il passaggio attraversava due grigi
+  intermedi e due sezioni si fermavano proprio lì, con il testo secondario quasi
+  illeggibile. I test erano verdi perché misuravano i titoli. L'ha mostrato uno
+  screenshot. I grigi non ci sono più.
+- **C'erano otto sezioni e poco da dire.** Molte ripetevano gli stessi link. Ora
+  sono cinque.
+- **Alcuni studi non erano veri.** Una versione precedente pubblicava studi su
+  lavori che non potevo dimostrare. Li ho tolti, e un test fallisce se quelle
+  affermazioni ritornano.
+
+## Cosa manca
+
+Fotografie vere e un dominio. Il testo più piccolo sbiadisce ancora per un attimo
+a metà di ogni passaggio.

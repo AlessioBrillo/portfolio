@@ -2,7 +2,14 @@ import { Suspense, lazy, useEffect, useMemo, useRef, type ReactElement } from 'r
 import { Link, useParams } from 'react-router-dom';
 import { CaseStudyErrorBoundary } from '@/components/CaseStudyErrorBoundary';
 import { ChunkErrorBoundary } from '@/components/ChunkErrorBoundary';
-import { getCaseStudy, getPublishedCaseStudies, isPublishedStudy } from '@/content/case-studies';
+import {
+  getCaseStudy,
+  getPublishedCaseStudies,
+  isPublishedStudy,
+  localizeStudy,
+} from '@/content/case-studies';
+import { useCopy } from '@/hooks/useCopy';
+import { localizedPath, useLocale, type Locale } from '@/lib/locale';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { canonicalOrigin, canonicalStudyUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
@@ -11,8 +18,9 @@ import { NotFoundPage } from '@/pages/NotFoundPage';
 import type { CaseStudyMeta, CaseStudyDomain } from '@/types/domain';
 
 function Skeleton(): ReactElement {
+  const copy = useCopy();
   return (
-    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Loading case study">
+    <div className="flex flex-col gap-4" aria-busy="true" aria-label={copy.study.loading}>
       <div className="h-4 w-3/4 animate-pulse rounded bg-ink/10" />
       <div className="h-4 w-1/2 animate-pulse rounded bg-ink/10" />
       <div className="h-4 w-full animate-pulse rounded bg-ink/10" />
@@ -28,8 +36,8 @@ interface StudyNav {
 }
 
 /** The neighbours of a study in the curated published order (registry). */
-function studyNavigation(slug: string): StudyNav {
-  const all = getPublishedCaseStudies();
+function studyNavigation(slug: string, locale: Locale): StudyNav {
+  const all = getPublishedCaseStudies(locale);
   const index = all.findIndex((meta) => meta.slug === slug);
   if (index === -1) return {};
   return {
@@ -43,13 +51,14 @@ function StudyNavLink({
   study,
   align = 'start',
 }: {
-  label: 'Previous study' | 'Next study';
+  label: string;
   study: CaseStudyMeta;
   align?: 'start' | 'end';
 }): ReactElement {
+  const locale = useLocale();
   return (
     <Link
-      to={`/${study.domain}/${study.slug}`}
+      to={localizedPath(locale, `/${study.domain}/${study.slug}`)}
       className={cn(
         'group flex flex-col gap-2 no-underline',
         align === 'end' ? 'sm:items-end sm:text-right' : 'sm:items-start',
@@ -70,16 +79,25 @@ const KNOWN_DOMAINS: readonly CaseStudyDomain[] = ['ai', 'work', 'sky'];
 /** Renders a single case study from its MDX body at `/{domain}/{slug}`. */
 export function CaseStudyPage(): ReactElement {
   const { domain, slug } = useParams();
+  const copy = useCopy();
+  const locale = useLocale();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const previousSlug = useRef(slug);
   // The registry is keyed by the `{domain}/{slug}` route identity itself, so
   // a returned entry is by construction the study for this route (ADR-0005).
   const domainKnown = domain !== undefined && (KNOWN_DOMAINS as readonly string[]).includes(domain);
-  const entry =
+  const registered =
     domainKnown && domain && slug ? getCaseStudy(domain as CaseStudyDomain, slug) : undefined;
+  const entry = useMemo(
+    () => (registered ? localizeStudy(registered, locale) : undefined),
+    [registered, locale],
+  );
   const valid = entry !== undefined;
   const Body = useMemo(() => (entry ? lazy(entry.load) : null), [entry]);
-  const nav = useMemo(() => (valid && slug ? studyNavigation(slug) : {}), [valid, slug]);
+  const nav = useMemo(
+    () => (valid && slug ? studyNavigation(slug, locale) : {}),
+    [valid, slug, locale],
+  );
   const origin = canonicalOrigin();
 
   // Prev/next navigation unmounts the link that held focus, dropping it to the
@@ -97,10 +115,14 @@ export function CaseStudyPage(): ReactElement {
       ? {
           title: entry.meta.title,
           description: entry.meta.summary,
-          canonical: canonicalStudyUrl(origin, entry.meta.domain, entry.meta.slug),
+          canonical: canonicalStudyUrl(
+            origin && locale === 'en' ? `${origin}/en` : origin,
+            entry.meta.domain,
+            entry.meta.slug,
+          ),
           robots: isPublishedStudy(entry.meta) ? undefined : 'noindex',
         }
-      : { title: 'Lost altitude', robots: 'noindex' },
+      : { title: copy.notFound.title, robots: 'noindex' },
   );
 
   if (!valid || !Body) {
@@ -113,10 +135,10 @@ export function CaseStudyPage(): ReactElement {
     <main className="bg-paper text-ink">
       <div className="mx-auto max-w-[760px] px-6 py-[var(--space-section)]">
         <Link
-          to="/"
+          to={localizedPath(locale, '/')}
           className="font-mono text-xs uppercase tracking-widest text-ink-soft no-underline"
         >
-          &larr; Back to the ascent
+          &larr; {copy.study.back}
         </Link>
         <header className="mt-8 flex flex-col gap-4">
           <Eyebrow>
@@ -143,11 +165,15 @@ export function CaseStudyPage(): ReactElement {
         </article>
         {nav.prev || nav.next ? (
           <nav
-            aria-label="More case studies"
+            aria-label={copy.study.more}
             className="mt-16 grid gap-10 border-t border-ink/10 pt-8 sm:grid-cols-2"
           >
-            {nav.prev ? <StudyNavLink label="Previous study" study={nav.prev} /> : <span />}
-            {nav.next ? <StudyNavLink label="Next study" study={nav.next} align="end" /> : <span />}
+            {nav.prev ? <StudyNavLink label={copy.study.previous} study={nav.prev} /> : <span />}
+            {nav.next ? (
+              <StudyNavLink label={copy.study.next} study={nav.next} align="end" />
+            ) : (
+              <span />
+            )}
           </nav>
         ) : null}
       </div>

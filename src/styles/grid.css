@@ -2,7 +2,7 @@
  * Blueprint Grid System — Industrial Brutalist Layout
  *
  * The 12-column blueprint is a *decorative overlay*, never a layout container
- * (ADR-0029). An earlier revision used `.grid-blueprint` as the wrapper around
+ * (ADR-0032). An earlier revision used `.grid-blueprint` as the wrapper around
  * every band's children; because `display: grid` auto-placed each child into a
  * single column, sections collapsed to ~20px and overflowed. The lines are now
  * a pointer-transparent layer painted with `currentColor`, so they follow the

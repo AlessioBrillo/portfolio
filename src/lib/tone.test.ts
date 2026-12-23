@@ -6,11 +6,9 @@ import {
   SOFT_TEXT_TONE,
   TEXT_TONE,
   TONE,
-  BACKDROP_TONES,
   TONAL_TRANSITIONS,
   backdropColorAt,
   contrastRatio,
-  publishedToneFor,
   relativeLuminance,
 } from '@/lib/tone';
 import type { SectionId } from '@/types/domain';
@@ -59,8 +57,8 @@ describe('backdropColorAt', () => {
   if (!climb) throw new Error('expected a climb transition');
 
   it('returns the committed tones at the fade ends', () => {
-    expect(backdropColorAt(climb, 0)).toBe(BACKDROP_TONES[climb.from]);
-    expect(backdropColorAt(climb, 1)).toBe(BACKDROP_TONES[climb.to]);
+    expect(backdropColorAt(climb, 0)).toBe(TONE[climb.from]);
+    expect(backdropColorAt(climb, 1)).toBe(TONE[climb.to]);
   });
 
   it('blends linearly in channel space, like CSS', () => {
@@ -74,26 +72,16 @@ describe('backdropColorAt', () => {
 });
 
 describe('flip lines (ADR-0012)', () => {
-  const mosaic = TONAL_TRANSITIONS[1];
-  if (!mosaic) throw new Error('expected a mosaic transition');
+  const climb = TONAL_TRANSITIONS[0]!;
 
-  it('computes the climb flip over the actual darkening segment (mosaic: foschia to night)', () => {
-    // The who window (paper to foschia) never gets dark enough to dethrone
-    // ink, so its line clamps to 1; the decisive climb flip lives in the
-    // mosaic window, well before its midpoint.
-    expect(BODY_FLIP_LINE.progress).toBeGreaterThan(0);
-    expect(BODY_FLIP_LINE.progress).toBeLessThan(0.5);
+  it('flips the climb near the middle of the paper to night blend', () => {
+    expect(BODY_FLIP_LINE.progress).toBeCloseTo(0.56, 2);
+    expect(SOFT_FLIP_LINE.progress).toBeCloseTo(0.6, 2);
     expect(BODY_FLIP_LINE.position).toMatch(/^top \d+(\.\d+)?%$/);
   });
 
   it('fires the muted flip after the body flip on the climb', () => {
-    // The muted pair is luminance-close, so it holds the light tone longer.
-    // In the paper spec palette, the soft flip clamps to 1 (never flips on climb)
-    // because the foschia→night segment doesn't get dark enough to dethrone
-    // the light muted tone. This is expected behaviour — the muted pair holds
-    // its floor across the segment.
-    expect(SOFT_FLIP_LINE.progress).toBeGreaterThanOrEqual(BODY_FLIP_LINE.progress);
-    expect(SOFT_FLIP_LINE.position).toMatch(/^top \d+(\.\d+)?%$/);
+    expect(SOFT_FLIP_LINE.progress).toBeGreaterThan(BODY_FLIP_LINE.progress);
   });
 
   it('flips to the winning family on each side of the line', () => {
@@ -103,9 +91,9 @@ describe('flip lines (ADR-0012)', () => {
     // wins just before, incoming just after.
     // For the body pair this works; for the soft pair the line clamps to boundary.
     for (const [pair, line] of [[TEXT_TONE, BODY_FLIP_LINE]] as const) {
-      const before = backdropColorAt(mosaic, Math.max(0, line.progress - 0.02));
+      const before = backdropColorAt(climb, Math.max(0, line.progress - 0.02));
       expect(contrastRatio(pair.paper, before)).toBeGreaterThan(contrastRatio(pair.night, before));
-      const after = backdropColorAt(mosaic, Math.min(1, line.progress + 0.02));
+      const after = backdropColorAt(climb, Math.min(1, line.progress + 0.02));
       expect(contrastRatio(pair.night, after)).toBeGreaterThan(contrastRatio(pair.paper, after));
     }
   });
@@ -114,14 +102,14 @@ describe('flip lines (ADR-0012)', () => {
     // Equal-legibility placement minimizes the worst case; with the paper spec
     // palette that optimum is ~3.71, reached exactly at the flip. Past either
     // side the winning family climbs back toward AA.
-    const bg = backdropColorAt(mosaic, BODY_FLIP_LINE.progress);
+    const bg = backdropColorAt(climb, BODY_FLIP_LINE.progress);
     expect(
       Math.min(contrastRatio(TEXT_TONE.paper, bg), contrastRatio(TEXT_TONE.night, bg)),
     ).toBeGreaterThanOrEqual(3.7);
   });
 
   it('bounds the muted pair above its documented floor at every blend fraction', () => {
-    const testTrigger = 'ai-physics' as SectionId;
+    const testTrigger = 'projects' as SectionId;
     for (let i = 0; i <= 100; i += 1) {
       const t = i / 100;
       // Test paper→night blend
@@ -153,16 +141,6 @@ describe('flip lines (ADR-0012)', () => {
     expect(SOFT_FLIP_LINE.progress).toBeLessThanOrEqual(1);
   });
 
-  it('locks the flip progress snapshots (Swiss Industrial Print: Newsprint → Foschia → Night → Alba → Night)', () => {
-    // Bisection over the true mosaic segment (foschia to night), 64 iterations:
-    // deterministic to float precision. If these move, the palette moved —
-    // say so in the commit, and re-check the E2E floor gates.
-    // New values for Newsprint/Foschia/Night/Alba palette
-    expect(BODY_FLIP_LINE.progress).toBeCloseTo(0.085, 2);
-    // Soft flip fires at ~0.165 on climb (muted pair luminance-close, flips earlier)
-    expect(SOFT_FLIP_LINE.progress).toBeCloseTo(0.165, 2);
-  });
-
   it('computes a valid flip line per transition trigger', () => {
     // Every window of the flight flips both families at a defined point.
     // Backdrops quantize to integer channels, so an exact tie at the line is
@@ -171,7 +149,7 @@ describe('flip lines (ADR-0012)', () => {
     for (const transition of TONAL_TRANSITIONS) {
       const lines = FLIP_PROGRESS[transition.trigger];
       if (!lines) throw new Error(`no flip lines for trigger ${transition.trigger}`);
-      const climb = transition.to === 'foschia' || transition.to === 'night';
+      const climb = transition.to === 'night';
       for (const [pair, progress, floor] of [
         [TEXT_TONE, lines.body, 3.7],
         [SOFT_TEXT_TONE, lines.soft, 1.0],
@@ -206,28 +184,6 @@ describe('flip lines (ADR-0012)', () => {
           expect(contrastRatio(incoming, after)).toBeGreaterThan(contrastRatio(outgoing, after));
         }
       }
-    }
-  });
-});
-
-describe('publishedToneFor', () => {
-  it('rests dark only on night', () => {
-    expect(publishedToneFor('night')).toBe('night');
-  });
-
-  it('resolves every intermediate backdrop to the light family', () => {
-    // Intermediates carry no text family of their own (ADR-0011): scene text
-    // is always ink- or phosphor-family, so the engine never publishes a
-    // backdrop name consumers cannot look up in SCENE_SOFT_TEXT.
-    expect(publishedToneFor('paper')).toBe('paper');
-    expect(publishedToneFor('foschia')).toBe('paper');
-    expect(publishedToneFor('alba')).toBe('paper');
-  });
-
-  it('maps every flight transition end to a ToneName', () => {
-    for (const transition of TONAL_TRANSITIONS) {
-      expect(publishedToneFor(transition.from)).toMatch(/^(paper|night)$/);
-      expect(publishedToneFor(transition.to)).toMatch(/^(paper|night)$/);
     }
   });
 });

@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 /**
- * Layout-integrity gate (ADR-0029).
+ * Layout-integrity gate (ADR-0032).
  *
  * An earlier revision wrapped every band's children in `.grid-blueprint`, a
  * 12-column CSS grid. Because the children were auto-placed into a single
@@ -13,19 +13,10 @@ import { expect, test, type Page } from '@playwright/test';
  * collision between the fixed altitude gauge and the content column.
  */
 
-const SECTION_IDS = [
-  'hero',
-  'who',
-  'mosaic',
-  'ai-physics',
-  'work-school',
-  'sky-sport',
-  'experiences',
-  'contact',
-] as const;
+const SECTION_IDS = ['hero', 'about', 'projects', 'beyond', 'contact'] as const;
 
-async function openHome(page: Page): Promise<void> {
-  await page.goto('/');
+async function openHome(page: Page, path = '/'): Promise<void> {
+  await page.goto(path);
   await page.evaluate(() => document.fonts?.ready ?? Promise.resolve());
   await page.waitForLoadState('networkidle');
 }
@@ -73,7 +64,7 @@ test('headings are not clipped', async ({ page }) => {
 test('the altitude gauge never covers the content column', async ({ page }) => {
   await openHome(page);
   const collision = await page.evaluate(() => {
-    const gauge = document.querySelector('nav[aria-label="Altitude navigation"]');
+    const gauge = document.querySelector('nav[aria-label="Altimetro"]');
     if (!gauge || getComputedStyle(gauge).display === 'none') return false;
     const gaugeBox = gauge.getBoundingClientRect();
     // Measure the real content edge, not the padded wrapper: the xl+ gutter is
@@ -104,4 +95,46 @@ test('case-study routes do not overflow horizontally', async ({ page }) => {
     viewport: window.innerWidth,
   }));
   expect(measured.scrollWidth).toBeLessThanOrEqual(measured.viewport + 1);
+});
+
+test('the top bar always says where the reader is', async ({ page }) => {
+  await openHome(page, '/en');
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+  for (const [id, name] of [
+    ['projects', 'Projects'],
+    ['beyond', 'Beyond'],
+    ['contact', 'Contact'],
+  ] as const) {
+    await page.locator(`footer a[href$="#${id}"]`).click();
+    await expect(page.locator(`#${id} h2`)).toBeInViewport();
+    const header = page.locator('header').first();
+    await expect(header).toBeInViewport();
+    if (wide) {
+      await expect(header.locator('[aria-current="true"]')).toContainText(name);
+    } else {
+      await expect(header.getByRole('button')).toContainText(name);
+    }
+  }
+});
+
+test('the language link keeps the section and changes the document language', async ({ page }) => {
+  await openHome(page, '/en#projects');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  const link = page.getByRole('link', { name: 'Leggi in italiano' });
+  await expect(link).toHaveAttribute('href', '/#projects');
+  await link.click();
+  await expect(page).toHaveURL(/\/#projects$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+  await expect(page.getByRole('heading', { name: 'Cosa sto costruendo' })).toBeInViewport();
+});
+
+test('the small-screen menu jumps to a section', async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 1024, 'the menu only exists on narrow screens');
+  await openHome(page, '/en');
+  // From Contact: its content must not paint over the open menu.
+  await page.locator('footer a[href$="#contact"]').click();
+  await page.getByRole('button', { name: /Open menu/ }).click();
+  await page.getByRole('dialog').getByRole('link', { name: /Beyond/ }).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Off the keyboard' })).toBeInViewport();
 });

@@ -1,4 +1,4 @@
-# ADR-0029: The Blueprint Grid Is Decorative, Never a Layout Container
+# ADR-0032: The Blueprint Grid Is Decorative, Never a Layout Container
 
 ## Metadata
 

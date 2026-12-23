@@ -1,33 +1,12 @@
 /**
  * Domain model for the portfolio.
  *
- * The site is a single tonal flight: scrolling flies a profile, and each band
- * (ground -> climb -> cruise -> descent -> night) maps to a life domain. These
- * types describe that journey and the case studies it links to. See ADR-0010.
+ * The site is one page of five sections whose backdrop climbs from paper to
+ * night and back (ADR-0010, ADR-0030), plus the case studies it links to.
  */
 
-/** The five bands of the flight profile, in scroll order. */
-export type AltitudeBand = 'ground' | 'climb' | 'cruise' | 'descent' | 'night';
-
-/** Stable anchor ids for the page sections, top to bottom. */
-export type SectionId =
-  | 'hero'
-  | 'who'
-  | 'mosaic'
-  | 'ai-physics'
-  | 'work-school'
-  | 'sky-sport'
-  | 'experiences'
-  | 'contact';
-
-/** A clickable stop on the altitude gauge. */
-export interface AltitudeStop {
-  readonly band: AltitudeBand;
-  /** Uppercase mono label shown on the gauge, e.g. "GROUND". */
-  readonly label: string;
-  /** The section anchored to this band when the label is activated. */
-  readonly target: SectionId;
-}
+/** Stable anchor ids for the page sections, top to bottom (ADR-0030). */
+export type SectionId = 'hero' | 'about' | 'projects' | 'beyond' | 'contact';
 
 /** Top-level domains a case study can belong to (drives the URL prefix). */
 export type CaseStudyDomain = 'ai' | 'work' | 'sky';
@@ -41,16 +20,6 @@ export interface CaseStudyMeta {
   readonly year: string;
   readonly stack: readonly string[];
   readonly summary: string;
-}
-
-/** A single tile in the mosaic index (section 02). */
-export interface MosaicEntry {
-  readonly id: string;
-  readonly title: string;
-  /** One-line teaser shown under the title. */
-  readonly line: string;
-  /** Optional deep link to a case study route or a section anchor. */
-  readonly href?: string;
 }
 
 /**
@@ -84,21 +53,23 @@ export interface ImageAsset {
   readonly caption?: string;
 }
 
-/** A project in the work & school band (04). */
+/** How far a project really is; the wording must match its own README. */
+export type ProjectStatus = 'pre-alpha' | 'pre-hardware' | 'in-progress';
+
+/** A card in the projects section. */
 export interface ProjectEntry {
   readonly id: string;
   readonly title: string;
-  /** One-line teaser shown under the title. */
+  /** One or two sentences: what it is, what works, what is missing. */
   readonly line: string;
-  /** Year the repository was started, shown as mono metadata. */
+  /** Year the repository was started. */
   readonly year: string;
-  /** Honest project status, shown as mono metadata. */
-  readonly status: string;
-  /** Link to the project's public repository. */
+  readonly status: ProjectStatus;
+  /** Public repository URL, or a locale-free site path such as `/work/the-ascent`. */
   readonly href: string;
 }
 
-/** A discipline shown in the sky & sport band (05). */
+/** A discipline shown in the beyond section. */
 export interface SportEntry {
   readonly id: string;
   readonly title: string;
@@ -108,33 +79,9 @@ export interface SportEntry {
   readonly image: ImageAsset;
 }
 
-/** A curated story in the experiences band (06). */
-export interface ExperienceEntry {
-  readonly id: string;
-  readonly title: string;
-  /** One-line teaser shown under the title. */
-  readonly line: string;
-  /** Optional year, shown as mono metadata. */
-  readonly year?: string;
-}
-
-/** One of the three character statements in the who band (01). */
+/** One of the statements in the about section. */
 export interface WhoStatement {
   readonly id: string;
   readonly title: string;
-  /** Shows the adjective made concrete, rather than claiming it. */
   readonly line: string;
-}
-
-/** One row of the experiences archive (`/archive`, ADR-0019). */
-export interface ArchiveEntry {
-  /** Where the record comes from: a published study, a project, a story. */
-  readonly kind: 'study' | 'project' | 'experience';
-  readonly title: string;
-  /** One-line record, sourced from the originating content module. */
-  readonly line: string;
-  /** Completion/occurrence year, shown as mono metadata; absent entries sort last. */
-  readonly year?: string;
-  /** Route for study entries (always) and project entries (when one exists). */
-  readonly href?: string;
 }

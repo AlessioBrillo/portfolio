@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { SECTION_ORDER } from '@/lib/altitude';
+import { SECTION_ORDER } from '@/lib/flight-profile';
 import { isNightSection, NIGHT_SECTIONS } from '@/lib/section-tone';
 
 describe('NIGHT_SECTIONS', () => {
-  it('contains exactly the cruise band and the night landing', () => {
-    expect([...NIGHT_SECTIONS]).toEqual(['ai-physics', 'work-school', 'contact']);
+  it('contains exactly the projects and the night landing', () => {
+    expect([...NIGHT_SECTIONS]).toEqual(['projects', 'contact']);
   });
 
   it('is a subset of the live section order', () => {
@@ -16,12 +16,9 @@ describe('NIGHT_SECTIONS', () => {
   it('classifies every section in the page order consistently', () => {
     const expected = {
       hero: false,
-      who: false,
-      mosaic: false,
-      'ai-physics': true,
-      'work-school': true,
-      'sky-sport': false,
-      experiences: false,
+      about: false,
+      projects: true,
+      beyond: false,
       contact: true,
     };
     for (const id of SECTION_ORDER) {

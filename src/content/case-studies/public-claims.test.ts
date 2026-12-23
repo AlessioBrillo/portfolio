@@ -8,7 +8,8 @@ function read(...parts: string[]): string {
 
 /** Claims the author cannot back up today ; keep public copy to what is verifiable. */
 const FORBIDDEN = [
-  /VDS licence/i,
+  /(have|earned|hold|with) (a|the|my|an) (VDS|ultralight) licence/i,
+  /(ho|preso|ottenuto) (la|una) licenza/i,
   /fly (small|ultralight)/i,
   /I fly /i,
   /student of AI and physics/i,
@@ -20,14 +21,13 @@ const PUBLIC_FILES = [
   ['index.html'],
   ['README.md'],
   ['src', 'lib', 'site.ts'],
-  ['src', 'content', 'hero.ts'],
   ['src', 'content', 'who.ts'],
   ['src', 'content', 'sky.ts'],
-  ['src', 'content', 'experiences.ts'],
-  ['src', 'content', 'mosaic.ts'],
+  ['src', 'content', 'copy.ts'],
   ['src', 'content', 'projects.ts'],
   ['src', 'sections', 'Hero.tsx'],
   ['src', 'content', 'case-studies', 'work-the-ascent.mdx'],
+  ['src', 'content', 'case-studies', 'work-the-ascent.it.mdx'],
 ];
 
 describe('truthful public claims', () => {

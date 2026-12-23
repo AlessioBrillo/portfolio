@@ -44,6 +44,7 @@ const mocks = vi.hoisted(() => ({
   getCaseStudy: vi.fn(),
   getPublishedCaseStudies: vi.fn(() => [...STUDIES]),
   isPublishedStudy: vi.fn((meta: { domain: string; slug: string }) => meta.slug !== 'draft-study'),
+  localizeStudy: vi.fn((entry: unknown) => entry),
   ensureRegistryConsistency: vi.fn(),
 }));
 
@@ -54,6 +55,7 @@ function renderAt(path: string): ReturnType<typeof render> {
     <MemoryRouter initialEntries={[path]}>
       <Routes>
         <Route path="/:domain/:slug" element={<CaseStudyPage />} />
+        <Route path="/en/:domain/:slug" element={<CaseStudyPage />} />
         <Route path="*" element={<div />} />
       </Routes>
     </MemoryRouter>,
@@ -150,11 +152,11 @@ describe('CaseStudyPage', () => {
     await screen.findByTestId('body');
     expect(screen.getByRole('link', { name: /Previous study\s*First Study/ })).toHaveAttribute(
       'href',
-      '/ai/first-study',
+      '/en/ai/first-study',
     );
     expect(screen.getByRole('link', { name: /Next study\s*Last Study/ })).toHaveAttribute(
       'href',
-      '/sky/last-study',
+      '/en/sky/last-study',
     );
   });
 

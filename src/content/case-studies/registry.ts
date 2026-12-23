@@ -3,8 +3,10 @@ import type { CaseStudyMeta, CaseStudyDomain } from '@/types/domain';
 
 interface CaseStudyEntry {
   readonly meta: CaseStudyMeta;
-  /** Lazy loader for the MDX body, code-split per case study. */
+  /** Lazy loader for the English MDX body, code-split per case study. */
   readonly load: () => Promise<{ default: ComponentType }>;
+  /** The Italian edition; required for every published study (registry.test.ts). */
+  readonly it?: Pick<CaseStudyMeta, 'title' | 'role' | 'summary'> & Pick<CaseStudyEntry, 'load'>;
 }
 
 /** Type-safe registry key combining domain and slug. */
@@ -33,13 +35,20 @@ export const CASE_STUDIES: Readonly<Record<DomainKey, CaseStudyEntry>> = {
       slug: 'the-ascent',
       domain: 'work',
       title: 'The Ascent, engineered in the open',
-      role: 'Engineering showcase',
+      role: 'Personal project',
       year: '2026',
-      stack: ['React 19', 'TypeScript', 'CSS Scroll Animations', 'Vitest', 'Playwright'],
+      stack: ['React 19', 'TypeScript', 'Tailwind CSS 4', 'Vitest', 'Playwright'],
       summary:
-        'The portfolio as an engineered artifact — a scroll-driven tonal flight, committed in the open.',
+        'This site as a project: a page that travels from day to night, with its decisions, tests and mistakes in the open.',
     },
     load: () => import('./work-the-ascent.mdx'),
+    it: {
+      title: 'The Ascent, progettato in pubblico',
+      role: 'Progetto personale',
+      summary:
+        'Questo sito raccontato come progetto: una pagina che passa dal giorno alla notte, con decisioni, test ed errori in chiaro.',
+      load: () => import('./work-the-ascent.it.mdx'),
+    },
   },
 };
 
@@ -72,11 +81,21 @@ export function isPublishedStudy(meta: Pick<CaseStudyMeta, 'domain' | 'slug'>): 
   return _publishedOrder.includes(studyKey(meta));
 }
 
+/** A study's metadata and body in the given locale; English is the fallback. */
+export function localizeStudy(
+  entry: CaseStudyEntry,
+  locale: 'it' | 'en',
+): Pick<CaseStudyEntry, 'meta' | 'load'> {
+  if (locale === 'en' || !entry.it) return entry;
+  const { load, ...text } = entry.it;
+  return { meta: { ...entry.meta, ...text }, load };
+}
+
 /** The published studies' metadata, in curated order (never the raw map). */
-export function getPublishedCaseStudies(): readonly CaseStudyMeta[] {
+export function getPublishedCaseStudies(locale: 'it' | 'en' = 'en'): readonly CaseStudyMeta[] {
   // The registry content contract test pins every PUBLISHED_ORDER key to a
   // registered entry, so the lookup below can never miss (ADR-0017).
-  return _publishedOrder.map((key) => CASE_STUDIES[key as DomainKey]!.meta);
+  return _publishedOrder.map((key) => localizeStudy(CASE_STUDIES[key as DomainKey]!, locale).meta);
 }
 
 /**

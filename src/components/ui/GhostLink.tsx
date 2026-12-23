@@ -5,14 +5,13 @@ interface GhostLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   children: ReactNode;
 }
 
-/** Brutalist data link: mono, uppercase, tracking, prepends >>> on hover. */
+/** Secondary link: mono, uppercase, underlined on hover. */
 export function GhostLink({ children, className, ...props }: GhostLinkProps): ReactElement {
   return (
     <a
       className={cn(
-        'inline-flex items-center gap-1 font-mono text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-wide)] text-current no-underline',
-        'hover:text-accent active:scale-[0.98]',
-        'before:content-[">>>_"] before:opacity-0 before:transition-opacity before:duration-[var(--duration-fast)] hover:before:opacity-100',
+        'inline-flex min-h-11 items-center font-mono text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-wide)] text-current no-underline',
+        'underline-offset-4 hover:text-accent hover:underline active:scale-[0.98]',
         className,
       )}
       {...props}
