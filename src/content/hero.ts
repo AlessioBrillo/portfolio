@@ -14,11 +14,7 @@ const PROOF: ReadonlyArray<{
   readonly label: string;
   readonly domain: CaseStudyDomain;
   readonly slug: string;
-}> = [
-  { label: 'Transformer from scratch', domain: 'ai', slug: 'transformer-italian-corpus' },
-  { label: 'VDS licence · 2026', domain: 'sky', slug: 'vds-licence' },
-  { label: 'Physics of flight', domain: 'ai', slug: 'physics-of-flight' },
-];
+}> = [{ label: 'The Ascent, engineered in the open', domain: 'work', slug: 'the-ascent' }];
 
 export function getHeroProof(): readonly HeroProof[] {
   return PROOF.map((item) => {

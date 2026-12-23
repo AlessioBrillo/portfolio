@@ -32,7 +32,7 @@ export const SITE = {
   /** Full name, used in the hero, footer and document titles. */
   name: 'Alessio Brillo',
   /** One-line identity used in the footer. */
-  tagline: 'Student of AI and physics — building, flying, learning.',
+  tagline: 'Student and builder of open-source software and hardware.',
   /** Public contact address behind the final CTA. */
   email: 'alessio@ilcassero.it',
   /** Public profile for the ghost link in Contact. */

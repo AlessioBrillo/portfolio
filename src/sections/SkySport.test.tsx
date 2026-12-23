@@ -15,7 +15,9 @@ describe('SkySport', () => {
         expect(screen.getByRole('img', { name: entry.image.alt })).toBeInTheDocument();
       } else {
         expect(
-          screen.getByText(new RegExp(`${String(index + 1).padStart(2, '0')} / ${entry.id}`, 'i')),
+          screen.getByText(
+            new RegExp(`${String(index + 1).padStart(2, '0')} / ${entry.title}`, 'i'),
+          ),
         ).toBeInTheDocument();
       }
     }

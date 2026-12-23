@@ -90,10 +90,12 @@ export interface ProjectEntry {
   readonly title: string;
   /** One-line teaser shown under the title. */
   readonly line: string;
-  /** Completion year, shown as mono metadata. */
+  /** Year the repository was started, shown as mono metadata. */
   readonly year: string;
-  /** Optional deep link to a case study route. */
-  readonly href?: string;
+  /** Honest project status, shown as mono metadata. */
+  readonly status: string;
+  /** Link to the project's public repository. */
+  readonly href: string;
 }
 
 /** A discipline shown in the sky & sport band (05). */

@@ -9,13 +9,13 @@ import { expect, test } from '@playwright/test';
  */
 test.describe('case study error boundaries', () => {
   test('case study page renders with error boundaries in component tree', async ({ page }) => {
-    await page.goto('/ai/transformer-italian-corpus');
+    await page.goto('/work/the-ascent');
 
     // Wait for the MDX content to load
     await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible({ timeout: 15000 });
 
     // The page should render normally without errors
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('A transformer on an Italian-language corpus');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('The Ascent, engineered in the open');
 
     // The back link should be present (part of the error boundary fallback structure)
     await expect(page.getByRole('link', { name: /Back to the ascent/ })).toBeVisible();
@@ -32,7 +32,7 @@ test.describe('case study error boundaries', () => {
     await page.goto('/');
 
     // Scroll to mosaic and click a tile - anchor to the tile itself
-    const tile = page.getByRole('link', { name: /AI & Physics/ });
+    const tile = page.getByRole('link', { name: /What this site can prove/ });
     await tile.scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollTo(0, Math.max(0, window.scrollY - 150)));
     await page.waitForTimeout(150);
@@ -40,7 +40,7 @@ test.describe('case study error boundaries', () => {
     expect(before).toBeGreaterThan(200);
 
     await tile.click();
-    await expect(page).toHaveURL(/\/ai\/transformer-italian-corpus$/);
+    await expect(page).toHaveURL(/\/work\/the-ascent$/);
 
     // Wait for content to load
     await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible({ timeout: 15000 });

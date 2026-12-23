@@ -32,10 +32,10 @@ a real pipeline instead of a manual copy-paste ritual. The contract is
    right content module — the author reviews it like any copy:
 
    ```ts
-   // src/content/sky.ts — the vds entry
+   // src/content/sky.ts — the flying entry
    image: {
      alt: 'An ultralight aircraft on the ramp before a flight', // keep human-written
-     caption: 'VDS · northern Italy',
+     caption: 'Flying',
      src: '/photos/vds-volo-01-1600-a1b2c3d4.jpg',
      sources: [
        { type: 'image/avif', srcSet: '/photos/vds-volo-01-480-a1b2c3d4.avif 480w, /photos/vds-volo-01-960-a1b2c3d4.avif 960w, /photos/vds-volo-01-1600-a1b2c3d4.avif 1600w' },

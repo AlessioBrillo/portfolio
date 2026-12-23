@@ -11,7 +11,7 @@ interface SkySportProps {
   surface?: Surface;
 }
 
-/** 05 — The adventurous side: aviation/VDS, tennis, MTB. Very visual. */
+/** 05 — The adventurous side: flying (a goal), tennis, MTB. Very visual. */
 export function SkySport({ surface = 'scene' }: SkySportProps): ReactElement {
   const { softTone } = useSceneTone();
   const entries = getSportEntries();
@@ -21,7 +21,7 @@ export function SkySport({ surface = 'scene' }: SkySportProps): ReactElement {
       <SectionHeader
         eyebrow={`SECTOR 05 · DESCENT VECTOR · ${countLabel(entries.length, 'DISCIPLINE')}`}
         title="Descent Vector: Aviation · Tennis · Mountain"
-        intro="Aviation is also the narrative thread of the whole site — the circle closes here."
+        intro="The sky is where the ascent metaphor comes from; tennis and mountain biking keep the week honest."
       />
       <ul className="mt-12 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {entries.map((entry, index) => (
@@ -43,7 +43,7 @@ export function SkySport({ surface = 'scene' }: SkySportProps): ReactElement {
                       SCENE_SOFT_TEXT[softTone],
                     )}
                   >
-                    {String(index + 1).padStart(2, '0')} / {entry.id.toUpperCase()}
+                    {String(index + 1).padStart(2, '0')} / {entry.title.toUpperCase()}
                   </span>
                 </div>
               )}

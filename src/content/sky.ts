@@ -10,9 +10,9 @@ import type { SportEntry } from '@/types/domain';
 const SPORT_ENTRIES: readonly SportEntry[] = [
   {
     id: 'vds',
-    title: 'The VDS licence',
-    line: 'Ultralight flying — the narrative thread of the whole site.',
-    image: { alt: 'Photo pending: ultralight aircraft on the ramp' },
+    title: 'Flying',
+    line: 'A passion and a future goal: an ultralight licence.',
+    image: { alt: 'Photo pending: aircraft' },
   },
   {
     id: 'tennis',

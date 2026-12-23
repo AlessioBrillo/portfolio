@@ -81,6 +81,20 @@ export function EntryCard({ title, line, meta, href, tone }: EntryCardProps): Re
     </>
   );
 
+  const external = href !== undefined && /^https?:\/\//.test(href);
+  if (href && external) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={cn(classes, 'block no-underline text-current')}
+      >
+        {content}
+      </a>
+    );
+  }
+
   return href ? (
     <Link to={href} className={cn(classes, 'block no-underline text-current')}>
       {content}

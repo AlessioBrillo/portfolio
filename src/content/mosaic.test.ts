@@ -45,14 +45,14 @@ describe('mosaic content module', () => {
     }
   });
 
-  it('points the first AI entry at the transformer corpus study', () => {
-    const ai = getMosaicEntries().find((e) => e.id === 'ai-physics');
-    expect(ai?.href).toBe('/ai/transformer-italian-corpus');
+  it('points the studies entry at the published self-referential study', () => {
+    const studies = getMosaicEntries().find((e) => e.id === 'ai-physics');
+    expect(studies?.href).toBe('/work/the-ascent');
   });
 
-  it('points the sky entry at the VDS licence study', () => {
+  it('points the sky entry at its on-page band, not a study', () => {
     const sky = getMosaicEntries().find((e) => e.id === 'sky');
-    expect(sky?.href).toBe('/sky/vds-licence');
+    expect(sky?.href).toBe('#sky-sport');
   });
 
   it('does not expose a mutable live array to callers', () => {

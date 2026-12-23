@@ -68,45 +68,12 @@ GitHub Actions is not the gate. The single source of truth is `.woodpecker/ci.ym
 
 ## Current state
 
-**Phase 6 complete (code). Launch-ready on `*.vercel.app`; the domain follows.**
+The code works end to end: eight bands, tonal engine (ADR-0026), case-study routes
+(ADR-0005), archive (ADR-0019), legal pages. The content is being rebuilt.
 
-All five phases of structure and content are live and validated:
-
-- **Phase 0–2**: Foundations, Hero, tonal signature (climb paper→night, descent night→paper) — validated by Playwright E2E harness
-- **Phase 3**: Full ascent — all 8 bands, altitude gauge, scroll engine (layout-driven, ADR-0026)
-- **Phase 4**: Mosaic + case study routes (MDX, lazy, code-split, error-bounded) — 5 studies published
-- **Phase 5**: Content complete — 5 long-form studies (`transformer-italian-corpus`, `grokking-modular-addition`, `physics-of-flight`, `work-the-ascent`, `vds-licence`), experiences archive (`/archive`), photo pipeline (4 photos, 20 optimized derivatives), all `KNOWN_DEBT` resolved
-- **Phase 6**: Finishing gates live — bundle budget (ADR-0018), SPA fallback contract (ADR-0005), photo asset contract, CSP, HSTS, OG card, sitemap (domain-gated), Plausible proxy staged (ADR-0020), Lighthouse 100 a11y
-
-The tonal engine (`useSceneTonePublisher` + `TonalScene`) is implemented, unit-tested,
-and validated end-to-end by the Playwright harness — both crossfades (climb paper→night,
-descent night→paper) render and hold under `prefers-reduced-motion`. Scene
-text follows the live backdrop tone (ADR-0011): `TonalScene` publishes the
-engine's flips through `tone-context`, and scene bands, eyebrows, and muted
-copy flip with the blend at each fade midpoint, so no ink-family text ever
-sits on the night half of the flight. Case studies are real routes:
-`/{domain}/{slug}` resolves through the data router (ADR-0005), owns its
-document head via `useDocumentMeta`, returns to the exact scroll position via
-the layout's `ScrollRestoration`, and contains lazy-MDX failures behind a
-route-level error boundary so one broken study never crashes the app. Five
-long-form studies are published as real routes: `transformer-italian-corpus`
-(AI), `grokking-modular-addition` (AI),
-`physics-of-flight` (AI, the flight manual derived from first principles),
-`work-the-ascent` (work) and `vds-licence` (sky); the
-mosaic index and its tiles are backed by a tested content module.
-Text contrast meets AA on every committed surface; across each crossfade the
-body family holds AA except within a small window around its flip line, where
-the documented 4.0 floor applies (ADR-0023). All eight bands — Hero, Who,
-Mosaic, AI & Physics, Work & School, Sky & Sport, Experiences, and Contact —
-are implemented, content-driven sections backed by tested content modules;
-Contact is complete (email + LinkedIn CTAs sourced from `lib/site.ts`) and
-paints its own solid night outside `TonalScene`. The experiences archive
-(`/archive`, ADR-0019) is a real route with reverse-chronological projection
-and automatic dedupe.
-
-**What remains is owner input, not code.** Import the repo into Vercel (runbook
-Step 0), buy the domain (runbook Steps 1–8), publish the CV PDF (a contract-gated
-slot, ADR-0028) and sign off the corpus study's figures
-(`docs/content/corpus-study-inputs.md`). Vercel deploys through its Git
-integration and CI is the gate (ADR-0027); `main` accepts only squash-merged PRs
-with signed commits and green checks.
+- **Only verifiable claims ship.** The author is a high-school student; flying is a
+  passion and the ultralight licence a future goal. `public-claims.test.ts` enforces this.
+- Project status text must match each repository's own README.
+- One study is published: `/work/the-ascent`. Photo slots are empty until real photos exist.
+- See `docs/roadmap.md` for what is next. Vercel deploys through its Git integration
+  (ADR-0027); `main` accepts only squash-merged PRs with signed commits and green checks.

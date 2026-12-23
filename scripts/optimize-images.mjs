@@ -305,7 +305,7 @@ if (WRITE_CONTENT && optimizedImages.length > 0) {
     ) {
       img.caption =
         img.subject === 'vds'
-          ? 'VDS · northern Italy'
+          ? 'Flying'
           : img.subject.charAt(0).toUpperCase() + img.subject.slice(1);
     }
   }

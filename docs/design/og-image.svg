@@ -57,9 +57,9 @@
 
   <!-- Tagline -->
   <text x="540" y="470" font-family="Archivo" font-size="26" font-weight="400" fill="#48453f">
-    Student of AI and physics
+    Student and builder of
   </text>
   <text x="540" y="515" font-family="Archivo" font-size="26" font-weight="400" fill="#48453f">
-    building, flying, learning.
+    open-source software and hardware.
   </text>
 </svg>

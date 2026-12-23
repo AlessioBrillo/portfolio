@@ -190,7 +190,7 @@ export async function runSmokeChecks(
 
   // A deep link must resolve (SPA fallback serves the shell with 200); the
   // study content itself is client-rendered and covered by E2E instead.
-  const deep = await fetchFn(`${origin}/ai/transformer-italian-corpus`);
+  const deep = await fetchFn(`${origin}/work/the-ascent`);
   const deepCt = contentType(deep.headers);
   await deep.text();
   results.push(

@@ -30,12 +30,14 @@ describe('Hero', () => {
 
   it('renders the one-line manifesto', () => {
     renderHero();
-    expect(screen.getByText(/student of ai and physics/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/student and builder of open-source software and hardware/i),
+    ).toBeInTheDocument();
   });
 
-  it('renders the mono eyebrow with rounded VDS coordinates', () => {
+  it('renders the site name as the mono eyebrow', () => {
     renderHero();
-    expect(screen.getByText(/45\.63.*8\.72.*VDS/i)).toBeInTheDocument();
+    expect(screen.getByText('[ The Ascent ]')).toBeInTheDocument();
   });
 
   it('offers immediate proof and a reading CTA', () => {

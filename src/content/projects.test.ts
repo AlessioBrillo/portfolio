@@ -16,19 +16,11 @@ describe('projects content module', () => {
     }
   });
 
-  it('links deep entries to a /{domain}/{slug} route', () => {
+  it('links every entry to its public repository with an honest status', () => {
     for (const entry of getProjectEntries()) {
-      if (entry.href) {
-        expect(entry.href).toMatch(/^\/[a-z0-9-]+\/[a-z0-9-]+$/);
-      }
+      expect(entry.href).toMatch(/^https:\/\/github\.com\/AlessioBrillo\/[\w.-]+$/);
+      expect(entry.status).not.toBe('');
     }
-  });
-
-  it('keeps the published case study referenced', () => {
-    const corpus = getProjectEntries().find((e) => e.id === 'transformer-italian-corpus');
-    expect(corpus?.href).toBe('/ai/transformer-italian-corpus');
-    const ascent = getProjectEntries().find((e) => e.id === 'the-ascent');
-    expect(ascent?.href).toBe('/work/the-ascent');
   });
 
   it('does not expose a mutable live array to callers', () => {

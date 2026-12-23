@@ -2,22 +2,44 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-function body(slug: string): string {
-  return readFileSync(join(process.cwd(), 'src', 'content', 'case-studies', `${slug}.mdx`), 'utf8');
+function read(...parts: string[]): string {
+  return readFileSync(join(process.cwd(), ...parts), 'utf8');
 }
 
-describe('public claims in case studies', () => {
-  it.each(['physics-of-flight', 'vds-licence'])(
-    '%s carries the shared aviation disclaimer',
-    (slug) => {
-      const text = body(slug);
-      expect(text).toContain("from '@/components/ui/StudyDisclaimer'");
-      expect(text).toContain('<StudyDisclaimer />');
-    },
-  );
+/** Claims the author cannot back up today ; keep public copy to what is verifiable. */
+const FORBIDDEN = [
+  /VDS licence/i,
+  /fly (small|ultralight)/i,
+  /I fly /i,
+  /student of AI and physics/i,
+  /trained a transformer from scratch/i,
+  /italian[- ]language corpus/i,
+];
+
+const PUBLIC_FILES = [
+  ['index.html'],
+  ['README.md'],
+  ['src', 'lib', 'site.ts'],
+  ['src', 'content', 'hero.ts'],
+  ['src', 'content', 'who.ts'],
+  ['src', 'content', 'sky.ts'],
+  ['src', 'content', 'experiences.ts'],
+  ['src', 'content', 'mosaic.ts'],
+  ['src', 'content', 'projects.ts'],
+  ['src', 'sections', 'Hero.tsx'],
+  ['src', 'content', 'case-studies', 'work-the-ascent.mdx'],
+];
+
+describe('truthful public claims', () => {
+  it.each(PUBLIC_FILES)('%s makes no claim the author cannot back up', (...parts) => {
+    const text = read(...parts);
+    for (const claim of FORBIDDEN) {
+      expect(text, `${parts.join('/')} matches ${claim}`).not.toMatch(claim);
+    }
+  });
 
   it('the self-referential study no longer states stale facts about the repo', () => {
-    const text = body('work-the-ascent');
+    const text = read('src', 'content', 'case-studies', 'work-the-ascent.mdx');
     for (const stale of ['12 immutable ADRs', 'Geist', '80%', 'native CSS', 'useTonalEngine']) {
       expect(text).not.toContain(stale);
     }

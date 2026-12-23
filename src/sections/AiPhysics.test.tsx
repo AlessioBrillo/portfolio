@@ -13,10 +13,9 @@ vi.mock('@/components/ascent/TonalScene', () => ({
 }));
 
 describe('AiPhysics', () => {
-  const aiStudies = (): readonly CaseStudyMeta[] =>
-    getPublishedCaseStudies().filter((meta) => meta.domain === 'ai');
+  const aiStudies = (): readonly CaseStudyMeta[] => getPublishedCaseStudies();
 
-  it('renders one case-study card per published AI study', () => {
+  it('renders one case-study card per published study', () => {
     render(
       <MemoryRouter>
         <AiPhysics />

@@ -1,7 +1,7 @@
 # The Ascent — Personal Portfolio
 
-> Student of AI and physics. I build things, fly small aircraft, and chase the
-> next hard problem.
+> Student and builder of open-source software and hardware, curious about AI,
+> physics and flight.
 
 A single-page, scroll-driven portfolio built on one idea: **scrolling flies a
 flight profile.** The page opens at ground level in full daylight and moves
@@ -79,11 +79,10 @@ src/
 
 ## Status
 
-Phase 6 complete. All eight bands, five long-form case studies, the
-experiences archive and the public legal pages are live; the tonal signature is
-validated in-browser by the Playwright harness in both motion modes. The site
-is launch-ready on a Vercel preview domain; the domain, the `privacy@` alias,
-the CV PDF and sign-off of the aviation figures remain owner inputs.
+Work in progress. The page, the tonal engine and the test harness work; the
+content is being rebuilt so that it only states what can be verified. One case
+study is published, about this repository. Photographs, an Italian version and a
+custom domain are still missing. See [`docs/roadmap.md`](docs/roadmap.md).
 
 The single source of truth for CI is `.woodpecker/ci.yml`. Locally, run the same
 commands on a throwaway copy (`ci-local` where available). See

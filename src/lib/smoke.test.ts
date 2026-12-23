@@ -54,7 +54,7 @@ function greenRoutes(): Record<string, StubRoute> {
       body: 'Sitemap: https://example.com/sitemap.xml',
     },
     [`GET ${ORIGIN}/og-image.png`]: { headers: { 'content-type': 'image/png' }, body: 'PNG' },
-    [`GET ${ORIGIN}/ai/transformer-italian-corpus`]: {
+    [`GET ${ORIGIN}/work/the-ascent`]: {
       headers: { 'content-type': 'text/html' },
       body: '<html></html>',
     },
@@ -213,7 +213,7 @@ describe('runSmokeChecks', () => {
       stubFetch({
         ...greenRoutes(),
         [`GET ${ORIGIN}/og-image.png`]: { status: 404 },
-        [`GET ${ORIGIN}/ai/transformer-italian-corpus`]: { status: 404 },
+        [`GET ${ORIGIN}/work/the-ascent`]: { status: 404 },
         'GET https://www.example.com/': { status: 200 },
       }),
       { apexHost: 'example.com' },

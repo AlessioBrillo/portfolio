@@ -17,44 +17,15 @@ function readRawBody(slug: string): string {
   return readFileSync(join(process.cwd(), 'src', 'content', 'case-studies', `${slug}.mdx`), 'utf8');
 }
 
-const corpusBody = readRawBody('transformer-italian-corpus');
 const ascentBody = readRawBody('work-the-ascent');
-const vdsBody = readRawBody('vds-licence');
-const grokkingBody = readRawBody('grokking-modular-addition');
-const physicsBody = readRawBody('physics-of-flight');
 
 const VALID_DOMAINS: readonly CaseStudyDomain[] = ['ai', 'work', 'sky'];
 
-vi.mock('@/content/case-studies/transformer-italian-corpus.mdx', () => ({
-  default: () => null,
-}));
-vi.mock('@/content/case-studies/vds-licence.mdx', () => ({
-  default: () => null,
-}));
 vi.mock('@/content/case-studies/work-the-ascent.mdx', () => ({
-  default: () => null,
-}));
-vi.mock('@/content/case-studies/grokking-modular-addition.mdx', () => ({
   default: () => null,
 }));
 
 describe('getCaseStudy', () => {
-  it('returns the entry for a known slug', () => {
-    const entry = getCaseStudy('ai', 'transformer-italian-corpus');
-    expect(entry).toBeDefined();
-    expect(entry?.meta.slug).toBe('transformer-italian-corpus');
-    expect(entry?.meta.domain).toBe('ai');
-    expect(entry?.load).toBeInstanceOf(Function);
-  });
-
-  it('returns the sky-domain entry for the VDS licence study', () => {
-    const entry = getCaseStudy('sky', 'vds-licence');
-    expect(entry).toBeDefined();
-    expect(entry?.meta.slug).toBe('vds-licence');
-    expect(entry?.meta.domain).toBe('sky');
-    expect(entry?.load).toBeInstanceOf(Function);
-  });
-
   it('returns the work-domain entry for The Ascent study', () => {
     const entry = getCaseStudy('work', 'the-ascent');
     expect(entry).toBeDefined();
@@ -68,18 +39,9 @@ describe('getCaseStudy', () => {
   });
 
   it('returns undefined when the domain does not match the slug', () => {
-    expect(getCaseStudy('sky', 'transformer-italian-corpus')).toBeUndefined();
+    expect(getCaseStudy('ai', 'the-ascent')).toBeUndefined();
   });
 
-  it('resolves the second AI study: registered, complete, and published', () => {
-    const entry = getCaseStudy('ai', 'grokking-modular-addition');
-    expect(entry).toBeDefined();
-    expect(entry?.meta.domain).toBe('ai');
-    expect(entry?.meta.slug).toBe('grokking-modular-addition');
-    expect(entry?.load).toBeInstanceOf(Function);
-    const publishedSlugs = getPublishedCaseStudies().map((meta) => meta.slug);
-    expect(publishedSlugs).toContain('grokking-modular-addition');
-  });
   it('resolves every registered study loader', async () => {
     for (const entry of Object.values(CASE_STUDIES)) {
       const mod = await entry.load();
@@ -162,11 +124,7 @@ interface MarkerDebt {
 const KNOWN_DEBT: readonly MarkerDebt[] = [];
 
 const PUBLISHED_BODIES: Readonly<Record<string, string>> = {
-  'transformer-italian-corpus': corpusBody,
-  'grokking-modular-addition': grokkingBody,
-  'physics-of-flight': physicsBody,
   'the-ascent': ascentBody,
-  'vds-licence': vdsBody,
 };
 
 describe('published body contract', () => {
@@ -204,18 +162,12 @@ describe('published metadata contract', () => {
 describe('getPublishedCaseStudies', () => {
   it('returns every registered study exactly once, in curated order', () => {
     const slugs = getPublishedCaseStudies().map((meta) => meta.slug);
-    expect(slugs).toEqual([
-      'transformer-italian-corpus',
-      'grokking-modular-addition',
-      'physics-of-flight',
-      'the-ascent',
-      'vds-licence',
-    ]);
+    expect(slugs).toEqual(['the-ascent']);
   });
 
   it('exposes the metadata the sitemap and prev/next navigation need', () => {
     const first = getPublishedCaseStudies()[0];
-    expect(first).toMatchObject({ domain: 'ai', slug: 'transformer-italian-corpus' });
+    expect(first).toMatchObject({ domain: 'work', slug: 'the-ascent' });
     expect(first).toHaveProperty('title');
     expect(first).toHaveProperty('year');
   });
@@ -233,32 +185,6 @@ describe('isPublishedStudy', () => {
   });
 });
 
-/**
- * The physics-of-flight study (ADR-0017): published as the physics half of
- * the AI & Physics core. Its POH figures and logbook example are tracked in
- * KNOWN_DEBT — the ledger entry forces the conscious step the day the author
- * fills the real numbers: delete the debt, the exact-match contract verifies.
- */
-describe('physics-of-flight (published)', () => {
-  it('resolves the route with complete metadata', () => {
-    const entry = getCaseStudy('ai', 'physics-of-flight');
-    expect(entry, 'study must be registered in CASE_STUDIES').toBeDefined();
-    expect(entry?.meta.slug).toBe('physics-of-flight');
-    expect(entry?.meta.domain).toBe('ai');
-    expect(entry?.meta.title.trim().length).toBeGreaterThan(0);
-    expect(entry?.meta.stack.length).toBeGreaterThan(0);
-    expect(entry?.load).toBeInstanceOf(Function);
-  });
-
-  it('is published: in the curated order, the mosaic surfaces, the sitemap and prev/next', () => {
-    const publishedSlugs = getPublishedCaseStudies().map((meta) => meta.slug);
-    expect(publishedSlugs).toContain('physics-of-flight');
-    const entry = getCaseStudy('ai', 'physics-of-flight');
-    expect(entry, 'study must be registered in CASE_STUDIES').toBeDefined();
-    expect(isPublishedStudy(entry!.meta)).toBe(true);
-  });
-});
-
 describe('publishStudy / unpublishStudy workflow', () => {
   it('publishStudy and unpublishStudy functions exist and have correct signatures', () => {
     expect(typeof publishStudy).toBe('function');
@@ -272,8 +198,8 @@ describe('publishStudy / unpublishStudy workflow', () => {
   });
 
   it('publishStudy throws for already published study', () => {
-    expect(() => publishStudy('ai', 'transformer-italian-corpus')).toThrow(
-      'Cannot publish: study "ai/transformer-italian-corpus" is already published',
+    expect(() => publishStudy('work', 'the-ascent')).toThrow(
+      'Cannot publish: study "work/the-ascent" is already published',
     );
   });
 
@@ -285,8 +211,8 @@ describe('publishStudy / unpublishStudy workflow', () => {
 
   it('unpublishStudy removes a published study and publishStudy restores it', () => {
     // Test the full mutation cycle on the last study to minimize impact
-    const targetDomain = 'sky';
-    const targetSlug = 'vds-licence';
+    const targetDomain = 'work';
+    const targetSlug = 'the-ascent';
     const targetKey = `${targetDomain}/${targetSlug}`;
 
     // Verify it's currently published

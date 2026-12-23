@@ -97,7 +97,7 @@ test('the altitude gauge never covers the content column', async ({ page }) => {
 });
 
 test('case-study routes do not overflow horizontally', async ({ page }) => {
-  await page.goto('/ai/physics-of-flight');
+  await page.goto('/work/the-ascent');
   await page.waitForLoadState('networkidle');
   const measured = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,

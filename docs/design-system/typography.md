@@ -8,7 +8,7 @@
 - **Body (UI/Prose) → Archivo** (variable, 400). Neutral grotesque, self-hosted. Readable at small sizes, unobtrusive.
 - **Micro (Eyebrow/Meta/Telemetry) → JetBrains Mono** (variable, 400-500). Technical monospace, purpose-built for code/telemetry. Fixed small scale, generous tracking, UPPERCASE. Encodes _real information_: coordinates, dates, altitude, stack, revisions.
 
-> An eyebrow that _means_ something, not decoration: above the hero, `[ 45.63° N · 8.72° E — VDS ]` instead of a generic "INTRO".
+> An eyebrow that _means_ something, not decoration: above the hero, `[ The Ascent ]` instead of a generic "INTRO".
 
 ## Type Scale (Fluid via `clamp()`)
 
@@ -99,12 +99,12 @@ All fonts self-hosted in `/public/fonts/` with `font-display: optional`.
 
 ## Semantic Elements for Micro Typography
 
-| Element    | Use Case                             | Example                        |
-| ---------- | ------------------------------------ | ------------------------------ |
-| `<data>`   | Telemetry, coordinates, measurements | `[ 45.63° N · 8.72° E — VDS ]` |
-| `<samp>`   | System output, readings              | `ALT 12,500 FT`                |
-| `<kbd>`    | Input, commands                      | `CTRL + SHIFT + P`             |
-| `<output>` | Calculated results                   | `ΔV = 3.2 km/s`                |
+| Element    | Use Case                    | Example            |
+| ---------- | --------------------------- | ------------------ |
+| `<data>`   | Status, dates, measurements | `PRE-ALPHA · 2026` |
+| `<samp>`   | System output, readings     | `ALT 12,500 FT`    |
+| `<kbd>`    | Input, commands             | `CTRL + SHIFT + P` |
+| `<output>` | Calculated results          | `ΔV = 3.2 km/s`    |
 
 ## Named Rules
 

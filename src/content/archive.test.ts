@@ -72,7 +72,7 @@ describe('archive module', () => {
     }
   });
 
-  it('composeArchive projects standalone entries — with and without a route', () => {
+  it('composeArchive projects standalone entries — external repositories', () => {
     const entries = composeArchive(
       getPublishedCaseStudies(),
       [
@@ -81,13 +81,16 @@ describe('archive module', () => {
           title: 'Standalone Project',
           line: 'A project with no study behind it.',
           year: '2024',
+          status: 'Done',
+          href: 'https://github.com/example/standalone',
         },
         {
           id: 'archived-thing',
           title: 'Archived Thing',
           line: 'Not linked from anywhere else.',
           year: '2023',
-          href: '/work/archived-thing',
+          status: 'Done',
+          href: 'https://github.com/example/archived-thing',
         },
       ],
       [],
@@ -98,11 +101,11 @@ describe('archive module', () => {
       title: 'Standalone Project',
       line: 'A project with no study behind it.',
       year: '2024',
-      href: undefined,
+      href: 'https://github.com/example/standalone',
     });
     expect(projects[1]).toMatchObject({
       title: 'Archived Thing',
-      href: '/work/archived-thing',
+      href: 'https://github.com/example/archived-thing',
     });
   });
 
@@ -124,8 +127,10 @@ describe('archive module', () => {
       if (entry.href === undefined) continue;
       if (entry.kind === 'experience') {
         expect(entry.href).toBeUndefined();
-      } else {
+      } else if (entry.kind === 'study') {
         expect(publishedHrefs.has(entry.href)).toBe(true);
+      } else {
+        expect(entry.href).toMatch(/^https:\/\/github\.com\//);
       }
     }
   });
