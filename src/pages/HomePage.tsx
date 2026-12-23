@@ -16,6 +16,9 @@ const TonalScene = lazy(() =>
   import('@/components/ascent/TonalScene').then((m) => ({ default: m.TonalScene })),
 );
 
+/** The first history entry has key `default` on load and again on back; this tells them apart. */
+let homeSeen = false;
+
 /**
  * Honours a `#section` when the home mounts, from a first URL or a link on another
  * page: the router looks for the target before the lazy scene exists. Back and
@@ -24,9 +27,11 @@ const TonalScene = lazy(() =>
  */
 function InitialHash(): null {
   const { hash, key } = useLocation();
-  const restored = useNavigationType() === NavigationType.Pop && key !== 'default';
+  const isPop = useNavigationType() === NavigationType.Pop;
+  const restored = isPop && (key !== 'default' || homeSeen);
   const target = useRef(restored ? '' : hash.slice(1));
   useEffect(() => {
+    homeSeen = true;
     if (target.current) document.getElementById(target.current)?.scrollIntoView();
   }, []);
   return null;
