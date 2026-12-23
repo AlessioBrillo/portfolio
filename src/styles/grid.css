@@ -25,95 +25,6 @@
   }
 }
 
-/* Explicit column spans for common patterns */
-.col-span-1 {
-  grid-column: span 1;
-}
-.col-span-2 {
-  grid-column: span 2;
-}
-.col-span-3 {
-  grid-column: span 3;
-}
-.col-span-4 {
-  grid-column: span 4;
-}
-.col-span-5 {
-  grid-column: span 5;
-}
-.col-span-6 {
-  grid-column: span 6;
-}
-.col-span-7 {
-  grid-column: span 7;
-}
-.col-span-8 {
-  grid-column: span 8;
-}
-.col-span-9 {
-  grid-column: span 9;
-}
-.col-span-10 {
-  grid-column: span 10;
-}
-.col-span-11 {
-  grid-column: span 11;
-}
-.col-span-12 {
-  grid-column: span 12;
-}
-
-.col-start-1 {
-  grid-column-start: 1;
-}
-.col-start-2 {
-  grid-column-start: 2;
-}
-.col-start-3 {
-  grid-column-start: 3;
-}
-.col-start-4 {
-  grid-column-start: 4;
-}
-.col-start-5 {
-  grid-column-start: 5;
-}
-.col-start-6 {
-  grid-column-start: 6;
-}
-.col-start-7 {
-  grid-column-start: 7;
-}
-.col-start-8 {
-  grid-column-start: 8;
-}
-.col-start-9 {
-  grid-column-start: 9;
-}
-.col-start-10 {
-  grid-column-start: 10;
-}
-.col-start-11 {
-  grid-column-start: 11;
-}
-.col-start-12 {
-  grid-column-start: 12;
-}
-
-/* Row spans */
-.row-span-1 {
-  grid-row: span 1;
-}
-.row-span-2 {
-  grid-row: span 2;
-}
-.row-span-3 {
-  grid-row: span 3;
-}
-.row-span-4 {
-  grid-row: span 4;
-}
-
 /* Horizontal rule — structural separator */
 .hr-structural {
   width: 100%;
@@ -131,29 +42,6 @@
 .hr-structural-dark {
   color: var(--color-phosphor);
   opacity: 0.15;
-}
-
-.hr-accent {
-  height: var(--hairline-thick);
-  background-color: var(--color-accent);
-  border: none;
-  width: 6rem;
-  margin: 0;
-}
-
-/* Visible compartment borders */
-.border-compartment {
-  border: var(--hairline-thick) solid currentColor;
-}
-
-.border-compartment-light {
-  color: var(--color-ink);
-  opacity: 0.12;
-}
-
-.border-compartment-dark {
-  color: var(--color-phosphor);
-  opacity: 0.12;
 }
 
 /* ASCII corner markers via pseudo-elements */
@@ -179,31 +67,4 @@
   right: 0;
   border-left: none;
   border-top: none;
-}
-
-/* Dense data cluster — for telemetry blocks */
-.data-cluster {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  line-height: var(--leading-normal);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-}
-
-.data-cluster > * {
-  white-space: nowrap;
-}
-
-/* Negative space wrapper — vast empty areas framing macro type */
-.negative-space {
-  padding-block: calc(var(--space-section) * 1.5);
-}
-
-@media (max-width: 768px) {
-  .negative-space {
-    padding-block: calc(var(--space-section) * 1);
-  }
 }

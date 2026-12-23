@@ -1,18 +1,13 @@
 # Contributing
 
-This is a personal portfolio, but it follows real engineering hygiene — both as a
-discipline and because the repository is part of the showcase.
+A personal site, kept with the habits of a shared project.
 
 ## Workflow
 
 1. Branch from `main` (`feat/...`, `fix/...`, `docs/...`, `chore/...`).
 2. Make focused changes; keep files small and cohesive.
-3. Ensure the local gates pass (Husky runs typecheck + lint-staged on commit):
-
-   ```bash
-   npm run typecheck && npm run lint && npm run format:check && npm test && npm run build && npm run photos:check
-   ```
-
+3. Run `npm run ci`, and `npm run e2e` after touching the page. Husky runs the type check
+   and lint-staged on commit.
 4. Open a PR using the template; link any relevant ADR.
 
 ## Commit messages
@@ -36,10 +31,10 @@ editing the old one.
 
 ## Language
 
-The entire project — code, comments, documentation, and commits — is in English.
+Code, comments, documentation and commits are in English. Site content is in Italian and
+English, with the same facts in both.
 
 ## Do not commit
 
 - The private design paper or any `*.paper.md` file (git-ignored).
 - Secrets, `.env` files, or private content.
-- Font binaries until they are properly licensed and subset.

@@ -1,12 +1,8 @@
 # Security Policy
 
-This is a static, content-only personal site with no backend, no authentication,
-no forms, no cookies and no local storage. It does process technical data: the
-hosting provider receives the usual request metadata (IP address, User-Agent,
-URL, referrer, timestamp), and an env-gated, cookieless Plausible proxy receives
-the IP address transiently to count unique visitors. The processing is described
-in the site's Privacy page and summarised in `docs/legal/analytics-assessment.md`.
-The attack surface is correspondingly small.
+This is a static site with no backend, authentication, forms, cookies, local storage or
+analytics. It makes no third-party requests. The hosting provider receives the usual
+request metadata, as described on the Privacy page.
 
 ## Reporting a vulnerability
 
@@ -19,11 +15,9 @@ acknowledgement within a reasonable timeframe.
 
 ## Scope notes
 
-- No secrets belong in this repository; the analytics and deploy configuration
-  lives in environment variables, never committed values.
-- Third-party scripts load through the same-origin proxy with an optional SRI
-  hash (`VITE_PLAUSIBLE_INTEGRITY`) and are gated on both env vars being set.
-- A production Content Security Policy should be configured at deploy time.
+- No secrets belong in this repository. The only deploy variable, `VITE_SITE_URL`, is
+  public.
+- The Content Security Policy lives in `vercel.json` and allows no other origin.
 
 ## Known, accepted hardening debt
 

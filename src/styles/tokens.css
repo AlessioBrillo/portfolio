@@ -29,14 +29,6 @@
   --color-phosphor-dim: #8d8d8d;
   --color-hairline-dark: #ffffff1a;
 
-  /* Legacy aliases for tonal engine compatibility (ADR-0021) */
-  --color-orange: #e61919; /* maps to --color-accent */
-  --color-cream: #eaeaea; /* maps to --color-phosphor */
-  --color-muted-light: #48453f; /* maps to --color-ink-soft */
-  --color-muted-dark: #8d8d8d; /* maps to --color-phosphor-dim */
-  --color-ink-deep: #050505; /* maps to --color-ink */
-  /* --color-olive: #5e6b4f;  -- DEPRECATED — remove post-migration */
-
   /* ===== TYPOGRAPHY — Archivo Black / Archivo / JetBrains Mono ===== */
   /* Display / titles → Archivo Black: heavy industrial sans */
   --font-display: 'Archivo Black', 'Archivo', ui-sans-serif, system-ui, sans-serif;
@@ -122,10 +114,7 @@
   }
 
   /* Disable all decorative overlays in forced-colors mode */
-  html::before,
-  .scanlines::after,
-  .halftone-overlay::after,
-  .dither-1bit::after {
+  html::before {
     display: none !important;
   }
 

@@ -43,7 +43,7 @@ export function legalDocuments(email: string): readonly LegalDocument[] {
           id: 'warranty',
           heading: '5. Contenuti tecnici e garanzie',
           paragraphs: [
-            'I contenuti sono forniti “così come sono”. Le informazioni tecniche e aeronautiche, comprese le cifre pubblicate negli studi, hanno finalità didattiche e illustrative: non sono istruzioni operative e non devono essere usate per pianificare o eseguire un volo. Per la formazione aeronautica fai riferimento ai manuali ufficiali e a un istruttore abilitato.',
+            'I contenuti sono forniti “così come sono”. Le informazioni tecniche hanno finalità didattiche e illustrative. Nulla in questo sito è un’istruzione operativa per il volo o un’indicazione medica.',
           ],
         },
         {
@@ -57,7 +57,7 @@ export function legalDocuments(email: string): readonly LegalDocument[] {
           id: 'credits',
           heading: '7. Crediti',
           paragraphs: [
-            'Tipografia: Archivo, Archivo Black e JetBrains Mono, distribuiti con licenza SIL Open Font License 1.1; i testi delle licenze sono serviti in /fonts/OFL.txt. Hosting e rete: Vercel. Statistiche: Plausible (senza cookie). Le fotografie pubblicate, quando presenti, sono opera dell’autore o accompagnate dalla relativa attribuzione.',
+            'Tipografia: Archivo, Archivo Black e JetBrains Mono, distribuiti con licenza SIL Open Font License 1.1; i testi delle licenze sono serviti in /fonts/OFL.txt. Hosting e rete: Vercel. Le fotografie pubblicate, quando presenti, sono opera dell’autore o accompagnate dalla relativa attribuzione.',
           ],
         },
         {
@@ -108,7 +108,7 @@ export function legalDocuments(email: string): readonly LegalDocument[] {
           id: 'warranty',
           heading: '5. Technical content and warranty',
           paragraphs: [
-            'Content is provided “as is”. Technical and aviation information, including the figures published in the studies, is for educational and illustrative purposes only: it is not operational instruction and must not be used to plan or execute a flight. Use official manuals and a qualified instructor for aviation training.',
+            'Content is provided “as is”. Technical information is for educational and illustrative purposes only. Nothing on this site is operational flight instruction or medical advice.',
           ],
         },
         {
@@ -122,7 +122,7 @@ export function legalDocuments(email: string): readonly LegalDocument[] {
           id: 'credits',
           heading: '7. Credits',
           paragraphs: [
-            'Typography: Archivo, Archivo Black and JetBrains Mono, distributed under the SIL Open Font License 1.1; the licence texts are served at /fonts/OFL.txt. Hosting and network: Vercel. Analytics: Plausible (cookieless). Photographs, when published, are the author’s work or carry their own attribution.',
+            'Typography: Archivo, Archivo Black and JetBrains Mono, distributed under the SIL Open Font License 1.1; the licence texts are served at /fonts/OFL.txt. Hosting and network: Vercel. Photographs, when published, are the author’s work or carry their own attribution.',
           ],
         },
         {

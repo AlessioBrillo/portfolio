@@ -1,15 +1,9 @@
 /**
- * Executable deploy smoke checks (domain landing, Phase 6). The pure logic
- * behind `npm run smoke` (see `scripts/smoke-deploy.mjs`): given a base URL
- * and a fetch implementation, it verifies the deploy-time contracts that CI
- * cannot — the Edge middleware behaviour, the security headers, and the
- * domain-mode artifacts — against a real Vercel deployment.
- *
- * Mode auto-detection (no flags for the common case): the analytics pair is
- * ON when `/js/script.js` answers 200 as JavaScript, domain mode is ON when
- * `/sitemap.xml` exists. A canonical link cannot be curled — it is injected
- * client-side by `useDocumentMeta` — so it stays a manual/E2E check in the
- * runbook; everything else here is plain HTTP.
+ * Executable deploy smoke checks: the pure logic behind `npm run smoke`
+ * (`scripts/smoke-deploy.mjs`). Given a base URL and a fetch implementation it
+ * verifies what CI cannot, the security headers and the domain-mode artifacts,
+ * against a real Vercel deployment. Domain mode is ON when `/sitemap.xml` exists.
+ * Canonical links are injected client-side, so they stay a browser check.
  */
 
 export interface SmokeCheck {
@@ -22,8 +16,6 @@ export interface SmokeOptions {
   /** Apex host for the www→apex redirect check; omit to skip it. */
   readonly apexHost?: string;
 }
-
-const PROXY_HEADER = 'X-Plausible-Proxy';
 
 function check(name: string, status: SmokeCheck['status'], detail: string): SmokeCheck {
   return { name, status, detail };
@@ -64,7 +56,7 @@ export async function runSmokeChecks(
   const csp = root.headers.get('content-security-policy') ?? '';
   const headerProblems: string[] = [];
   if (!csp.includes("script-src 'self'")) headerProblems.push("CSP without script-src 'self'");
-  if (csp.includes('plausible.io')) headerProblems.push('CSP leaks plausible.io');
+  if (/https?:/.test(csp)) headerProblems.push('CSP allows a third-party origin');
   if (!root.headers.get('strict-transport-security')?.includes('max-age'))
     headerProblems.push('HSTS missing');
   if (root.headers.get('x-content-type-options') !== 'nosniff')
@@ -74,87 +66,6 @@ export async function runSmokeChecks(
       ? check('security-headers', 'pass', 'CSP/HSTS/nosniff as specified')
       : check('security-headers', 'fail', headerProblems.join('; ')),
   );
-
-  // Analytics mode: the middleware answers 404 as text/plain while the env
-  // pair is unset, so the script path can never be SPA fallback HTML bytes
-  // served as JavaScript (the MIME-block footgun).
-  const script = await fetchFn(`${origin}/js/script.js`);
-  const scriptCt = contentType(script.headers);
-  const scriptBody = await script.text();
-  const scriptProxyHeader = script.headers.get(PROXY_HEADER) ?? 'missing';
-  if (script.status === 200) {
-    results.push(
-      scriptCt.includes('application/javascript') && !scriptBody.includes('<html')
-        ? check(
-            'analytics-script',
-            'pass',
-            `proxy active, JS body (${PROXY_HEADER}=${scriptProxyHeader})`,
-          )
-        : check('analytics-script', 'fail', `200 but content-type=${scriptCt} (fallback leak?)`),
-    );
-  } else if (script.status === 404 && scriptCt.includes('text/plain')) {
-    results.push(
-      check(
-        'analytics-script',
-        'pass',
-        `proxy inert pre-domain (404 text/plain, ${PROXY_HEADER}=${scriptProxyHeader})`,
-      ),
-    );
-  } else {
-    results.push(
-      check('analytics-script', 'fail', `GET /js/script.js → ${script.status} ${scriptCt}`),
-    );
-  }
-
-  const beacon = await fetchFn(`${origin}/api/event`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ n: 'pageview', u: `${origin}/`, d: 'smoke' }),
-  });
-  await beacon.text();
-  const beaconCt = contentType(beacon.headers);
-  const beaconProxyHeader = beacon.headers.get(PROXY_HEADER) ?? 'missing';
-
-  // Plausible proxy sync: verify middleware state is consistent between script and beacon paths
-  const syncMismatch = scriptProxyHeader !== beaconProxyHeader;
-  const syncActive = scriptProxyHeader === 'active' && beaconProxyHeader === 'active';
-  const syncInactive = scriptProxyHeader === 'inactive' && beaconProxyHeader === 'inactive';
-
-  if (syncMismatch) {
-    results.push(
-      check(
-        'plausible-sync',
-        'fail',
-        `script ${PROXY_HEADER}=${scriptProxyHeader} vs beacon ${PROXY_HEADER}=${beaconProxyHeader}`,
-      ),
-    );
-  } else if (syncActive) {
-    results.push(check('plausible-sync', 'pass', 'middleware proxy active on both paths'));
-  } else if (syncInactive) {
-    results.push(
-      check('plausible-sync', 'pass', 'middleware proxy inert on both paths (pre-domain)'),
-    );
-  } else {
-    results.push(
-      check(
-        'plausible-sync',
-        'fail',
-        `unexpected proxy header values: script=${scriptProxyHeader} beacon=${beaconProxyHeader}`,
-      ),
-    );
-  }
-
-  if (beaconCt.includes('text/html')) {
-    results.push(
-      check('analytics-beacon', 'fail', `POST /api/event answered HTML (${beacon.status})`),
-    );
-  } else if (beacon.status === 200) {
-    results.push(check('analytics-beacon', 'pass', 'beacon relayed, JSON answer'));
-  } else if ([403, 404, 405].includes(beacon.status)) {
-    results.push(check('analytics-beacon', 'pass', `guarded/inert (${beacon.status}), never HTML`));
-  } else {
-    results.push(check('analytics-beacon', 'fail', `unexpected ${beacon.status} ${beaconCt}`));
-  }
 
   // Domain mode is ON exactly when the postbuild emitted a sitemap.
   const sitemap = await fetchFn(`${origin}/sitemap.xml`);

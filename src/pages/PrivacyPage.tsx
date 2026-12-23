@@ -4,7 +4,7 @@ import { LegalDocumentView } from '@/components/ui/LegalDocumentView';
 import { LegalNav } from '@/components/ui/LegalNav';
 import { privacyDocuments } from '@/content/legal/privacy';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
-import { legalRoute, privacyEmail } from '@/lib/legal';
+import { legalRoute } from '@/lib/legal';
 import { canonicalOrigin, SITE } from '@/lib/site';
 
 /** The privacy notice (Italian binding, English courtesy translation). */
@@ -27,7 +27,7 @@ export function PrivacyPage(): ReactElement {
           </h1>
         </header>
         <div className="mt-12">
-          <LegalDocumentView documents={privacyDocuments(privacyEmail(SITE.siteUrl, SITE.email))} />
+          <LegalDocumentView documents={privacyDocuments(SITE.email)} />
         </div>
         <LegalNav current="/privacy" />
       </div>

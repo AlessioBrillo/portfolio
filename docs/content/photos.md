@@ -1,13 +1,13 @@
 # Photos — Asset Pipeline
 
-Current state: **no derivatives are committed**. The earlier files were
-synthetic test images carrying real-sounding captions; they were removed, and
-the content modules now expose honest labelled photo slots. Publish a photo
-only from a real, author-owned raw source through the pipeline below.
+No photo is published yet. Until one is, the page shows only text, with no empty frames.
+Three slots are ready: the portrait (`PORTRAIT` in `src/content/who.ts`), tennis and
+mountain bike (`IMAGES` in `src/content/sky.ts`). Publish only your own photos, and ask
+anyone recognisable in them first.
 
-The site is photography-forward (Who portrait, Sky & Sport grid), so photos get
-a real pipeline instead of a manual copy-paste ritual. The contract is
-`ImageAsset` in `src/types/domain.ts`; the tool is `scripts/optimize-images.mjs`.
+The tool is `scripts/optimize-images.mjs`; the shape is `ImageAsset` in
+`src/types/domain.ts`. `alt` is one string today: when the first photo lands, make it
+Italian and English like the other texts.
 
 ## Workflow
 
@@ -32,14 +32,14 @@ a real pipeline instead of a manual copy-paste ritual. The contract is
    right content module — the author reviews it like any copy:
 
    ```ts
-   // src/content/sky.ts — the flying entry
-   image: {
-     alt: 'An ultralight aircraft on the ramp before a flight', // keep human-written
-     caption: 'Flying',
-     src: '/photos/vds-volo-01-1600-a1b2c3d4.jpg',
+   // src/content/sky.ts, inside IMAGES
+   tennis: {
+     alt: 'Serving on a clay court', // written by hand
+     caption: 'Tennis',
+     src: '/photos/tennis-01-1600-a1b2c3d4.jpg',
      sources: [
-       { type: 'image/avif', srcSet: '/photos/vds-volo-01-480-a1b2c3d4.avif 480w, /photos/vds-volo-01-960-a1b2c3d4.avif 960w, /photos/vds-volo-01-1600-a1b2c3d4.avif 1600w' },
-       { type: 'image/webp', srcSet: '/photos/vds-volo-01-480-a1b2c3d4.webp 480w, /photos/vds-volo-01-960-a1b2c3d4.webp 960w, /photos/vds-volo-01-1600-a1b2c3d4.webp 1600w' },
+       { type: 'image/avif', srcSet: '/photos/tennis-01-480-a1b2c3d4.avif 480w, /photos/tennis-01-960-a1b2c3d4.avif 960w, /photos/tennis-01-1600-a1b2c3d4.avif 1600w' },
+       { type: 'image/webp', srcSet: '/photos/tennis-01-480-a1b2c3d4.webp 480w, /photos/tennis-01-960-a1b2c3d4.webp 960w, /photos/tennis-01-1600-a1b2c3d4.webp 1600w' },
      ],
      width: 1600,
      height: 1200,

@@ -64,8 +64,6 @@ jobs:
     timeout-minutes: 10
     env:
       VITE_SITE_URL: https://example.com
-      VITE_PLAUSIBLE_SRC: https://plausible.io/js/script.js
-      VITE_PLAUSIBLE_DOMAIN: example.com
     steps:
       - uses: actions/checkout@v4
 
