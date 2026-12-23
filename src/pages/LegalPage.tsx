@@ -3,6 +3,7 @@ import { Eyebrow } from '@/components/ui/Eyebrow';
 import { LegalDocumentView } from '@/components/ui/LegalDocumentView';
 import { LegalNav } from '@/components/ui/LegalNav';
 import { legalDocuments } from '@/content/legal/terms';
+import { SubPage } from '@/components/ui/SubPage';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { legalRoute } from '@/lib/legal';
 import { canonicalOrigin, SITE } from '@/lib/site';
@@ -18,7 +19,7 @@ export function LegalPage(): ReactElement {
   });
 
   return (
-    <main className="bg-paper text-ink">
+    <SubPage className="bg-paper text-ink">
       <div className="mx-auto max-w-[760px] px-6 py-[var(--space-section)]">
         <header className="flex flex-col gap-4">
           <Eyebrow>Legal · Terms</Eyebrow>
@@ -31,6 +32,6 @@ export function LegalPage(): ReactElement {
         </div>
         <LegalNav current="/legal" />
       </div>
-    </main>
+    </SubPage>
   );
 }

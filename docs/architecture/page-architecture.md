@@ -2,7 +2,8 @@
 
 > Decisions: [ADR-0030](../adr/0030-five-sections-and-direct-crossfades.md) (sections and
 > fades), [ADR-0026](../adr/0026-scroll-driven-tonal-engine.md) (engine),
-> [ADR-0031](../adr/0031-italian-and-english-routes.md) (languages).
+> [ADR-0031](../adr/0031-italian-and-english-routes.md) (languages),
+> [ADR-0035](../adr/0035-one-navigation-and-project-pages.md) (navigation).
 
 | Section     | Component                   | Rests on | Content                                         |
 | ----------- | --------------------------- | -------- | ----------------------------------------------- |
@@ -19,8 +20,8 @@ Contact paints its own night outside `TonalScene`.
 
 - **Top bar** (`TopBar.tsx`): the numbered index, always visible. On narrow screens it
   shows the current section and opens a full-screen menu.
-- **Gauge** (`AltitudeGauge.tsx`): the same five names on wide screens, with an altitude
-  fill that rises to Projects and falls to Contact. On narrow screens, a progress bar.
+- It is the only navigation and appears on every page (ADR-0035). `SubPage.tsx` adds it, with
+  a skip link, to every page except the home.
 - In-page links must be router `Link`s, never `<a href="#id">` (ADR-0030).
 
 ## Routes

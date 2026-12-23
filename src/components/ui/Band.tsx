@@ -63,9 +63,7 @@ export function Band({
       {/* Decorative 12-column blueprint, never a layout container (ADR-0032).
           `currentColor` follows the live scene tone through the crossfade. */}
       <div aria-hidden className="blueprint-lines" />
-      {/* Right gutter at xl+ is reserved for the altitude gauge so the fixed
-          instrument can never sit on top of a line of text. */}
-      <div className="relative z-10 mx-auto w-full max-w-page min-w-0 xl:pr-32">{children}</div>
+      <div className="relative z-10 mx-auto w-full max-w-page min-w-0">{children}</div>
     </section>
   );
 }

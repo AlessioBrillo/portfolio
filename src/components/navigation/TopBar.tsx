@@ -6,21 +6,26 @@ import { useCurrentSection } from '@/hooks/useCurrentSection';
 import { SECTION_ORDER } from '@/lib/flight-profile';
 import { localizedPath, stripLocale, useLocale } from '@/lib/locale';
 import { isNightSection } from '@/lib/section-tone';
+import { LEGAL_ROUTES } from '@/lib/legal';
 import { SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';
+import type { SectionId } from '@/types/domain';
 
 const number = (index: number): string => String(index).padStart(2, '0');
 
 /**
- * The page index. Always visible, so the reader always knows where they are
- * (ADR-0030): the full numbered list on wide screens, the current section plus
- * a menu on narrow ones. Follows the live scene tone (ADR-0011).
+ * The one navigation of the site, on every page (ADR-0035): the numbered list on
+ * wide screens, the current section plus a menu on narrow ones. On the home it
+ * observes the section and follows the live scene tone (ADR-0011). Elsewhere the
+ * page passes `section` (`null` when it belongs to none) and sets its own tone.
  */
-export function TopBar(): ReactElement {
+export function TopBar({ section }: { section?: SectionId | null }): ReactElement {
   const copy = useCopy();
   const locale = useLocale();
   const { pathname } = useLocation();
-  const currentSection = useCurrentSection() ?? 'hero';
+  const observed = useCurrentSection() ?? 'hero';
+  const onHome = section === undefined;
+  const currentSection = onHome ? observed : section;
   const { tone: sceneTone } = useSceneTone();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -61,10 +66,14 @@ export function TopBar(): ReactElement {
     };
   }, [menuOpen]);
 
-  const inDark = isNightSection(currentSection) || sceneTone === 'night';
+  const inDark = (onHome && isNightSection(currentSection)) || sceneTone === 'night';
   const borderClass = inDark ? 'border-phosphor/10' : 'border-ink/10';
   const textClass = inDark ? 'text-phosphor' : 'text-ink';
   const otherLocale = locale === 'it' ? 'en' : 'it';
+  const home = localizedPath(locale, '/');
+  // The legal pages hold both languages in one document.
+  const bilingual = LEGAL_ROUTES.some((route) => route.path === pathname);
+  const languageHash = onHome && currentSection !== 'hero' ? `#${currentSection}` : '';
 
   return (
     <>
@@ -77,14 +86,17 @@ export function TopBar(): ReactElement {
         )}
       >
         <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-6 px-6">
-          <Link to="#hero" className={cn('font-display text-base no-underline', textClass)}>
+          <Link
+            to={`${home}#hero`}
+            className={cn('font-display text-base no-underline', textClass)}
+          >
             {SITE.name}
           </Link>
           <nav aria-label={copy.navLabel} className="hidden items-center gap-6 lg:flex">
             {SECTION_ORDER.slice(1).map((id, index) => (
               <Link
                 key={id}
-                to={`#${id}`}
+                to={`${home}#${id}`}
                 aria-current={id === currentSection ? 'true' : undefined}
                 className={cn(
                   'border-b-2 py-1 font-mono text-xs uppercase tracking-widest no-underline transition-colors hover:text-accent',
@@ -97,23 +109,27 @@ export function TopBar(): ReactElement {
             ))}
           </nav>
           <div className="flex items-center gap-4">
-            <Link
-              to={`${localizedPath(otherLocale, stripLocale(pathname))}${currentSection === 'hero' ? '' : `#${currentSection}`}`}
-              hrefLang={otherLocale}
-              lang={otherLocale}
-              aria-label={copy.switchLanguage}
-              className={cn(
-                'inline-flex h-11 min-w-11 items-center justify-center font-mono text-xs uppercase tracking-widest no-underline hover:text-accent',
-                textClass,
-              )}
-            >
-              {otherLocale}
-            </Link>
+            {bilingual ? null : (
+              <Link
+                to={`${localizedPath(otherLocale, stripLocale(pathname))}${languageHash}`}
+                hrefLang={otherLocale}
+                lang={otherLocale}
+                aria-label={copy.switchLanguage}
+                className={cn(
+                  'inline-flex h-11 min-w-11 items-center justify-center font-mono text-xs uppercase tracking-widest no-underline hover:text-accent',
+                  textClass,
+                )}
+              >
+                {otherLocale}
+              </Link>
+            )}
             <button
               type="button"
               aria-expanded={menuOpen}
               aria-controls="section-menu"
-              aria-label={`${copy.openMenu}. ${copy.nav[currentSection]}`}
+              aria-label={
+                currentSection ? `${copy.openMenu}. ${copy.nav[currentSection]}` : copy.openMenu
+              }
               onClick={() => setMenuOpen(true)}
               className={cn(
                 'flex h-11 items-center gap-3 border px-3 font-mono text-xs uppercase tracking-wider lg:hidden',
@@ -121,10 +137,14 @@ export function TopBar(): ReactElement {
                 textClass,
               )}
             >
-              <span className="max-sm:hidden">
-                {number(SECTION_ORDER.indexOf(currentSection))} · {copy.nav[currentSection]}
-              </span>
-              <span className="sm:hidden">{copy.nav[currentSection]}</span>
+              {currentSection ? (
+                <>
+                  <span className="max-sm:hidden">
+                    {number(SECTION_ORDER.indexOf(currentSection))} · {copy.nav[currentSection]}
+                  </span>
+                  <span className="sm:hidden">{copy.nav[currentSection]}</span>
+                </>
+              ) : null}
               <span aria-hidden>☰</span>
             </button>
           </div>
@@ -143,7 +163,7 @@ export function TopBar(): ReactElement {
           {SECTION_ORDER.map((id, index) => (
             <Link
               key={id}
-              to={`#${id}`}
+              to={`${home}#${id}`}
               onClick={() => setMenuOpen(false)}
               aria-current={id === currentSection ? 'true' : undefined}
               className={cn(

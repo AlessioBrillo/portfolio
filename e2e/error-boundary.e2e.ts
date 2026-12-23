@@ -18,7 +18,7 @@ test.describe('case study error boundaries', () => {
     await expect(page.getByRole('heading', { level: 1 })).toContainText('The Ascent, engineered in the open');
 
     // The back link should be present (part of the error boundary fallback structure)
-    await expect(page.getByRole('link', { name: /Back to the ascent/ })).toBeVisible();
+    await expect(page.getByRole('link', { name: /All projects/ }).first()).toBeVisible();
   });
 
   test('unknown slug lands on the 404 in voice', async ({ page }) => {

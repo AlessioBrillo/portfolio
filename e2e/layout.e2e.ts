@@ -9,8 +9,7 @@ import { expect, test, type Page } from '@playwright/test';
  * The tonal harness never measured geometry, so the collapse shipped.
  *
  * These assertions measure real layout in a browser: no horizontal overflow,
- * section content spanning the available width, no clipped headings, and no
- * collision between the fixed altitude gauge and the content column.
+ * section content spanning the available width and no clipped headings.
  */
 
 const SECTION_IDS = ['hero', 'about', 'projects', 'beyond', 'contact'] as const;
@@ -63,32 +62,6 @@ test('headings are not clipped', async ({ page }) => {
   expect(clipped).toEqual([]);
 });
 
-test('the altitude gauge never covers the content column', async ({ page }) => {
-  await openHome(page);
-  const collision = await page.evaluate(() => {
-    const gauge = document.querySelector('nav[aria-label="Altimetro"]');
-    if (!gauge || getComputedStyle(gauge).display === 'none') return false;
-    const gaugeBox = gauge.getBoundingClientRect();
-    // Measure the real content edge, not the padded wrapper: the xl+ gutter is
-    // deliberately reserved by padding on the wrapper.
-    const contentBoxes = Array.from(
-      document.querySelectorAll('section > div:not(.blueprint-lines)'),
-    ).map((wrapper) => {
-      const children = Array.from(wrapper.children).map((child) => child.getBoundingClientRect());
-      return {
-        right: children.length > 0 ? Math.max(...children.map((box) => box.right)) : 0,
-        top: wrapper.getBoundingClientRect().top,
-        bottom: wrapper.getBoundingClientRect().bottom,
-      };
-    });
-    return contentBoxes.some(
-      (box) =>
-        box.right > gaugeBox.left + 1 && box.top < gaugeBox.bottom && box.bottom > gaugeBox.top,
-    );
-  });
-  expect(collision).toBe(false);
-});
-
 test('case-study routes do not overflow horizontally', async ({ page }) => {
   await page.goto('/work/the-ascent');
   await page.waitForLoadState('networkidle');
@@ -139,4 +112,41 @@ test('the small-screen menu jumps to a section', async ({ page }) => {
   await page.getByRole('dialog').getByRole('link', { name: /Beyond/ }).click();
   await expect(page.getByRole('dialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'Off the keyboard' })).toBeInViewport();
+});
+
+test('a project page opened directly leads back to a section', async ({ page }) => {
+  await page.goto('/en/work/the-ascent');
+  const wide = (page.viewportSize()?.width ?? 0) >= 1024;
+  if (wide) {
+    await page.getByRole('banner').getByRole('link', { name: /Projects/ }).click();
+  } else {
+    await page.getByRole('button', { name: /Open menu/ }).click();
+    await page.getByRole('dialog').getByRole('link', { name: /Projects/ }).click();
+  }
+  await expect(page).toHaveURL(/\/en#projects$/);
+  await expect(page.locator('#projects h2')).toBeInViewport();
+});
+
+test('the language link on a project page stays on that page', async ({ page }) => {
+  await page.goto('/en/work/the-ascent');
+  await page.getByRole('link', { name: 'Leggi in italiano' }).click();
+  await expect(page).toHaveURL(/\/work\/the-ascent$/);
+  await expect(page.locator('html')).toHaveAttribute('lang', 'it');
+});
+
+test('back from a project page returns to where the reader was, not to the hash', async ({
+  page,
+}) => {
+  await openHome(page, '/en#projects');
+  const card = page.getByRole('link', { name: /^The Ascent In progress/ });
+  await card.scrollIntoViewIfNeeded();
+  await page.mouse.wheel(0, 120);
+  await page.waitForTimeout(300);
+  const before = await page.evaluate(() => window.scrollY);
+  await card.click();
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect
+    .poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before))
+    .toBeLessThan(20);
 });

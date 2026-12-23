@@ -27,7 +27,7 @@ export function LegalNav({
         to="/"
         className="font-mono text-xs uppercase tracking-widest text-ink-soft no-underline hover:text-accent"
       >
-        &larr; Back to the ascent
+        &larr; Home
       </Link>
     </nav>
   );
