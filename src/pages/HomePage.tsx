@@ -1,7 +1,6 @@
-import { Suspense, lazy, useEffect, type ReactElement } from 'react';
-import { useLocation } from 'react-router-dom';
+import { Suspense, lazy, useEffect, useRef, type ReactElement } from 'react';
+import { NavigationType, useLocation, useNavigationType } from 'react-router-dom';
 import { TopBar } from '@/components/navigation/TopBar';
-import { AltitudeGauge } from '@/components/navigation/AltitudeGauge';
 import { Footer } from '@/components/ui/Footer';
 import { Hero } from '@/sections/Hero';
 import { About } from '@/sections/About';
@@ -18,23 +17,26 @@ const TonalScene = lazy(() =>
 );
 
 /**
- * Honours a `#section` in the first URL. The router looks for the target before
- * the lazy scene has mounted; this runs once the sections exist. Later
- * navigations (key other than `default`) are the router's job.
+ * Honours a `#section` when the home mounts, from a first URL or a link on another
+ * page: the router looks for the target before the lazy scene exists. Back and
+ * forward keep their restored position, and links within the page are the router's
+ * job, so this runs on mount only.
  */
 function InitialHash(): null {
   const { hash, key } = useLocation();
+  const restored = useNavigationType() === NavigationType.Pop && key !== 'default';
+  const target = useRef(restored ? '' : hash.slice(1));
   useEffect(() => {
-    if (key === 'default' && hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash, key]);
+    if (target.current) document.getElementById(target.current)?.scrollIntoView();
+  }, []);
   return null;
 }
 
 /**
  * The single page (ADR-0010, ADR-0030). One `TonalScene` backdrop spans the
  * page: paper, night under Projects, paper again under Beyond. Contact lands on
- * its own solid night outside the scene. The top bar and gauge live inside it
- * so they can read the live tone (ADR-0011). The scene is lazy-loaded; its
+ * its own solid night outside the scene. The top bar lives inside it
+ * so it can read the live tone (ADR-0011). The scene is lazy-loaded; its
  * fallback paints paper, so nothing flashes before the engine mounts.
  */
 export function HomePage(): ReactElement {
@@ -56,7 +58,6 @@ export function HomePage(): ReactElement {
         <Suspense fallback={<div aria-hidden className="fixed inset-0 -z-10 bg-paper" />}>
           <TonalScene>
             <TopBar />
-            <AltitudeGauge />
             <Hero surface="scene" />
             <About surface="scene" />
             <Projects surface="scene" />

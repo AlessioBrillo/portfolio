@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToneProvider } from '@/components/ascent/ToneProvider';
 import { TopBar } from '@/components/navigation/TopBar';
 import { LocaleContext, type Locale } from '@/lib/locale';
+import type { SectionId } from '@/types/domain';
 
 const currentSection = vi.fn();
 vi.mock('@/hooks/useCurrentSection', () => ({ useCurrentSection: () => currentSection() }));
@@ -12,12 +13,13 @@ function renderBar(
   path = '/en',
   locale: Locale = 'en',
   tone: 'paper' | 'night' = 'paper',
+  section?: SectionId | null,
 ): HTMLElement {
   render(
     <MemoryRouter initialEntries={[path]}>
       <LocaleContext value={locale}>
         <ToneProvider initialTone={tone}>
-          <TopBar />
+          <TopBar section={section} />
         </ToneProvider>
       </LocaleContext>
     </MemoryRouter>,
@@ -77,6 +79,24 @@ describe('TopBar', () => {
   ] as const)('on %s with a %s scene paints %s', (section, tone, expected) => {
     currentSection.mockReturnValue(section);
     expect(renderBar('/en', 'en', tone)).toHaveClass(expected);
+  });
+
+  it('on a project page marks Projects, stays on paper and links back to the home', () => {
+    expect(renderBar('/en/work/x', 'en', 'paper', 'projects')).toHaveClass('bg-paper');
+    const current = screen.getByRole('link', { name: '02 Projects' });
+    expect(current).toHaveAttribute('aria-current', 'true');
+    expect(current).toHaveAttribute('href', '/en#projects');
+    expect(screen.getByRole('link', { name: 'Leggi in italiano' })).toHaveAttribute(
+      'href',
+      '/work/x',
+    );
+  });
+
+  it('on a legal page marks nothing and offers no language link', () => {
+    const bar = renderBar('/privacy', 'it', 'paper', null);
+    expect(bar.querySelector('[aria-current]')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Read in English' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Apri il menu' })).toBeInTheDocument();
   });
 
   it('opens a modal menu, traps focus, and closes on Escape or on a choice', () => {

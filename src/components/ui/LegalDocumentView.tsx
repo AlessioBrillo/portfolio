@@ -7,7 +7,7 @@ interface LegalDocumentViewProps {
 
 function Section({ section, lang }: { section: LegalSection; lang: string }): ReactElement {
   return (
-    <li className="py-8" id={`${lang}-${section.id}`}>
+    <li className="scroll-mt-16 py-8" id={`${lang}-${section.id}`}>
       <h2 className="font-display text-[length:var(--text-h3)] font-medium text-ink">
         {section.heading}
       </h2>
@@ -51,7 +51,12 @@ export function LegalDocumentView({ documents }: LegalDocumentViewProps): ReactE
         ))}
       </nav>
       {documents.map((document) => (
-        <section key={document.lang} id={document.lang} lang={document.lang} className="mt-16">
+        <section
+          key={document.lang}
+          id={document.lang}
+          lang={document.lang}
+          className="mt-16 scroll-mt-20"
+        >
           <h2 className="font-display text-[length:var(--text-h2)] font-medium text-ink">
             {document.title} · {document.label}
           </h2>

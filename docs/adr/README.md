@@ -12,7 +12,7 @@ trade-offs without re-running the original arguments.
 | [0003](0003-scroll-and-animation-engine.md)            | Scroll & animation engine — GSAP ScrollTrigger + Framer Motion  | 2026-06-21 | Superseded by 0026         |
 | [0004](0004-no-theme-toggle.md)                        | No dark/light toggle — the tonal journey is the theme           | 2026-06-21 | Accepted                   |
 | [0005](0005-case-studies-as-mdx-routes.md)             | Case studies as MDX with shareable `/{domain}/{slug}` routes    | 2026-06-21 | Accepted                   |
-| [0006](0006-navigation-altitude-gauge.md)              | Navigation as an altitude gauge (no hamburger/classic menu)     | 2026-06-21 | Superseded in part by 0030 |
+| [0006](0006-navigation-altitude-gauge.md)              | Navigation as an altitude gauge (no hamburger/classic menu)     | 2026-06-21 | Superseded by 0035         |
 | [0007](0007-self-hosted-variable-fonts.md)             | Self-hosted variable fonts (Fraunces / Geist / Geist Mono)      | 2026-06-21 | Superseded by 0022         |
 | [0008](0008-visual-identity-palette.md)                | Visual identity & palette — "Terra -> Cielo -> Notte"           | 2026-06-21 | Superseded by 0021         |
 | [0009](0009-accessibility-performance-floor.md)        | Accessibility & performance quality floor                       | 2026-06-21 | Accepted                   |
@@ -36,11 +36,12 @@ trade-offs without re-running the original arguments.
 | [0027](0027-vercel-git-integration-ci-gate.md)         | Deploy through Vercel Git integration; CI is the gate           | 2026-10-08 | Accepted                   |
 | [0028](0028-published-resume-pdf-slot.md)              | Published resume PDF behind a contract-gated slot               | 2026-10-08 | Superseded in part by 0030 |
 | [0029](0029-analytics-disclosure-and-legal-surface.md) | Truthful analytics disclosure and a public legal surface        | 2026-11-23 | Superseded in part by 0033 |
-| [0030](0030-five-sections-and-direct-crossfades.md)    | Five sections, two direct crossfades, an index that stays       | 2026-12-23 | Accepted                   |
+| [0030](0030-five-sections-and-direct-crossfades.md)    | Five sections, two direct crossfades, an index that stays       | 2026-12-23 | Superseded in part by 0035 |
 | [0031](0031-italian-and-english-routes.md)             | Italian at the root, English under `/en`                        | 2026-12-23 | Superseded in part by 0034 |
 | [0032](0032-blueprint-grid-is-decorative.md)           | The blueprint grid is decorative (first filed as a second 0029) | 2026-12-09 | Accepted                   |
 | [0033](0033-verifiable-content-and-no-tracking.md)     | Verifiable content, no tracking                                 | 2026-12-23 | Accepted                   |
 | [0034](0034-one-text-tone-and-per-page-heads.md)       | One text tone while blending, one HTML head per page            | 2026-12-23 | Accepted                   |
+| [0035](0035-one-navigation-and-project-pages.md)       | One navigation, on every page                                   | 2026-12-23 | Accepted                   |
 
 ## Conventions
 

@@ -12,6 +12,7 @@ import { localizedPath, useLocale, type Locale } from '@/lib/locale';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
 import { canonicalOrigin, canonicalStudyUrl } from '@/lib/site';
 import { cn } from '@/lib/utils';
+import { SubPage } from '@/components/ui/SubPage';
 import { Eyebrow } from '@/components/ui/Eyebrow';
 import { NotFoundPage } from '@/pages/NotFoundPage';
 import type { CaseStudyMeta, CaseStudyDomain } from '@/types/domain';
@@ -150,13 +151,13 @@ export function CaseStudyPage(): ReactElement {
   const { meta } = entry;
 
   return (
-    <main className="bg-paper text-ink">
+    <SubPage section="projects" className="bg-paper text-ink">
       <div className="mx-auto max-w-[760px] px-6 py-[var(--space-section)]">
         <Link
-          to={localizedPath(locale, '/')}
+          to={`${localizedPath(locale, '/')}#projects`}
           className="font-mono text-xs uppercase tracking-widest text-ink-soft no-underline"
         >
-          &larr; {copy.study.back}
+          &larr; {copy.study.all}
         </Link>
         <header className="mt-8 flex flex-col gap-4">
           <Eyebrow>
@@ -195,7 +196,18 @@ export function CaseStudyPage(): ReactElement {
             )}
           </nav>
         ) : null}
+        <p className="mt-16 flex flex-wrap gap-x-8 border-t border-ink/10 pt-4">
+          {(['projects', 'contact'] as const).map((id) => (
+            <Link
+              key={id}
+              to={`${localizedPath(locale, '/')}#${id}`}
+              className="inline-flex h-11 items-center font-mono text-xs uppercase tracking-widest text-ink underline-offset-4 hover:underline"
+            >
+              {id === 'projects' ? copy.study.all : copy.study.contact}
+            </Link>
+          ))}
+        </p>
       </div>
-    </main>
+    </SubPage>
   );
 }

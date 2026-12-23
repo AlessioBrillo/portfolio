@@ -6,10 +6,9 @@ interface Copy {
   readonly tagline: string;
   readonly homeTitle: string;
   readonly skip: string;
-  /** One name per section, shared by the top bar, the gauge, the footer and the eyebrows. */
+  /** One name per section, shared by the top bar, the footer and the eyebrows. */
   readonly nav: Readonly<Record<SectionId, string>>;
   readonly navLabel: string;
-  readonly gaugeLabel: string;
   readonly openMenu: string;
   readonly closeMenu: string;
   readonly switchLanguage: string;
@@ -36,7 +35,8 @@ interface Copy {
     readonly top: string;
   };
   readonly study: {
-    readonly back: string;
+    readonly all: string;
+    readonly contact: string;
     readonly loading: string;
     readonly previous: string;
     readonly next: string;
@@ -62,7 +62,6 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
       contact: 'Contatti',
     },
     navLabel: 'Sezioni della pagina',
-    gaugeLabel: 'Altimetro',
     openMenu: 'Apri il menu',
     closeMenu: 'Chiudi il menu',
     switchLanguage: 'Read in English',
@@ -97,7 +96,8 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
       top: 'Torna su',
     },
     study: {
-      back: 'Torna alla pagina',
+      all: 'Tutti i progetti',
+      contact: 'Scrivimi',
       loading: 'Caricamento dello studio',
       previous: 'Studio precedente',
       next: 'Studio successivo',
@@ -129,7 +129,6 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
       contact: 'Contact',
     },
     navLabel: 'Page sections',
-    gaugeLabel: 'Altitude gauge',
     openMenu: 'Open menu',
     closeMenu: 'Close menu',
     switchLanguage: 'Leggi in italiano',
@@ -164,7 +163,8 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
       top: 'Back to top',
     },
     study: {
-      back: 'Back to the ascent',
+      all: 'All projects',
+      contact: 'Write to me',
       loading: 'Loading case study',
       previous: 'Previous study',
       next: 'Next study',
