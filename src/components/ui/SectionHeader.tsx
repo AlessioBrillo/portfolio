@@ -21,7 +21,7 @@ interface SectionHeaderProps {
  */
 export function SectionHeader({ eyebrow, title, intro, tone }: SectionHeaderProps): ReactElement {
   const sceneTone = useSceneTone();
-  const effectiveTone: EyebrowTone = tone ?? (sceneTone.softTone === 'night' ? 'night' : 'paper');
+  const effectiveTone: EyebrowTone = tone ?? (sceneTone.tone === 'night' ? 'night' : 'paper');
   const hrClass = effectiveTone === 'night' ? 'hr-structural-dark' : 'hr-structural-light';
 
   return (

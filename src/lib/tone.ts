@@ -19,23 +19,13 @@ export const TONE = {
 
 export type ToneName = keyof typeof TONE;
 
-/**
- * The scene's body text family (ADR-0012): the ink-family colour that sits
- * on each committed backdrop tone, mirroring the CSS tokens `--color-ink` /
- * `--color-phosphor`. The two values are tuned so the equal-legibility flip
- * (see `flipLineFor`) clears WCAG AA (4.5:1) at every instant of the blend.
- */
+/** Main text: `--color-ink` / `--color-phosphor`. */
 export const TEXT_TONE = {
   paper: '#050505', // Carbon Ink
   night: '#EAEAEA', // White Phosphor
 } as const;
 
-/**
- * The scene's muted text family (ADR-0012): `--color-ink-soft` /
- * `--color-phosphor-dim`. The pair is luminance-close by design — it is the
- * hero/body/muted hierarchy, not a defect — so its flip line bounds the
- * worst case to a documented floor instead of clearing AA.
- */
+/** Secondary text at rest: `--color-ink-soft` / `--color-phosphor-dim`. */
 export const SOFT_TEXT_TONE = {
   paper: '#48453F', // Ink Soft
   night: '#8D8D8D', // Phosphor Dim
@@ -46,33 +36,10 @@ export type TonalTransition = (typeof TONAL_TRANSITIONS)[number];
 
 export { TONAL_TRANSITIONS };
 
-/**
- * Progress thresholds (0..1) for body and soft flips per transition trigger.
- * Computed once at module load from the declared palette.
- * Keys are the transition triggers (section IDs that drive each crossfade).
- */
-export const FLIP_PROGRESS: Record<string, { body: number; soft: number }> = (() => {
-  const out: Record<string, { body: number; soft: number }> = {};
-  for (const transition of TONAL_TRANSITIONS) {
-    out[transition.trigger] = {
-      body: flipLineFor(TEXT_TONE, transition).progress,
-      soft: flipLineFor(SOFT_TEXT_TONE, transition).progress,
-    };
-  }
-  return out;
-})();
-
-/** The scroll position at which a scene text family flips while the backdrop blends. */
-export interface FlipLine {
-  /** Blend fraction (0..1) of the fade window at which the flip fires. */
-  progress: number;
-  /**
-   * Equivalent viewport position (`top <pct>%` of the trigger heading).
-   * The heading travels `top bottom` (100%) -> `top center` (50%) across the
-   * fade, so the flip's viewport percentage is `100 - 50 * progress`.
-   */
-  position: string;
-}
+/** The flip line of every crossfade, by trigger: where the text changes family. */
+export const FLIP_PROGRESS: Readonly<Record<string, number>> = Object.fromEntries(
+  TONAL_TRANSITIONS.map((transition) => [transition.trigger, flipProgress(transition)]),
+);
 
 function hexToRgb(hex: string): readonly [number, number, number] {
   const clean = hex.replace('#', '');
@@ -123,33 +90,17 @@ export function backdropColorAt(transition: TonalTransition, progress: number): 
  *
  * A fade toward night hands over from ink to phosphor, a fade toward paper the
  * other way round.
- *
- * The position string derives from the transition window geometry
- * (`top bottom` = heading top at 100% of the viewport, `top center` = 50%).
  */
-export function flipLineFor(
-  textTone: Readonly<Record<ToneName, string>>,
-  transition: TonalTransition,
-): FlipLine {
-  const climb = transition.to === 'night';
-  const outgoingText = textTone[climb ? 'paper' : 'night'];
-  const incomingText = textTone[climb ? 'night' : 'paper'];
+export function flipProgress(transition: TonalTransition): number {
+  const outgoing = TEXT_TONE[transition.from];
+  const incoming = TEXT_TONE[transition.to];
   let lo = 0;
   let hi = 1;
   for (let i = 0; i < 64; i += 1) {
     const mid = (lo + hi) / 2;
-    const outgoing = contrastRatio(outgoingText, backdropColorAt(transition, mid));
-    const incoming = contrastRatio(incomingText, backdropColorAt(transition, mid));
-    if (outgoing > incoming) {
-      lo = mid;
-    } else {
-      hi = mid;
-    }
+    const backdrop = backdropColorAt(transition, mid);
+    if (contrastRatio(outgoing, backdrop) > contrastRatio(incoming, backdrop)) lo = mid;
+    else hi = mid;
   }
-  const progress = (lo + hi) / 2;
-  return { progress, position: `top ${(100 - 50 * progress).toFixed(3)}%` };
+  return (lo + hi) / 2;
 }
-
-/** Body and muted flip lines of the climb (paper to night). */
-export const BODY_FLIP_LINE: FlipLine = flipLineFor(TEXT_TONE, TONAL_TRANSITIONS[0]!);
-export const SOFT_FLIP_LINE: FlipLine = flipLineFor(SOFT_TEXT_TONE, TONAL_TRANSITIONS[0]!);

@@ -1,8 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi, beforeEach } from 'vitest';
 import type { ReactElement } from 'react';
 import { TonalScene } from '@/components/ascent/TonalScene';
-import { useSceneTone, useSceneToneSetter } from '@/components/ascent/tone-context';
+import { useSceneTone } from '@/components/ascent/tone-context';
 import { TONE } from '@/lib/tone';
 
 // The tonal engine reads live layout and writes the backdrop colour (ADR-0026);
@@ -20,17 +20,17 @@ vi.mock('@/hooks/useForcedColors', () => ({
   useForcedColors: vi.fn(() => false),
 }));
 
+import { useSceneTonePublisher } from '@/hooks/useSceneTonePublisher';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useForcedColors } from '@/hooks/useForcedColors';
 
 function ToneProbe(): ReactElement {
-  const { tone } = useSceneTone();
-  const { setTone } = useSceneToneSetter();
-  return (
-    <button type="button" onClick={() => setTone('night')}>
-      tone:{tone}
-    </button>
-  );
+  return <p data-testid="probe">{useSceneTone().tone}</p>;
+}
+
+/** What the scroll engine does when the climb passes its flip line. */
+function publishNight(): void {
+  act(() => vi.mocked(useSceneTonePublisher).mock.lastCall![0].onToneChange('night'));
 }
 
 describe('TonalScene', () => {
@@ -97,9 +97,9 @@ describe('TonalScene', () => {
       </TonalScene>,
     );
 
-    expect(screen.getByRole('button')).toHaveTextContent('tone:paper');
-    fireEvent.click(screen.getByRole('button'));
-    expect(screen.getByRole('button')).toHaveTextContent('tone:night');
+    expect(screen.getByTestId('probe')).toHaveTextContent('paper');
+    publishNight();
+    expect(screen.getByTestId('probe')).toHaveTextContent('night');
 
     // React owns the seed colour only; the engine paints the backdrop after
     // mount, so a state flip must never snap it back to a React-driven value.
@@ -154,8 +154,8 @@ describe('TonalScene', () => {
     );
 
     // Set tone to night
-    fireEvent.click(screen.getByRole('button'));
-    expect(screen.getByRole('button')).toHaveTextContent('tone:night');
+    publishNight();
+    expect(screen.getByTestId('probe')).toHaveTextContent('night');
 
     // Press ArrowUp key
     fireEvent.keyDown(window, { key: 'ArrowUp' });
@@ -175,8 +175,8 @@ describe('TonalScene', () => {
       </TonalScene>,
     );
 
-    fireEvent.click(screen.getByRole('button'));
-    expect(screen.getByRole('button')).toHaveTextContent('tone:night');
+    publishNight();
+    expect(screen.getByTestId('probe')).toHaveTextContent('night');
 
     fireEvent.keyDown(window, { key: 'ArrowUp' });
 
@@ -209,7 +209,7 @@ describe('TonalScene', () => {
         <ToneProbe />
       </TonalScene>,
     );
-    fireEvent.click(screen.getByRole('button'));
+    publishNight();
     expect(container.querySelector('.flight-scanlines')).not.toHaveClass(
       'flight-scanlines--active',
     );
@@ -225,7 +225,7 @@ describe('TonalScene', () => {
       </TonalScene>
     );
     const { rerender } = render(scene());
-    fireEvent.click(screen.getByRole('button'));
+    publishNight();
     fireEvent.keyDown(window, { key: 'ArrowUp' });
     const layer = document.querySelector<HTMLElement>('.flight-constellation')!;
     expect(layer).toHaveStyle({ display: 'block' });

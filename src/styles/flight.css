@@ -109,3 +109,9 @@
     display: none;
   }
 }
+
+/* Secondary text takes the main text colour while the backdrop blends: neither
+ * muted colour is readable on the greys in between (ADR-0034). */
+[data-blending] :is(.text-ink-soft, .text-phosphor-dim) {
+  color: inherit;
+}

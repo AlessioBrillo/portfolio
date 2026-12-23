@@ -1,7 +1,7 @@
 import { useRef, useState, useMemo, useEffect, useCallback } from 'react';
 import type { ReactElement, ReactNode } from 'react';
 import { type ToneName } from '@/lib/tone';
-import { SceneToneContext, SceneToneSetterContext } from './tone-context';
+import { SceneToneContext } from './tone-context';
 import { useSceneTonePublisher } from '@/hooks/useSceneTonePublisher';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useForcedColors } from '@/hooks/useForcedColors';
@@ -42,7 +42,6 @@ interface TonalSceneProps {
 export function TonalScene({ children }: TonalSceneProps): ReactElement {
   const backdropRef = useRef<HTMLDivElement>(null);
   const [tone, setTone] = useState<ToneName>('paper');
-  const [softTone, setSoftTone] = useState<ToneName>('paper');
   const [showConstellation, setShowConstellation] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const prefersForcedColors = useForcedColors();
@@ -50,7 +49,6 @@ export function TonalScene({ children }: TonalSceneProps): ReactElement {
   useSceneTonePublisher({
     backdropRef,
     onToneChange: setTone,
-    onSoftToneChange: setSoftTone,
   });
 
   // Constellation easter egg: press ArrowUp on night to reveal star field
@@ -87,35 +85,32 @@ export function TonalScene({ children }: TonalSceneProps): ReactElement {
     return { display: 'block' as const };
   }, [showConstellation, tone, prefersReducedMotion, prefersForcedColors]);
 
-  const readonlyValue = useMemo(() => ({ tone, softTone }), [tone, softTone]);
-  const setterValue = useMemo(() => ({ setTone, setSoftTone }), [setTone, setSoftTone]);
+  const readonlyValue = useMemo(() => ({ tone }), [tone]);
 
   return (
-    <SceneToneSetterContext.Provider value={setterValue}>
-      <SceneToneContext.Provider value={readonlyValue}>
-        <div className="relative">
-          <div
-            ref={backdropRef}
-            aria-hidden
-            data-testid="tonal-backdrop"
-            data-tonal-backdrop="root"
-            className="flight-backdrop pointer-events-none fixed inset-0 -z-10"
-          />
-          <div aria-hidden className="flight-grain pointer-events-none fixed inset-0 -z-5" />
-          <div
-            aria-hidden
-            className={`flight-scanlines pointer-events-none fixed inset-0 -z-4 ${scanlineStyle.display === 'block' ? 'flight-scanlines--active' : ''}`}
-          />
-          <div
-            aria-hidden
-            className={`flight-constellation pointer-events-none fixed inset-0 -z-3 ${showConstellation ? 'flight-constellation--visible' : ''}`}
-            style={constellationStyle}
-          />
-          {/* Above the bands that follow the scene (their content is z-10), so the
+    <SceneToneContext.Provider value={readonlyValue}>
+      <div className="relative">
+        <div
+          ref={backdropRef}
+          aria-hidden
+          data-testid="tonal-backdrop"
+          data-tonal-backdrop="root"
+          className="flight-backdrop pointer-events-none fixed inset-0 -z-10"
+        />
+        <div aria-hidden className="flight-grain pointer-events-none fixed inset-0 -z-5" />
+        <div
+          aria-hidden
+          className={`flight-scanlines pointer-events-none fixed inset-0 -z-4 ${scanlineStyle.display === 'block' ? 'flight-scanlines--active' : ''}`}
+        />
+        <div
+          aria-hidden
+          className={`flight-constellation pointer-events-none fixed inset-0 -z-3 ${showConstellation ? 'flight-constellation--visible' : ''}`}
+          style={constellationStyle}
+        />
+        {/* Above the bands that follow the scene (their content is z-10), so the
               fixed top bar and its menu also cover Contact. */}
-          <div className="relative z-20">{children}</div>
-        </div>
-      </SceneToneContext.Provider>
-    </SceneToneSetterContext.Provider>
+        <div className="relative z-20">{children}</div>
+      </div>
+    </SceneToneContext.Provider>
   );
 }

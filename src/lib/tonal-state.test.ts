@@ -5,8 +5,8 @@ import { tonalStateAt, windowProgress, type TriggerTops } from '@/lib/tonal-stat
 
 const VH = 1000;
 const [CLIMB, DESCENT] = TONAL_TRANSITIONS;
-const PAPER = { color: TONE.paper, tone: 'paper', softTone: 'paper' };
-const NIGHT = { color: TONE.night, tone: 'night', softTone: 'night' };
+const PAPER = { color: TONE.paper, tone: 'paper', blending: false };
+const NIGHT = { color: TONE.night, tone: 'night', blending: false };
 
 /** Viewport `top` of a trigger that sits at `progress` through its window. */
 const topAt = (progress: number): number => VH - progress * (VH / 2);
@@ -68,14 +68,14 @@ describe('tonalStateAt (full motion)', () => {
     expect(tonalStateAt(tops({ projects: 0, beyond: 0 }), VH, false)).toEqual(PAPER);
   });
 
-  it('flips each text family at its own line', () => {
-    const { body, soft } = FLIP_PROGRESS.projects!;
+  it('flips the text at the equal-legibility line, and only blends inside the window', () => {
+    const line = FLIP_PROGRESS.projects!;
     const at = (progress: number): ReturnType<typeof tonalStateAt> =>
       tonalStateAt(tops({ projects: topAt(progress) }), VH, false);
-    expect(at(body - 0.01).tone).toBe('paper');
-    expect(at(body + 0.01).tone).toBe('night');
-    expect(at((body + soft) / 2)).toMatchObject({ tone: 'night', softTone: 'paper' });
-    expect(at(soft + 0.01).softTone).toBe('night');
+    expect(at(line - 0.01)).toMatchObject({ tone: 'paper', blending: true });
+    expect(at(line + 0.01)).toMatchObject({ tone: 'night', blending: true });
+    expect(at(0).blending).toBe(false);
+    expect(at(1).blending).toBe(false);
   });
 
   it('treats a trigger missing from the page as not yet reached', () => {
@@ -85,7 +85,7 @@ describe('tonalStateAt (full motion)', () => {
 
 describe('tonalStateAt (reduced motion)', () => {
   it('switches everything at the body line and never paints a blend', () => {
-    const { body } = FLIP_PROGRESS.projects!;
+    const body = FLIP_PROGRESS.projects!;
     for (let progress = 0; progress <= 1; progress += 0.05) {
       const state = tonalStateAt(tops({ projects: topAt(progress) }), VH, true);
       expect(state).toEqual(progress < body ? PAPER : NIGHT);

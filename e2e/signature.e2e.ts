@@ -4,12 +4,9 @@ import {
   E2E_FLIP_PROGRESS as E2E_FLIP_PROGRESS_MAP,
   TRANSITION_TRIGGERS,
   EXPECTED_HEADING,
-  EXPECTED_MUTED,
   SWEEP_STEP,
-  SOFT_FLIP_MARGIN,
   AA_NORMAL_TEXT,
   AA_LARGE_TEXT,
-  MUTED_FLOOR,
   BODY_NEAR_FLIP_FLOOR,
   BODY_FLIP_WINDOW,
 } from '@/lib/tone.e2e';
@@ -23,19 +20,9 @@ import {
  * the fade -- including under `prefers-reduced-motion`, where the fade
  * collapses to a discrete switch.
  *
- * Two contrast thresholds apply (WCAG 2.1 SC 1.4.3): 4.5:1 for the body
- * family (headings and body copy) and 1.5:1 as the documented bounded floor
- * for the muted family (ADR-0012: the muted pair is luminance-close by
- * design, so AA is unreachable without collapsing the hierarchy -- the
- * equal-legibility flip line places its worst case at 1.57:1).
- *
- * ADR-0012 removed the old "known residual": the midpoint no longer flips
- * text tone, and the body palette is tuned so the flip line itself clears
- * AA. Instead of diagnosing one sample, this suite *sweeps* every crossfade
- * at dense blend fractions (plus both flip lines, +/- 0.03) and gates the
- * results. The flip-line constants are imported from `src/lib/tone.e2e.ts`
- * (`E2E_FLIP_PROGRESS`), which computes them by bisection over the actual
- * blended backdrop colours.
+ * Main and secondary text need 4.5:1 (WCAG 2.1 SC 1.4.3) except in a small window
+ * around each flip line, where the best achievable value is about 4:1 (ADR-0023).
+ * The suite sweeps both crossfades instead of sampling one point.
  *
  * Pixel-diff visual regression is deliberately not asserted here: golden
  * screenshots need a rendering environment matched to CI (fonts, subpixel
@@ -365,13 +352,10 @@ test.describe('tonal signature', () => {
     }
 
     for (const trigger of TRANSITION_TRIGGERS) {
-      const lines = E2E_FLIP_PROGRESS_MAP[trigger];
-      if (!lines) throw new Error(`no flip lines for trigger ${trigger}`);
+      const line = E2E_FLIP_PROGRESS_MAP[trigger];
+      if (!line) throw new Error(`no flip lines for trigger ${trigger}`);
       const triggerSamples = new Set(samples);
-      for (const progress of [lines.body, lines.soft]) {
-        triggerSamples.add(progress - 0.03);
-        triggerSamples.add(progress + 0.03);
-      }
+      triggerSamples.add(line - 0.03).add(line + 0.03);
 
       for (const progress of [...triggerSamples].sort((a, b) => a - b)) {
         await scrollToTransitionProgress(page, trigger, progress);
@@ -380,7 +364,7 @@ test.describe('tonal signature', () => {
         expect(heading, `${trigger} heading missing at ${progress}`).not.toBeNull();
         if (!heading) continue;
         const ratio = contrastRatio(parseRgb(heading), bg);
-        const nearFlip = Math.abs(progress - lines.body) <= BODY_FLIP_WINDOW;
+        const nearFlip = Math.abs(progress - line) <= BODY_FLIP_WINDOW;
         const floor = nearFlip ? BODY_NEAR_FLIP_FLOOR : AA_NORMAL_TEXT;
         expect(
           ratio,
@@ -403,11 +387,11 @@ test.describe('tonal signature', () => {
     // contrast outcome). Holds under both motion preferences: reduced motion
     // switches at the same per-direction line.
     for (const trigger of TRANSITION_TRIGGERS) {
-      const lines = E2E_FLIP_PROGRESS_MAP[trigger];
+      const line = E2E_FLIP_PROGRESS_MAP[trigger];
       const expected = EXPECTED_HEADING[trigger];
-      if (!lines || !expected) throw new Error(`no expectations for trigger ${trigger}`);
+      if (!line || !expected) throw new Error(`no expectations for trigger ${trigger}`);
 
-      await scrollToTransitionProgress(page, trigger, lines.body - 0.03);
+      await scrollToTransitionProgress(page, trigger, line - 0.03);
       const before = await waitForVisibleHeading(page, 'h1, h2');
       expect(before, `${trigger} heading missing before the body flip`).not.toBeNull();
       if (before) {
@@ -416,7 +400,7 @@ test.describe('tonal signature', () => {
         );
       }
 
-      await scrollToTransitionProgress(page, trigger, lines.body + 0.03);
+      await scrollToTransitionProgress(page, trigger, line + 0.03);
       const after = await waitForVisibleHeading(page, 'h1, h2');
       expect(after, `${trigger} heading missing after the body flip`).not.toBeNull();
       if (after) {
@@ -427,37 +411,23 @@ test.describe('tonal signature', () => {
     }
   });
 
-  test('muted text follows its own equal-legibility line (ADR-0012)', async ({
+  test('secondary text stays readable through both crossfades (ADR-0034)', async ({
     page,
   }, testInfo) => {
     skipUnderForcedColors(testInfo);
-    await page.addInitScript(() => {
-      (window as unknown as { __TONAL_DEBUG__: boolean }).__TONAL_DEBUG__ = true;
-    });
-    page.on('console', (msg) => {
-      if (msg.text().includes('[TonalEngine]')) console.log('BROWSER:', msg.text());
-    });
     await page.goto('/');
     await settleFonts(page);
-
-    // The muted family flips at its own line (ADR-0012); under reduced motion
-    // both families switch together at the body line.
-    const isReducedMotion = testInfo.project.name === 'reduced-motion';
     for (const trigger of TRANSITION_TRIGGERS) {
-      const lines = E2E_FLIP_PROGRESS_MAP[trigger]!;
-      const line = isReducedMotion ? lines.body : lines.soft;
-      const expected = EXPECTED_MUTED[trigger]!;
-
-      await scrollToTransitionProgress(page, trigger, line - 0.02);
-      expect(await currentVisibleMutedColor(page, trigger), `${trigger} before`).toBe(
-        expected.before,
-      );
-
-      await scrollToTransitionProgress(page, trigger, line + SOFT_FLIP_MARGIN);
-      const after = await currentVisibleMutedColor(page, trigger);
-      expect(after, `${trigger} after`).toBe(expected.after);
-      const ratio = contrastRatio(parseRgb(after!), parseRgb(await backdropColor(page)));
-      expect(ratio, `${trigger} muted contrast after its flip`).toBeGreaterThanOrEqual(MUTED_FLOOR);
+      const line = E2E_FLIP_PROGRESS_MAP[trigger]!;
+      for (const progress of [0.25, line - 0.03, line + 0.03, 0.75]) {
+        await scrollToTransitionProgress(page, trigger, progress);
+        const muted = await currentVisibleMutedColor(page, trigger);
+        expect(muted, `${trigger} eyebrow at ${progress}`).not.toBeNull();
+        const ratio = contrastRatio(parseRgb(muted!), parseRgb(await backdropColor(page)));
+        expect(ratio, `${trigger} secondary text at ${progress}`).toBeGreaterThanOrEqual(
+          BODY_NEAR_FLIP_FLOOR,
+        );
+      }
     }
   });
 

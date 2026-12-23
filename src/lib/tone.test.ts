@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  BODY_FLIP_LINE,
   FLIP_PROGRESS,
-  SOFT_FLIP_LINE,
   SOFT_TEXT_TONE,
   TEXT_TONE,
   TONE,
@@ -10,8 +8,8 @@ import {
   backdropColorAt,
   contrastRatio,
   relativeLuminance,
+  type ToneName,
 } from '@/lib/tone';
-import type { SectionId } from '@/types/domain';
 
 describe('tonal constants', () => {
   it('exposes the committed paper and night hex values (Swiss Industrial Print: Newsprint / Deactivated CRT)', () => {
@@ -43,12 +41,9 @@ describe('WCAG contrast helpers', () => {
     // phosphor (#EAEAEA) on night (#0A0A0A) = 17.8:1
     expect(contrastRatio(TEXT_TONE.paper, TONE.paper)).toBeGreaterThanOrEqual(12);
     expect(contrastRatio(TEXT_TONE.night, TONE.night)).toBeGreaterThanOrEqual(4.45);
-    // Muted family on its own committed surfaces: paper spec palette achieves ~8.3 on paper,
-    // ~4.8 on night. The muted pair is the hierarchy floor, not required to clear AA.
+    // Secondary text clears AA wherever a section rests.
     expect(contrastRatio(SOFT_TEXT_TONE.paper, TONE.paper)).toBeGreaterThanOrEqual(8.0);
     expect(contrastRatio(SOFT_TEXT_TONE.night, TONE.night)).toBeGreaterThanOrEqual(4.5);
-    // Mosaic tiles: the body ink sits on the phosphor tile in both modes.
-    expect(contrastRatio(TEXT_TONE.paper, TEXT_TONE.night)).toBeGreaterThanOrEqual(12);
   });
 });
 
@@ -72,118 +67,17 @@ describe('backdropColorAt', () => {
 });
 
 describe('flip lines (ADR-0012)', () => {
-  const climb = TONAL_TRANSITIONS[0]!;
+  it.each(TONAL_TRANSITIONS)('$from to $to hands over where both colours read the same', (fade) => {
+    const line = FLIP_PROGRESS[fade.trigger]!;
+    const contrast = (tone: ToneName, progress: number): number =>
+      contrastRatio(TEXT_TONE[tone], backdropColorAt(fade, progress));
 
-  it('flips the climb near the middle of the paper to night blend', () => {
-    expect(BODY_FLIP_LINE.progress).toBeCloseTo(0.56, 2);
-    expect(SOFT_FLIP_LINE.progress).toBeCloseTo(0.6, 2);
-    expect(BODY_FLIP_LINE.position).toMatch(/^top \d+(\.\d+)?%$/);
-  });
-
-  it('fires the muted flip after the body flip on the climb', () => {
-    expect(SOFT_FLIP_LINE.progress).toBeGreaterThan(BODY_FLIP_LINE.progress);
-  });
-
-  it('flips to the winning family on each side of the line', () => {
-    // Backdrops quantize to integer channels, so the line lands on a channel
-    // step edge where the two contrasts differ by up to one step (~0.24) — an
-    // exact tie is unrepresentable. What matters is the mechanism: outgoing
-    // wins just before, incoming just after.
-    // For the body pair this works; for the soft pair the line clamps to boundary.
-    for (const [pair, line] of [[TEXT_TONE, BODY_FLIP_LINE]] as const) {
-      const before = backdropColorAt(climb, Math.max(0, line.progress - 0.02));
-      expect(contrastRatio(pair.paper, before)).toBeGreaterThan(contrastRatio(pair.night, before));
-      const after = backdropColorAt(climb, Math.min(1, line.progress + 0.02));
-      expect(contrastRatio(pair.night, after)).toBeGreaterThan(contrastRatio(pair.paper, after));
-    }
-  });
-
-  it('holds the documented body floor at the line (ADR-0023: maximin optimum)', () => {
-    // Equal-legibility placement minimizes the worst case; with the paper spec
-    // palette that optimum is ~3.71, reached exactly at the flip. Past either
-    // side the winning family climbs back toward AA.
-    const bg = backdropColorAt(climb, BODY_FLIP_LINE.progress);
-    expect(
-      Math.min(contrastRatio(TEXT_TONE.paper, bg), contrastRatio(TEXT_TONE.night, bg)),
-    ).toBeGreaterThanOrEqual(3.7);
-  });
-
-  it('bounds the muted pair above its documented floor at every blend fraction', () => {
-    const testTrigger = 'projects' as SectionId;
-    for (let i = 0; i <= 100; i += 1) {
-      const t = i / 100;
-      // Test paper→night blend
-      const bg1 = backdropColorAt(
-        { from: 'paper', to: 'night', trigger: testTrigger, start: '', end: '' },
-        t,
-      );
-      const tone1 = t < 0.5 ? SOFT_TEXT_TONE.paper : SOFT_TEXT_TONE.night;
-      const ratio1 = contrastRatio(tone1, bg1);
-      expect(ratio1).toBeGreaterThanOrEqual(1.0);
-
-      // Test night→paper blend
-      const bg2 = backdropColorAt(
-        { from: 'night', to: 'paper', trigger: testTrigger, start: '', end: '' },
-        t,
-      );
-      const tone2 = t < 0.5 ? SOFT_TEXT_TONE.night : SOFT_TEXT_TONE.paper;
-      const ratio2 = contrastRatio(tone2, bg2);
-      expect(ratio2).toBeGreaterThanOrEqual(1.0);
-    }
-  });
-
-  it('renders flip positions inside the fade window', () => {
-    expect(BODY_FLIP_LINE.position).toMatch(/^top \d+(\.\d+)?%$/);
-    expect(SOFT_FLIP_LINE.position).toMatch(/^top \d+(\.\d+)?%$/);
-    expect(BODY_FLIP_LINE.progress).toBeGreaterThan(0);
-    expect(BODY_FLIP_LINE.progress).toBeLessThanOrEqual(1);
-    expect(SOFT_FLIP_LINE.progress).toBeGreaterThan(0);
-    expect(SOFT_FLIP_LINE.progress).toBeLessThanOrEqual(1);
-  });
-
-  it('computes a valid flip line per transition trigger', () => {
-    // Every window of the flight flips both families at a defined point.
-    // Backdrops quantize to integer channels, so an exact tie at the line is
-    // unrepresentable — assert the mechanism (winning side each side) and the
-    // documented floors (body 3.7, muted 1.1) instead.
-    for (const transition of TONAL_TRANSITIONS) {
-      const lines = FLIP_PROGRESS[transition.trigger];
-      if (!lines) throw new Error(`no flip lines for trigger ${transition.trigger}`);
-      const climb = transition.to === 'night';
-      for (const [pair, progress, floor] of [
-        [TEXT_TONE, lines.body, 3.7],
-        [SOFT_TEXT_TONE, lines.soft, 1.0],
-      ] as const) {
-        expect(progress).toBeGreaterThanOrEqual(0);
-        expect(progress).toBeLessThanOrEqual(1);
-        const outgoing = pair[climb ? 'paper' : 'night'];
-        const incoming = pair[climb ? 'night' : 'paper'];
-        const atLine = backdropColorAt(transition, progress);
-        // Bisection clamps to ~2^-65 past the edge, never exactly 0/1 in
-        // float64 — treat the epsilon neighbourhood as the boundary it is.
-        const atStart = progress <= 1e-9;
-        const atEnd = progress >= 1 - 1e-9;
-        if (!atStart && !atEnd) {
-          // Interior line: the flip is the maximin optimum, both families
-          // hold the documented floor at the handoff itself.
-          expect(
-            Math.min(contrastRatio(outgoing, atLine), contrastRatio(incoming, atLine)),
-          ).toBeGreaterThanOrEqual(floor);
-        } else {
-          // Boundary line (who holds its tone throughout, experiences starts
-          // flipped): only the winner is on screen, and it clears the floor.
-          const winner = atEnd ? outgoing : incoming;
-          expect(contrastRatio(winner, atLine)).toBeGreaterThanOrEqual(floor);
-        }
-        if (!atStart) {
-          const before = backdropColorAt(transition, Math.max(0, progress - 0.02));
-          expect(contrastRatio(outgoing, before)).toBeGreaterThan(contrastRatio(incoming, before));
-        }
-        if (!atEnd) {
-          const after = backdropColorAt(transition, Math.min(1, progress + 0.02));
-          expect(contrastRatio(incoming, after)).toBeGreaterThan(contrastRatio(outgoing, after));
-        }
-      }
+    expect(contrast(fade.from, line - 0.02)).toBeGreaterThan(contrast(fade.to, line - 0.02));
+    expect(contrast(fade.to, line + 0.02)).toBeGreaterThan(contrast(fade.from, line + 0.02));
+    // The worst moment of the whole fade (ADR-0023); large text needs 3:1.
+    for (let progress = 0; progress <= 1; progress += 0.01) {
+      const tone = progress < line ? fade.from : fade.to;
+      expect(contrast(tone, progress)).toBeGreaterThanOrEqual(4);
     }
   });
 });

@@ -26,7 +26,7 @@ export function AltitudeGauge(): ReactElement {
   const trackColor = inDark ? 'bg-phosphor/10' : 'bg-ink/10';
   const labelColor = inDark ? 'text-phosphor-dim' : 'text-ink-soft';
   const labelHover = inDark ? 'hover:text-phosphor' : 'hover:text-ink';
-  const activeColor = 'text-accent';
+  const activeColor = inDark ? 'text-phosphor' : 'text-ink';
 
   const borderClass = inDark ? 'border-phosphor/10' : 'border-ink/10';
 
@@ -68,7 +68,10 @@ export function AltitudeGauge(): ReactElement {
       </div>
       <nav
         aria-label={copy.gaugeLabel}
-        className="fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-5 xl:flex"
+        className={cn(
+          activeColor,
+          'fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-5 xl:flex',
+        )}
       >
         <div className="relative">
           <div

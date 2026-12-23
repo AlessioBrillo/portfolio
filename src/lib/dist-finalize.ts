@@ -45,3 +45,31 @@ export function finalizeRobotsTxt(robots: string, origin: string): string {
     `Sitemap: ${base}/sitemap.xml`,
   );
 }
+
+/** What a page says about itself before any script runs, for link previews. */
+export interface PageHead {
+  readonly lang: string;
+  readonly title: string;
+  readonly description: string;
+}
+
+function escapeAttribute(value: string): string {
+  return value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+}
+
+/** The built shell with its language, title and description set for one page. */
+export function withPageHead(html: string, head: PageHead): string {
+  const title = escapeAttribute(head.title);
+  const description = escapeAttribute(head.description);
+  const steps: ReadonlyArray<readonly [RegExp, string]> = [
+    [/(<html lang=")[^"]*/, head.lang],
+    [/(<title>)[^<]*/, title],
+    [/(<meta\s+name="description"\s+content=")[^"]*/, description],
+    [/(<meta\s+property="og:title"\s+content=")[^"]*/, title],
+    [/(<meta\s+property="og:description"\s+content=")[^"]*/, description],
+  ];
+  return steps.reduce((result, [pattern, value]) => {
+    if (!pattern.test(result)) throw new Error(`index.html has no match for ${pattern}`);
+    return result.replace(pattern, (_, open: string) => `${open}${value}`);
+  }, html);
+}

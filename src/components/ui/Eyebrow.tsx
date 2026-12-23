@@ -6,13 +6,7 @@ export type EyebrowTone = 'paper' | 'night';
 
 interface EyebrowProps extends ComponentPropsWithoutRef<'span'> {
   children: ReactNode;
-  /**
-   * `paper` sits on paper-family surfaces, `night` on night-family ones. When
-   * omitted, the label takes its tone from the live scene's *muted* tone
-   * (ADR-0012, `softTone` — the muted family flips at its own
-   * equal-legibility line, later than the body) so it stays legible while
-   * the backdrop blends; outside a scene it defaults to `paper`.
-   */
+  /** Defaults to the live scene tone; set it only on a fixed surface such as Contact. */
   tone?: EyebrowTone;
   /** Semantic element: 'data' for telemetry, 'samp' for output, 'kbd' for input. Default 'span'. */
   as?: 'span' | 'data' | 'samp' | 'kbd';
@@ -30,7 +24,7 @@ export function Eyebrow({
   ...props
 }: EyebrowProps): ReactElement {
   const sceneTone = useSceneTone();
-  const effectiveTone: EyebrowTone = tone ?? (sceneTone.softTone === 'night' ? 'night' : 'paper');
+  const effectiveTone: EyebrowTone = tone ?? (sceneTone.tone === 'night' ? 'night' : 'paper');
   const textClass = effectiveTone === 'paper' ? 'text-ink-soft' : 'text-phosphor-dim';
   return (
     <Component

@@ -147,6 +147,19 @@ describe('CaseStudyPage', () => {
     expect(screen.queryByTestId('body')).not.toBeInTheDocument();
   });
 
+  it('keeps the page usable when the study body fails to load', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    mocks.getCaseStudy.mockReturnValue({
+      meta: STUDIES[1],
+      load: () => Promise.reject(new Error('chunk gone')),
+    });
+    renderAt('/ai/test-study');
+    expect(await screen.findByRole('alert')).toHaveTextContent('This case study did not load.');
+    expect(screen.getByRole('button', { name: 'Reload the page' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Test Study' })).toBeInTheDocument();
+    vi.mocked(console.error).mockRestore();
+  });
+
   it('links to the previous and next study for a middle study', async () => {
     renderAt('/ai/test-study');
     await screen.findByTestId('body');

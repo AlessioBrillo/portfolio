@@ -14,10 +14,10 @@ interface BeyondProps {
 
 /** 03 — Life away from the screen: flying (a goal), tennis, mountain bike. */
 export function Beyond({ surface = 'scene' }: BeyondProps): ReactElement {
-  const { softTone } = useSceneTone();
+  const { tone } = useSceneTone();
   const copy = useCopy();
   const entries = getSportEntries(useLocale());
-  const borderClass = softTone === 'night' ? 'border-phosphor/10' : 'border-ink/10';
+  const borderClass = tone === 'night' ? 'border-phosphor/10' : 'border-ink/10';
   return (
     <Band id="beyond" ariaLabel={copy.nav.beyond} tone="paper" surface={surface}>
       <SectionHeader
@@ -34,7 +34,7 @@ export function Beyond({ surface = 'scene' }: BeyondProps): ReactElement {
                 {entry.title}
               </h3>
               <p
-                className={`font-sans text-[length:var(--text-body-sm)] leading-[var(--leading-relaxed)] ${SCENE_SOFT_TEXT[softTone]}`}
+                className={`font-sans text-[length:var(--text-body-sm)] leading-[var(--leading-relaxed)] ${SCENE_SOFT_TEXT[tone]}`}
               >
                 {entry.line}
               </p>
