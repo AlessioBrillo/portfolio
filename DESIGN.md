@@ -141,7 +141,7 @@ container (ADR-0032).
 - The backdrop is the only large movement. Cards lift slightly on hover.
 - With reduced motion the backdrop switches at once and entrances are off. With forced
   colours the system palette applies and textures are off.
-- Text meets WCAG AA wherever a section rests. During a blend the main text can drop to
-  4:1 (ADR-0023) and secondary text lower (ADR-0012).
+- Text meets WCAG AA wherever a section rests. During a blend secondary text takes the main
+  colour (ADR-0034), and contrast can drop to about 4:1 (ADR-0023).
 - Targets are at least 44px high in the top bar, the menu and the calls to action. The
   menu traps focus and closes with Escape.

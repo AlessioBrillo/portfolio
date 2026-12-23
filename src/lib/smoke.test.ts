@@ -37,6 +37,7 @@ function stubFetch(routes: Record<string, StubRoute>): typeof fetch {
 function greenRoutes(): Record<string, StubRoute> {
   return {
     [`GET ${ORIGIN}/`]: { headers: VERCEL_HEADERS, body: '<html></html>' },
+    [`GET ${ORIGIN}/en`]: { headers: VERCEL_HEADERS, body: '<html lang="en"></html>' },
     [`GET ${ORIGIN}/sitemap.xml`]: {
       headers: { 'content-type': 'application/xml' },
       body: '<urlset><url><loc>https://example.com/</loc></url></urlset>',
@@ -95,6 +96,14 @@ describe('runSmokeChecks', () => {
     expect(byName['robots']).toBe('pass');
     expect(byName['apex-redirect']).toBe('skip');
     expect(hasSmokeFailures(results)).toBe(false);
+  });
+
+  it('fails when /en falls back to the Italian shell', async () => {
+    const results = await runSmokeChecks(
+      ORIGIN,
+      stubFetch({ ...greenRoutes(), [`GET ${ORIGIN}/en`]: { body: '<html lang="it"></html>' } }),
+    );
+    expect(names(results)['english-head']).toBe('fail');
   });
 
   it('fails when the root does not serve HTML', async () => {

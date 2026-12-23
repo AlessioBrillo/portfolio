@@ -1,9 +1,7 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { Band } from '@/components/ui/Band';
 import { ToneProvider } from '@/components/ascent/ToneProvider';
-import { useSceneTone, useSceneToneSetter } from '@/components/ascent/tone-context';
-import type { ReactElement } from 'react';
 import type { SectionId } from '@/types/domain';
 
 describe('Band', () => {
@@ -102,31 +100,6 @@ describe('Band', () => {
         </Band>
       </ToneProvider>,
     );
-    expect(screen.getByRole('region')).toHaveClass('text-phosphor');
-  });
-
-  it('reacts to scene tone changes published by the tonal engine', () => {
-    function ToneProbe(): ReactElement {
-      const { tone } = useSceneTone();
-      const { setTone } = useSceneToneSetter();
-      return (
-        <button type="button" onClick={() => setTone('night')}>
-          probe:{tone}
-        </button>
-      );
-    }
-
-    render(
-      <ToneProvider>
-        <Band id={testId} ariaLabel="Test" surface="scene">
-          content
-        </Band>
-        <ToneProbe />
-      </ToneProvider>,
-    );
-
-    expect(screen.getByRole('region')).toHaveClass('text-ink');
-    fireEvent.click(screen.getByRole('button'));
     expect(screen.getByRole('region')).toHaveClass('text-phosphor');
   });
 

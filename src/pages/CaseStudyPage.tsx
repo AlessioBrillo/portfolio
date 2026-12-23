@@ -1,7 +1,6 @@
 import { Suspense, lazy, useEffect, useMemo, useRef, type ReactElement } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { CaseStudyErrorBoundary } from '@/components/CaseStudyErrorBoundary';
-import { ChunkErrorBoundary } from '@/components/ChunkErrorBoundary';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import {
   getCaseStudy,
   getPublishedCaseStudies,
@@ -26,6 +25,25 @@ function Skeleton(): ReactElement {
       <div className="h-4 w-full animate-pulse rounded bg-ink/10" />
       <div className="h-4 w-5/6 animate-pulse rounded bg-ink/10" />
       <div className="h-4 w-2/3 animate-pulse rounded bg-ink/10" />
+    </div>
+  );
+}
+
+/** Contains a study that fails to load; the rest of the page stays usable (ADR-0005). */
+function StudyError(): ReactElement {
+  const { study } = useCopy();
+  return (
+    <div role="alert" className="flex flex-col items-start gap-4 border border-ink/10 p-6">
+      <h2 className="font-display text-[length:var(--text-h3)] font-medium">{study.failed}</h2>
+      <p className="text-ink-soft">{study.failedLine}</p>
+      {/* A failed import stays cached, so only a reload can fetch it again. */}
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="font-mono text-xs uppercase tracking-widest underline underline-offset-4"
+      >
+        {study.reload}
+      </button>
     </div>
   );
 }
@@ -155,13 +173,14 @@ export function CaseStudyPage(): ReactElement {
           </h1>
         </header>
         <article className="mt-12 flex flex-col gap-6 text-[length:var(--text-body)] leading-relaxed">
-          <ChunkErrorBoundary key={`${entry.meta.domain}/${entry.meta.slug}`}>
-            <CaseStudyErrorBoundary>
-              <Suspense fallback={<Skeleton />}>
-                <Body />
-              </Suspense>
-            </CaseStudyErrorBoundary>
-          </ChunkErrorBoundary>
+          <ErrorBoundary
+            key={`${locale}/${entry.meta.domain}/${entry.meta.slug}`}
+            fallback={<StudyError />}
+          >
+            <Suspense fallback={<Skeleton />}>
+              <Body />
+            </Suspense>
+          </ErrorBoundary>
         </article>
         {nav.prev || nav.next ? (
           <nav

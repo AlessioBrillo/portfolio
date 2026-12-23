@@ -16,9 +16,9 @@ interface AboutProps {
 export function About({ surface = 'scene' }: AboutProps): ReactElement {
   const copy = useCopy();
   const locale = useLocale();
-  const { softTone } = useSceneTone();
+  const { tone } = useSceneTone();
   const portrait = getWhoPortrait();
-  const borderClass = softTone === 'night' ? 'border-phosphor/10' : 'border-ink/10';
+  const borderClass = tone === 'night' ? 'border-phosphor/10' : 'border-ink/10';
 
   return (
     <Band id="about" ariaLabel={copy.nav.about} tone="paper" surface={surface}>
@@ -41,7 +41,7 @@ export function About({ surface = 'scene' }: AboutProps): ReactElement {
               <h3 className="font-display text-[length:var(--text-h3)] font-medium leading-[var(--leading-snug)] tracking-[var(--tracking-tight-sm)] text-balance">
                 {statement.title}
               </h3>
-              <p className={cn('max-w-prose leading-relaxed', SCENE_SOFT_TEXT[softTone])}>
+              <p className={cn('max-w-prose leading-relaxed', SCENE_SOFT_TEXT[tone])}>
                 {statement.line}
               </p>
             </li>

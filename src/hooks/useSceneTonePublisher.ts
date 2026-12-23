@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { flushSync } from 'react-dom';
 import { TONAL_TRANSITIONS } from '@/lib/flight-profile';
 import type { ToneName } from '@/lib/tone';
 import { tonalStateAt, type TriggerTops } from '@/lib/tonal-state';
@@ -7,8 +8,6 @@ import { useReducedMotion } from './useReducedMotion';
 interface TonePublisherOptions {
   /** Called when the body text tone should flip */
   onToneChange: (tone: ToneName) => void;
-  /** Called when the muted text tone should flip */
-  onSoftToneChange: (tone: ToneName) => void;
   /** The fixed backdrop element whose colour the flight drives */
   backdropRef: RefObject<HTMLDivElement | null>;
 }
@@ -41,16 +40,10 @@ function readTops(): TriggerTops {
  * backdrop, and publishes tone changes to React. Positions are read live on
  * every pass, so late layout shifts (fonts, images) never leave stale geometry.
  */
-export function useSceneTonePublisher({
-  onToneChange,
-  onSoftToneChange,
-  backdropRef,
-}: TonePublisherOptions): void {
+export function useSceneTonePublisher({ onToneChange, backdropRef }: TonePublisherOptions): void {
   const reducedMotion = useReducedMotion();
   const onToneChangeRef = useRef(onToneChange);
   onToneChangeRef.current = onToneChange;
-  const onSoftToneChangeRef = useRef(onSoftToneChange);
-  onSoftToneChangeRef.current = onSoftToneChange;
 
   useEffect(() => {
     const backdrop = backdropRef.current;
@@ -58,14 +51,22 @@ export function useSceneTonePublisher({
 
     let frame = 0;
     let announced = false;
-    let last: { color?: string; tone?: ToneName; softTone?: ToneName } = {};
+    let last: { color?: string; tone?: ToneName; blending?: boolean } = {};
 
     const update = (): void => {
       frame = 0;
       const state = tonalStateAt(readTops(), window.innerHeight, reducedMotion);
       if (state.color !== last.color) backdrop.style.backgroundColor = state.color;
-      if (state.tone !== last.tone) onToneChangeRef.current(state.tone);
-      if (state.softTone !== last.softTone) onSoftToneChangeRef.current(state.softTone);
+      if (state.tone !== last.tone) {
+        // Commit the text colour in the frame that paints the backdrop, or the
+        // text is unreadable until React gets round to it. Not on mount: React
+        // is already rendering then.
+        if (announced) flushSync(() => onToneChangeRef.current(state.tone));
+        else onToneChangeRef.current(state.tone);
+      }
+      // On the scene root, so CSS can lift secondary text while the greys pass.
+      if (state.blending !== last.blending)
+        backdrop.parentElement?.toggleAttribute('data-blending', state.blending);
       last = state;
 
       if (!announced) {

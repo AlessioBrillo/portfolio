@@ -1,5 +1,6 @@
 import { useEffect, type ReactElement } from 'react';
 import { createBrowserRouter, Outlet, ScrollRestoration } from 'react-router-dom';
+import { ErrorScreen } from '@/components/ErrorScreen';
 import { HomePage } from '@/pages/HomePage';
 import { LegalPage } from '@/pages/LegalPage';
 import { PrivacyPage } from '@/pages/PrivacyPage';
@@ -45,6 +46,8 @@ function LocaleLayout({ locale }: { locale: Locale }): ReactElement {
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
+    // Without it the router shows its own developer screen when a page throws.
+    errorElement: <ErrorScreen />,
     children: [
       {
         element: <LocaleLayout locale="it" />,

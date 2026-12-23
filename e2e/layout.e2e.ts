@@ -17,6 +17,8 @@ const SECTION_IDS = ['hero', 'about', 'projects', 'beyond', 'contact'] as const;
 
 async function openHome(page: Page, path = '/'): Promise<void> {
   await page.goto(path);
+  // The sections arrive with the lazy scene, which can outlast `networkidle`.
+  await page.locator('#hero').waitFor();
   await page.evaluate(() => document.fonts?.ready ?? Promise.resolve());
   await page.waitForLoadState('networkidle');
 }

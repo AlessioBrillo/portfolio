@@ -67,6 +67,14 @@ export async function runSmokeChecks(
       : check('security-headers', 'fail', headerProblems.join('; ')),
   );
 
+  // Link previews read the raw HTML, so `/en` must be its own file (ADR-0034).
+  const english = await fetchFn(`${origin}/en`);
+  results.push(
+    english.status === 200 && (await english.text()).includes('<html lang="en">')
+      ? check('english-head', 'pass', '/en serves its own HTML head')
+      : check('english-head', 'fail', `/en answered ${english.status} without an English head`),
+  );
+
   // Domain mode is ON exactly when the postbuild emitted a sitemap.
   const sitemap = await fetchFn(`${origin}/sitemap.xml`);
   const sitemapBody = await sitemap.text();

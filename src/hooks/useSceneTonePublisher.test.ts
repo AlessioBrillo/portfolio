@@ -22,7 +22,6 @@ describe('useSceneTonePublisher', () => {
   let frames: FrameRequestCallback[];
   let backdrop: HTMLDivElement;
   const onToneChange = vi.fn();
-  const onSoftToneChange = vi.fn();
 
   const scrollTo = (next: Record<string, number>): void => {
     tops = { ...tops, ...next };
@@ -32,16 +31,13 @@ describe('useSceneTonePublisher', () => {
   };
 
   const mount = (): ReturnType<typeof renderHook> =>
-    renderHook(() =>
-      useSceneTonePublisher({ onToneChange, onSoftToneChange, backdropRef: { current: backdrop } }),
-    );
+    renderHook(() => useSceneTonePublisher({ onToneChange, backdropRef: { current: backdrop } }));
 
   beforeEach(() => {
     tops = {};
     frames = [];
     vi.mocked(useReducedMotion).mockReturnValue(false);
     onToneChange.mockClear();
-    onSoftToneChange.mockClear();
     delete (window as { __TONAL_ENGINE_LOADED__?: boolean }).__TONAL_ENGINE_LOADED__;
 
     document.body.innerHTML = TONAL_TRANSITIONS.map(
@@ -71,7 +67,6 @@ describe('useSceneTonePublisher', () => {
 
     expect(backdrop.style.backgroundColor).toBe(normalised(TONE.paper));
     expect(onToneChange).toHaveBeenCalledWith('paper');
-    expect(onSoftToneChange).toHaveBeenCalledWith('paper');
     expect(loaded).toHaveBeenCalledTimes(1);
     expect((window as { __TONAL_ENGINE_LOADED__?: boolean }).__TONAL_ENGINE_LOADED__).toBe(true);
   });
@@ -84,9 +79,19 @@ describe('useSceneTonePublisher', () => {
     );
   });
 
+  it('marks the scene root while the backdrop blends, and only then', () => {
+    mount();
+    const root = backdrop.parentElement!;
+    expect(root).not.toHaveAttribute('data-blending');
+    scrollTo({ projects: topAt(0.5) });
+    expect(root).toHaveAttribute('data-blending');
+    scrollTo({ projects: 0 });
+    expect(root).not.toHaveAttribute('data-blending');
+  });
+
   it('publishes night text only after the projects body line, and back below it', () => {
     mount();
-    const line = FLIP_PROGRESS.projects!.body;
+    const line = FLIP_PROGRESS.projects!;
     scrollTo({ projects: topAt(line - 0.02) });
     expect(onToneChange).not.toHaveBeenCalledWith('night');
 
@@ -156,9 +161,7 @@ describe('useSceneTonePublisher', () => {
   });
 
   it('does nothing when the backdrop is not mounted', () => {
-    renderHook(() =>
-      useSceneTonePublisher({ onToneChange, onSoftToneChange, backdropRef: { current: null } }),
-    );
+    renderHook(() => useSceneTonePublisher({ onToneChange, backdropRef: { current: null } }));
     expect(onToneChange).not.toHaveBeenCalled();
   });
 });

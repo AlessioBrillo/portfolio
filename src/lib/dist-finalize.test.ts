@@ -1,9 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   absolutizeOgImage,
   finalizeRobotsTxt,
   injectJsonLdUrl,
   stripTrailingSlash,
+  withPageHead,
 } from '@/lib/dist-finalize';
 
 const HTML = `<!doctype html>
@@ -15,7 +17,7 @@ const HTML = `<!doctype html>
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Alessio Brillo",
-        "jobTitle": "Student of AI and physics"
+        "jobTitle": "Student"
       }
     </script>
   </head>
@@ -76,5 +78,23 @@ describe('finalizeRobotsTxt', () => {
   it('is a no-op without the placeholder', () => {
     const plain = 'User-agent: *\nAllow: /\n';
     expect(finalizeRobotsTxt(plain, 'https://example.com')).toBe(plain);
+  });
+});
+
+describe('withPageHead', () => {
+  const shell = readFileSync('index.html', 'utf8');
+
+  it('sets language, title and description on the real shell', () => {
+    const html = withPageHead(shell, { lang: 'en', title: 'A & B', description: 'Say "hi"' });
+    expect(html).toContain('<html lang="en">');
+    expect(html).toContain('<title>A &amp; B</title>');
+    expect(html.match(/content="A &amp; B"/g)).toHaveLength(1);
+    expect(html.match(/content="Say &quot;hi&quot;"/g)).toHaveLength(2);
+  });
+
+  it('fails loudly when the shell loses a tag', () => {
+    expect(() => withPageHead('<html></html>', { lang: 'en', title: '', description: '' })).toThrow(
+      'no match',
+    );
   });
 });

@@ -41,7 +41,11 @@ interface Copy {
     readonly previous: string;
     readonly next: string;
     readonly more: string;
+    readonly failed: string;
+    readonly failedLine: string;
+    readonly reload: string;
   };
+  readonly error: { readonly title: string; readonly line: string; readonly back: string };
   readonly notFound: { readonly title: string; readonly line: string; readonly back: string };
 }
 
@@ -98,6 +102,14 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
       previous: 'Studio precedente',
       next: 'Studio successivo',
       more: 'Altri studi',
+      failed: 'Lo studio non si è caricato.',
+      failedLine: 'Può essere la connessione, o una nuova versione del sito.',
+      reload: 'Ricarica la pagina',
+    },
+    error: {
+      title: 'Qualcosa si è rotto.',
+      line: 'La pagina non si è caricata come doveva.',
+      back: 'Torna alla pagina iniziale',
     },
     notFound: {
       title: 'Quota persa.',
@@ -157,6 +169,14 @@ export const COPY: Readonly<Record<Locale, Copy>> = {
       previous: 'Previous study',
       next: 'Next study',
       more: 'More case studies',
+      failed: 'This case study did not load.',
+      failedLine: 'It may be the connection, or a new version of the site.',
+      reload: 'Reload the page',
+    },
+    error: {
+      title: 'Something broke.',
+      line: 'The page did not load as it should.',
+      back: 'Return to the start page',
     },
     notFound: {
       title: 'Lost altitude.',

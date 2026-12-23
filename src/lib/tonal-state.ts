@@ -9,8 +9,8 @@ export interface TonalState {
   color: string;
   /** Published tone for the scene's body text. */
   tone: ToneName;
-  /** Published tone for the scene's muted text. */
-  softTone: ToneName;
+  /** True while the backdrop is between its two tones. */
+  blending: boolean;
 }
 
 /**
@@ -29,9 +29,9 @@ export function windowProgress(top: number, viewportHeight: number): number {
  *
  * Transitions are applied in flight order: every completed window commits its
  * `to` tone, the first open window blends, and later windows have not begun.
- * Scene text flips where `FLIP_PROGRESS` says each family becomes less legible
- * than its replacement (ADR-0012). Under reduced motion nothing blends: the
- * backdrop and both text families switch together at the body line.
+ * Scene text flips where `FLIP_PROGRESS` says the outgoing colour becomes less
+ * legible than the incoming one (ADR-0012). Under reduced motion nothing blends:
+ * the backdrop and the text switch together at that line.
  */
 export function tonalStateAt(
   tops: TriggerTops,
@@ -39,28 +39,25 @@ export function tonalStateAt(
   reducedMotion: boolean,
 ): TonalState {
   const first = TONAL_TRANSITIONS[0]!;
-  let color = TONE[first.from].toUpperCase();
+  let color: string = TONE[first.from];
   let tone: ToneName = first.from;
-  let softTone = tone;
+  let blending = false;
 
   for (const transition of TONAL_TRANSITIONS) {
     const progress = windowProgress(tops[transition.trigger] ?? Infinity, viewportHeight);
-    const lines = FLIP_PROGRESS[transition.trigger]!;
-    const incoming = transition.to;
+    const flipped = progress >= FLIP_PROGRESS[transition.trigger]!;
+    if (flipped) tone = transition.to;
 
     if (reducedMotion) {
-      if (progress < lines.body) break;
-      color = TONE[transition.to].toUpperCase();
-      tone = incoming;
-      softTone = incoming;
+      if (!flipped) break;
+      color = TONE[transition.to];
       continue;
     }
 
     if (progress > 0) color = backdropColorAt(transition, progress);
-    if (progress >= lines.body) tone = incoming;
-    if (progress >= lines.soft) softTone = incoming;
+    blending = progress > 0 && progress < 1;
     if (progress < 1) break;
   }
 
-  return { color, tone, softTone };
+  return { color, tone, blending };
 }

@@ -34,7 +34,7 @@ export function ImageBlock({
   caption,
   className,
 }: ImageBlockProps): ReactElement {
-  const { softTone } = useSceneTone();
+  const { tone } = useSceneTone();
   const [isLoaded, setIsLoaded] = useState(false);
   const frameStyle: CSSProperties | undefined =
     src && width && height ? { aspectRatio: `${width} / ${height}` } : undefined;
@@ -83,7 +83,7 @@ export function ImageBlock({
         ) : (
           <div className="flex aspect-[4/3] items-center justify-center bg-black/5">
             <span
-              className={`font-mono text-xs uppercase tracking-widest ${SCENE_SOFT_TEXT[softTone]}`}
+              className={`font-mono text-xs uppercase tracking-widest ${SCENE_SOFT_TEXT[tone]}`}
             >
               {alt}
             </span>
@@ -92,7 +92,7 @@ export function ImageBlock({
       </div>
       {caption ? (
         <figcaption
-          className={`font-mono text-xs uppercase tracking-widest ${SCENE_SOFT_TEXT[softTone]}`}
+          className={`font-mono text-xs uppercase tracking-widest ${SCENE_SOFT_TEXT[tone]}`}
         >
           {caption}
         </figcaption>

@@ -17,8 +17,8 @@ trade-offs without re-running the original arguments.
 | [0008](0008-visual-identity-palette.md)                | Visual identity & palette — "Terra -> Cielo -> Notte"           | 2026-06-21 | Superseded by 0021         |
 | [0009](0009-accessibility-performance-floor.md)        | Accessibility & performance quality floor                       | 2026-06-21 | Accepted                   |
 | [0010](0010-flight-profile-tonal-bands.md)             | Flight-profile tonal bands (reframing the ascent)               | 2026-06-22 | Superseded in part by 0030 |
-| [0011](0011-scene-tone-publishing.md)                  | Scene-tone publishing (live text tone for scene bands)          | 2026-08-11 | Accepted                   |
-| [0012](0012-equal-legibility-flip-lines.md)            | Equal-legibility flip lines for scene text tone                 | 2026-08-13 | Accepted                   |
+| [0011](0011-scene-tone-publishing.md)                  | Scene-tone publishing (live text tone for scene bands)          | 2026-08-11 | Superseded in part by 0034 |
+| [0012](0012-equal-legibility-flip-lines.md)            | Equal-legibility flip lines for scene text tone                 | 2026-08-13 | Superseded in part by 0034 |
 | [0013](0013-analytics.md)                              | Privacy-first analytics, env-gated (Plausible)                  | 2026-08-13 | Superseded by 0033         |
 | [0014](0014-identity-surface.md)                       | Identity surface — public repo link and resume on request       | 2026-08-13 | Superseded in part by 0028 |
 | [0015](0015-studies-navigation-order.md)               | Cross-study navigation in a curated reading order               | 2026-08-13 | Accepted                   |
@@ -37,9 +37,10 @@ trade-offs without re-running the original arguments.
 | [0028](0028-published-resume-pdf-slot.md)              | Published resume PDF behind a contract-gated slot               | 2026-10-08 | Superseded in part by 0030 |
 | [0029](0029-analytics-disclosure-and-legal-surface.md) | Truthful analytics disclosure and a public legal surface        | 2026-11-23 | Superseded in part by 0033 |
 | [0030](0030-five-sections-and-direct-crossfades.md)    | Five sections, two direct crossfades, an index that stays       | 2026-12-23 | Accepted                   |
-| [0031](0031-italian-and-english-routes.md)             | Italian at the root, English under `/en`                        | 2026-12-23 | Accepted                   |
+| [0031](0031-italian-and-english-routes.md)             | Italian at the root, English under `/en`                        | 2026-12-23 | Superseded in part by 0034 |
 | [0032](0032-blueprint-grid-is-decorative.md)           | The blueprint grid is decorative (first filed as a second 0029) | 2026-12-09 | Accepted                   |
 | [0033](0033-verifiable-content-and-no-tracking.md)     | Verifiable content, no tracking                                 | 2026-12-23 | Accepted                   |
+| [0034](0034-one-text-tone-and-per-page-heads.md)       | One text tone while blending, one HTML head per page            | 2026-12-23 | Accepted                   |
 
 ## Conventions
 

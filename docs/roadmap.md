@@ -20,6 +20,6 @@ A snapshot, not a diary. Reasons are in the [ADR index](adr/README.md).
 
 ## Known limits
 
-- Secondary text gets faint for part of each blend while scrolling (ADR-0012).
-- Link previews are in Italian for `/en` as well (ADR-0031).
+- Around the middle of each blend text contrast is about 4:1, below AA (ADR-0023).
+- The link preview image has English text in both languages.
 - `style-src 'unsafe-inline'` is still allowed (see [`SECURITY.md`](../SECURITY.md)).

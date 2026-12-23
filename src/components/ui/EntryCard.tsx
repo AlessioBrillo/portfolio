@@ -12,13 +12,7 @@ interface EntryCardProps {
   meta?: string;
   /** Optional deep link to a case-study route. */
   href?: string;
-  /**
-   * `paper` sits on paper-family surfaces, `night` on night-family ones. When
-   * omitted the card takes its tone from the live scene's *muted* tone
-   * (ADR-0012, `softTone`) so its meta line and copy stay legible while the
-   * backdrop blends; outside a scene it defaults to `paper`. Only
-   * fixed-surface cards (Contact) pass it.
-   */
+  /** Defaults to the live scene tone; set it only on a fixed surface such as Contact. */
   tone?: CardTone;
 }
 
@@ -27,8 +21,8 @@ interface EntryCardProps {
  * macro title, micro meta/description. Hover reveals accent edge.
  */
 const CARD_SURFACE: Record<CardTone, string> = {
-  paper: 'border-hairline-light bg-paper/80',
-  night: 'border-hairline-dark bg-night/80',
+  paper: 'border-hairline-light',
+  night: 'border-hairline-dark',
 };
 
 const META_COLOR: Record<CardTone, string> = {
@@ -48,7 +42,7 @@ const CARD_BASE = cn(
 /** A project or study card in the cruise bands; links when a route exists. */
 export function EntryCard({ title, line, meta, href, tone }: EntryCardProps): ReactElement {
   const sceneTone = useSceneTone();
-  const effectiveTone: CardTone = tone ?? (sceneTone.softTone === 'night' ? 'night' : 'paper');
+  const effectiveTone: CardTone = tone ?? (sceneTone.tone === 'night' ? 'night' : 'paper');
   const classes = cn(CARD_BASE, CARD_SURFACE[effectiveTone]);
 
   const content = (

@@ -37,6 +37,12 @@ const checks = [
     read('dist/robots.txt').includes('Sitemap: https://example.com/sitemap.xml'),
   ],
 ];
+for (const path of expectedPaths) {
+  const page = read(`dist${path === '/' ? '' : path}/index.html`);
+  const lang = path === '/en' || path.startsWith('/en/') ? 'en' : 'it';
+  checks.push([`own head for ${path}`, page.includes(`<html lang="${lang}">`)]);
+  checks.push([`absolute card for ${path}`, page.includes('https://example.com/og-image.png')]);
+}
 const failed = checks.filter(([, ok]) => !ok);
 for (const [name, ok] of checks) console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`);
 if (failed.length) process.exit(1);

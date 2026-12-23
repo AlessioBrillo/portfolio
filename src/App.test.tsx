@@ -19,7 +19,7 @@ describe('App', () => {
       { path: '/', element: <div data-testid="mock-page">Home</div> },
     ]);
     render(
-      <ErrorBoundary>
+      <ErrorBoundary fallback={null}>
         <MDXProvider components={{}}>
           <RouterProvider router={router} />
         </MDXProvider>
