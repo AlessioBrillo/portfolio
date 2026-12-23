@@ -6,6 +6,7 @@ import {
   getCaseStudy,
   getPublishedCaseStudies,
   isPublishedStudy,
+  localizeStudy,
   publishStudy,
   unpublishStudy,
   ensureRegistryConsistency,
@@ -22,6 +23,9 @@ const ascentBody = readRawBody('work-the-ascent');
 const VALID_DOMAINS: readonly CaseStudyDomain[] = ['ai', 'work', 'sky'];
 
 vi.mock('@/content/case-studies/work-the-ascent.mdx', () => ({
+  default: () => null,
+}));
+vi.mock('@/content/case-studies/work-the-ascent.it.mdx', () => ({
   default: () => null,
 }));
 
@@ -170,6 +174,24 @@ describe('getPublishedCaseStudies', () => {
     expect(first).toMatchObject({ domain: 'work', slug: 'the-ascent' });
     expect(first).toHaveProperty('title');
     expect(first).toHaveProperty('year');
+  });
+});
+
+describe('localizeStudy', () => {
+  it('serves every published study in Italian, metadata and body', async () => {
+    for (const meta of getPublishedCaseStudies()) {
+      const entry = getCaseStudy(meta.domain, meta.slug)!;
+      const italian = localizeStudy(entry, 'it');
+      expect(italian.meta.slug).toBe(meta.slug);
+      expect(italian.meta.summary).not.toBe(meta.summary);
+      expect((await italian.load()).default).toBeTypeOf('function');
+    }
+    expect(getPublishedCaseStudies('it')[0]?.title).toBe('The Ascent, progettato in pubblico');
+  });
+
+  it('falls back to English when a draft has no Italian edition', () => {
+    const { it: _it, ...entry } = getCaseStudy('work', 'the-ascent')!;
+    expect(localizeStudy(entry, 'it')).toBe(entry);
   });
 });
 

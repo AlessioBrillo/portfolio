@@ -39,7 +39,7 @@ describe('useAltitudeProfile', () => {
     });
 
     sections.set('hero', fakeSection('hero', 0));
-    sections.set('ai-physics', fakeSection('ai-physics', 500));
+    sections.set('projects', fakeSection('projects', 500));
     sections.set('contact', fakeSection('contact', 1000));
     vi.spyOn(document, 'getElementById').mockImplementation(
       (id: string) => sections.get(id) ?? null,
@@ -72,7 +72,7 @@ describe('useAltitudeProfile', () => {
     const { result } = renderHook(() => useAltitudeProfile());
     expect(result.current).toBeCloseTo(0.5, 5);
 
-    sections.set('ai-physics', fakeSection('ai-physics', 250));
+    sections.set('projects', fakeSection('projects', 250));
     act(() => {
       window.dispatchEvent(new Event('resize'));
     });

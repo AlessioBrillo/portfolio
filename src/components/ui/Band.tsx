@@ -60,7 +60,7 @@ export function Band({
       )}
       style={style}
     >
-      {/* Decorative 12-column blueprint, never a layout container (ADR-0029).
+      {/* Decorative 12-column blueprint, never a layout container (ADR-0032).
           `currentColor` follows the live scene tone through the crossfade. */}
       <div aria-hidden className="blueprint-lines" />
       {/* Right gutter at xl+ is reserved for the altitude gauge so the fixed

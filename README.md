@@ -1,7 +1,7 @@
 # The Ascent — Personal Portfolio
 
-> Student and builder of open-source software and hardware, curious about AI,
-> physics and flight.
+> Student building open-source software and firmware, curious about AI, physics
+> and flight.
 
 A single-page, scroll-driven portfolio built on one idea: **scrolling flies a
 flight profile.** The page opens at ground level in full daylight and moves

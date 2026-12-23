@@ -87,7 +87,7 @@ describe('TonalScene', () => {
     );
     const content = screen.getByText('front content');
     const parent = content.closest('.relative');
-    expect(parent).toHaveClass('z-10');
+    expect(parent).toHaveClass('z-20');
   });
 
   it('publishes the scene tone to children without re-painting the CSS-owned backdrop', () => {

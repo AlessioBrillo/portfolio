@@ -3,10 +3,8 @@ import { contrastRatio, parseRgb } from './contrast';
 import {
   E2E_FLIP_PROGRESS as E2E_FLIP_PROGRESS_MAP,
   TRANSITION_TRIGGERS,
-  FLIP_VERIFY_TRIGGERS,
   EXPECTED_HEADING,
-  MUTED_EXPECTED_FULL_MOTION,
-  MUTED_EXPECTED_REDUCED_MOTION,
+  EXPECTED_MUTED,
   SWEEP_STEP,
   SOFT_FLIP_MARGIN,
   AA_NORMAL_TEXT,
@@ -330,17 +328,12 @@ test.describe('tonal signature', () => {
     await settleFonts(page);
     const ground = parseRgb(await backdropColor(page));
 
-    // Cruise: the mosaic fade (foschia -> night) completes as its heading
-    // parks at viewport centre, so the backdrop is deterministically night.
-    // `scrollIntoViewIfNeeded` is NOT enough -- it stops at the nearest edge,
-    // short of the flip line.
-    await scrollToTransitionProgress(page, 'mosaic', 1);
+    // Cruise: the climb completes as the projects heading reaches the centre.
+    await scrollToTransitionProgress(page, 'projects', 1);
     const cruise = parseRgb(await backdropColor(page));
 
-    // Descent: scroll to the end of the experiences window (alba -> paper).
-    // In CI, the transition may not complete at progress=1, so go to 1.1
-    // to ensure the descent fully completes and returns to paper tone.
-    await scrollToTransitionProgress(page, 'experiences', 1.1);
+    // Descent: past the end of the beyond window the page is paper again.
+    await scrollToTransitionProgress(page, 'beyond', 1.1);
     const afterDescent = parseRgb(await backdropColor(page));
 
     // Ground starts light, cruise is dark, descent returns to light -- the
@@ -359,7 +352,7 @@ test.describe('tonal signature', () => {
     await page.goto('/');
     await settleFonts(page);
 
-    // Sweep all four crossfades at dense blend fractions, plus each direction's
+    // Sweep both crossfades at dense blend fractions, plus each direction's
     // own flip lines (+/- 0.03). The backdrop is uniform at every sample,
     // so any visible heading is measured against the live blended colour.
     // Body text clears 4.5:1 except within a small window around each body
@@ -408,10 +401,8 @@ test.describe('tonal signature', () => {
     // the outgoing tone; immediately after, the incoming one. The exact
     // computed colours prove the *mechanism* (the sweep above proves the
     // contrast outcome). Holds under both motion preferences: reduced motion
-    // switches at the same per-direction line. Only windows with interior
-    // flips are verified here (mosaic completes the climb, sky-sport opens
-    // the descent); edge windows are covered by the sweep and ends tests.
-    for (const trigger of FLIP_VERIFY_TRIGGERS) {
+    // switches at the same per-direction line.
+    for (const trigger of TRANSITION_TRIGGERS) {
       const lines = E2E_FLIP_PROGRESS_MAP[trigger];
       const expected = EXPECTED_HEADING[trigger];
       if (!lines || !expected) throw new Error(`no expectations for trigger ${trigger}`);
@@ -449,56 +440,44 @@ test.describe('tonal signature', () => {
     await page.goto('/');
     await settleFonts(page);
 
+    // The muted family flips at its own line (ADR-0012); under reduced motion
+    // both families switch together at the body line.
     const isReducedMotion = testInfo.project.name === 'reduced-motion';
+    for (const trigger of TRANSITION_TRIGGERS) {
+      const lines = E2E_FLIP_PROGRESS_MAP[trigger]!;
+      const line = isReducedMotion ? lines.body : lines.soft;
+      const expected = EXPECTED_MUTED[trigger]!;
 
-    // Per ADR-0012, the muted family flips at its own equal-legibility line,
-    // which differs from the body line per window:
-    // - Mosaic (climb): body flips at ~0.085, soft flips LATER at ~0.165
-    //   (muted pair is luminance-close, holds light tone longer)
-    // - Sky-sport (descent): body flips at ~0.833, soft flips EARLIER at ~0.760
-    // Under reduced motion, both families flip together at the body line.
-    const MUTED_EXPECTED = isReducedMotion
-      ? MUTED_EXPECTED_REDUCED_MOTION
-      : MUTED_EXPECTED_FULL_MOTION;
+      await scrollToTransitionProgress(page, trigger, line - 0.02);
+      expect(await currentVisibleMutedColor(page, trigger), `${trigger} before`).toBe(
+        expected.before,
+      );
 
-    for (const trigger of FLIP_VERIFY_TRIGGERS) {
-      const lines = E2E_FLIP_PROGRESS_MAP[trigger];
-      if (!lines) throw new Error(`no flip lines for trigger ${trigger}`);
-      const expected = MUTED_EXPECTED[trigger];
-      if (!expected) throw new Error(`no expectations for trigger ${trigger}`);
-
-      // Sample just after the body flip — verify softTone has NOT flipped yet on
-      // climb, but HAS flipped already on descent (per-direction lines). Under
-      // reduced motion both flip at the body line, so sample just before it.
-      const beforeBodyProgress =
-        !isReducedMotion && trigger === 'mosaic' ? lines.body + 0.01 : lines.body - 0.01;
-      await scrollToTransitionProgress(page, trigger, beforeBodyProgress);
-      const before = await currentVisibleMutedColor(page, trigger);
-      expect(before, `${trigger} eyebrow missing before body flip`).not.toBeNull();
-      if (before) {
-        expect(before, `${trigger} eyebrow tone at body flip (per-direction soft line)`).toBe(
-          expected.beforeBody,
-        );
-      }
-
-      // Past the flip: full motion samples past the soft line, reduced motion
-      // past the body line (both families flip there) — and the muted family
-      // holds its documented floor.
-      const afterProgress = isReducedMotion
-        ? lines.body + SOFT_FLIP_MARGIN
-        : lines.soft + SOFT_FLIP_MARGIN;
-      await scrollToTransitionProgress(page, trigger, afterProgress);
+      await scrollToTransitionProgress(page, trigger, line + SOFT_FLIP_MARGIN);
       const after = await currentVisibleMutedColor(page, trigger);
-      expect(after, `${trigger} eyebrow missing after soft flip`).not.toBeNull();
-      if (after) {
-        expect(after, `${trigger} eyebrow tone after soft flip`).toBe(expected.afterSoft);
-        const bg = parseRgb(await backdropColor(page));
-        const ratio = contrastRatio(parseRgb(after), bg);
-        expect(
-          ratio,
-          `${trigger} eyebrow at blend ${afterProgress} was ${ratio.toFixed(2)}:1 (floor ${MUTED_FLOOR}:1)`,
-        ).toBeGreaterThanOrEqual(MUTED_FLOOR);
-      }
+      expect(after, `${trigger} after`).toBe(expected.after);
+      const ratio = contrastRatio(parseRgb(after!), parseRgb(await backdropColor(page)));
+      expect(ratio, `${trigger} muted contrast after its flip`).toBeGreaterThanOrEqual(MUTED_FLOOR);
+    }
+  });
+
+  test('a section reached from the index rests on a committed tone, with AA secondary text (ADR-0030)', async ({
+    page,
+  }, testInfo) => {
+    skipUnderForcedColors(testInfo);
+    await page.goto('/');
+    await settleFonts(page);
+    for (const id of ['about', 'projects', 'beyond']) {
+      await page.locator(`footer a[href$="#${id}"]`).click();
+      await settleToneState(page);
+      const background = await backdropColor(page);
+      expect(['rgb(244, 244, 240)', 'rgb(10, 10, 10)'], `${id} backdrop`).toContain(background);
+      const muted = await currentVisibleMutedColor(page, id);
+      expect(muted, `${id} eyebrow on screen`).not.toBeNull();
+      expect(
+        contrastRatio(parseRgb(muted!), parseRgb(background)),
+        `${id} secondary text`,
+      ).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
     }
   });
 
@@ -555,7 +534,7 @@ test.describe('tonal signature', () => {
     const strip = { x: 40, y: 74, width: 160, height: 40 };
     const isReducedMotion = testInfo.project.name === 'reduced-motion';
 
-    // Cruise: a transparent scene band (ai-physics). In full motion, the climb
+    // Cruise: a transparent scene band (projects). In full motion, the climb
     // fade completes at heading-top-centred (progress 1), so the backdrop is
     // night. In reduced motion, the discrete switches fire at the body flip
     // lines (FLIP_PROGRESS in tone.ts), so we must scroll past them to ensure
@@ -563,7 +542,7 @@ test.describe('tonal signature', () => {
     // (past the end of fade window) which is guaranteed past the flip line in
     // both motion modes.
     if (isReducedMotion) {
-      await scrollToTransitionProgress(page, 'ai-physics', 1.1);
+      await scrollToTransitionProgress(page, 'projects', 1.1);
       // In reduced motion, verify backdrop is night via direct color check
       // (elementClipDominant would scroll back to block:start, triggering onLeaveBack)
       const bgColor = parseRgb(await backdropColor(page));
@@ -572,7 +551,7 @@ test.describe('tonal signature', () => {
         `cruise backdrop should be night in reduced motion, got rgb(${bgColor.r},${bgColor.g},${bgColor.b})`,
       ).toBe(true);
     } else {
-      const cruise = await elementClipDominant(page, '#ai-physics', strip);
+      const cruise = await elementClipDominant(page, '#projects', strip);
       expect(
         isNightTone(cruise),
         `cruise backdrop should paint through the scene band, got rgb(${cruise.r},${cruise.g},${cruise.b})`,
@@ -610,7 +589,7 @@ test.describe('tonal signature', () => {
     // of the two committed tones exactly -- never an interpolated blend.
     // The discrete switch fires at the per-direction body flip line
     // (FLIP_PROGRESS in tone.ts). Scroll past it to verify the switch to night.
-    await scrollToTransitionProgress(page, 'ai-physics', 0.6);
+    await scrollToTransitionProgress(page, 'projects', 0.6);
     const color = await backdropColor(page);
     const { r, g, b } = parseRgb(color);
     const isPaper = r === 244 && g === 244 && b === 240;

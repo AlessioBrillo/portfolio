@@ -12,7 +12,7 @@ interface TonalSceneProps {
 
 /**
  * The flight's tonal backdrop: a single fixed surface whose colour flies from
- * `paper` (ground) up to `night` (cruise) and back down through `alba` to `paper`
+ * `paper` (ground) up to `night` (cruise) and back down to `paper`
  * (descent) as the user scrolls. Contact paints its own solid night outside the scene.
  *
  * The blend is driven by `useSceneTonePublisher` (ADR-0026), which maps each
@@ -111,7 +111,9 @@ export function TonalScene({ children }: TonalSceneProps): ReactElement {
             className={`flight-constellation pointer-events-none fixed inset-0 -z-3 ${showConstellation ? 'flight-constellation--visible' : ''}`}
             style={constellationStyle}
           />
-          <div className="relative z-10">{children}</div>
+          {/* Above the bands that follow the scene (their content is z-10), so the
+              fixed top bar and its menu also cover Contact. */}
+          <div className="relative z-20">{children}</div>
         </div>
       </SceneToneContext.Provider>
     </SceneToneSetterContext.Provider>

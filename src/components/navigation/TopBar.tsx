@@ -1,66 +1,32 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import { useSceneTone } from '@/components/ascent/tone-context';
+import { useCopy } from '@/hooks/useCopy';
 import { useCurrentSection } from '@/hooks/useCurrentSection';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
+import { SECTION_ORDER } from '@/lib/flight-profile';
+import { localizedPath, stripLocale, useLocale } from '@/lib/locale';
 import { isNightSection } from '@/lib/section-tone';
+import { SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';
-import type { SectionId } from '@/types/domain';
 
-/** Minimum scroll delta (px) between ticks before the bar hides/shows. */
-const DIRECTION_THRESHOLD_PX = 8;
-
-interface NavItem {
-  readonly label: string;
-  readonly href: string;
-  readonly section?: SectionId;
-}
-
-/** The recruiter's three clicks: why, what, where else. Contact stays separate. */
-const NAV_ITEMS: readonly NavItem[] = [
-  { label: 'About', href: '#who', section: 'who' },
-  { label: 'Studies', href: '#ai-physics', section: 'ai-physics' },
-  { label: 'Work', href: '#work-school', section: 'work-school' },
-  { label: 'Archive', href: '/archive' },
-];
+const number = (index: number): string => String(index).padStart(2, '0');
 
 /**
- * Tone-aware top bar with section navigation and a keyboard-accessible mobile
- * menu. The bar follows the *live* scene tone (ADR-0011); solid-night sections
- * force night through `isNightSection`. It hides on scroll-down and reveals on
- * scroll-up (ADR-0006), and stays permanently visible under reduced motion
- * (ADR-0009). Movement is a compositor-friendly transform, no animation library.
+ * The page index. Always visible, so the reader always knows where they are
+ * (ADR-0030): the full numbered list on wide screens, the current section plus
+ * a menu on narrow ones. Follows the live scene tone (ADR-0011).
  */
 export function TopBar(): ReactElement {
-  const currentSection = useCurrentSection();
-  const prefersReducedMotion = useReducedMotion();
+  const copy = useCopy();
+  const locale = useLocale();
+  const { pathname } = useLocation();
+  const currentSection = useCurrentSection() ?? 'hero';
   const { tone: sceneTone } = useSceneTone();
-  const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const lastScrollY = useRef(window.scrollY);
   const menuRef = useRef<HTMLDivElement>(null);
-  const toggleRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    let raf = 0;
-    const onScroll = (): void => {
-      if (raf !== 0) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        const y = window.scrollY;
-        const delta = y - lastScrollY.current;
-        lastScrollY.current = y;
-        if (Math.abs(delta) >= DIRECTION_THRESHOLD_PX) setHidden(delta > 0);
-      });
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (raf !== 0) cancelAnimationFrame(raf);
-    };
-  }, []);
-
-  // The mobile menu is a modal dialog: trap focus, close on Escape, lock body
-  // scroll, and return focus to the toggle on close (WCAG 2.4.3).
+  // The menu is a modal dialog: trap focus, close on Escape, lock body scroll,
+  // and return focus to the toggle on close (WCAG 2.4.3).
   useEffect(() => {
     if (!menuOpen) return;
     const previousFocus = document.activeElement as HTMLElement | null;
@@ -77,94 +43,89 @@ export function TopBar(): ReactElement {
       const focusables = Array.from(
         menuRef.current?.querySelectorAll<HTMLElement>('a, button') ?? [],
       );
-      if (focusables.length === 0) return;
-      const first = focusables[0]!;
-      const last = focusables[focusables.length - 1]!;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault();
-        last.focus();
+        last?.focus();
       } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        first.focus();
+        first?.focus();
       }
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
       document.body.style.overflow = previousOverflow;
-      previousFocus?.focus();
+      previousFocus?.focus({ preventScroll: true });
     };
   }, [menuOpen]);
 
   const inDark = isNightSection(currentSection) || sceneTone === 'night';
-  const visible = prefersReducedMotion || !hidden || menuOpen;
   const borderClass = inDark ? 'border-phosphor/10' : 'border-ink/10';
-  const bgClass = inDark ? 'bg-night/70' : 'bg-paper/70';
   const textClass = inDark ? 'text-phosphor' : 'text-ink';
-  const contactHoverClass = inDark ? 'hover:text-phosphor' : 'hover:text-ink';
+  const otherLocale = locale === 'it' ? 'en' : 'it';
 
   return (
     <>
       <header
         className={cn(
-          'fixed inset-x-0 top-0 z-30 border-b backdrop-blur-sm',
-          'transition-[transform,color,background-color,border-color] duration-[var(--duration-slow)]',
-          visible ? 'translate-y-0' : '-translate-y-full',
+          'fixed inset-x-0 top-0 z-30 border-b transition-colors duration-[var(--duration-slow)]',
           borderClass,
-          bgClass,
+          inDark ? 'bg-night' : 'bg-paper',
           textClass,
         )}
       >
-        <div className="mx-auto flex max-w-page items-center justify-between gap-6 px-6 py-4">
-          <a
-            href="#hero"
-            className={cn(
-              'font-display text-base no-underline transition-colors active:scale-[0.98]',
-              textClass,
-            )}
-          >
-            Alessio Brillo
-          </a>
-          <nav aria-label="Section navigation" className="hidden items-center gap-6 lg:flex">
-            {NAV_ITEMS.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                aria-current={item.section && item.section === currentSection ? 'true' : undefined}
+        <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-6 px-6">
+          <Link to="#hero" className={cn('font-display text-base no-underline', textClass)}>
+            {SITE.name}
+          </Link>
+          <nav aria-label={copy.navLabel} className="hidden items-center gap-6 lg:flex">
+            {SECTION_ORDER.slice(1).map((id, index) => (
+              <Link
+                key={id}
+                to={`#${id}`}
+                aria-current={id === currentSection ? 'true' : undefined}
                 className={cn(
-                  'font-mono text-xs uppercase tracking-widest no-underline transition-colors',
-                  item.section && item.section === currentSection ? 'text-accent' : textClass,
-                  'hover:text-accent active:scale-[0.98]',
+                  'border-b-2 py-1 font-mono text-xs uppercase tracking-widest no-underline transition-colors hover:text-accent',
+                  id === currentSection ? 'border-accent' : 'border-transparent',
+                  textClass,
                 )}
               >
-                {item.label}
-              </a>
+                {number(index + 1)} {copy.nav[id]}
+              </Link>
             ))}
           </nav>
           <div className="flex items-center gap-4">
-            <a
-              href="#contact"
+            <Link
+              to={`${localizedPath(otherLocale, stripLocale(pathname))}${currentSection === 'hero' ? '' : `#${currentSection}`}`}
+              hrefLang={otherLocale}
+              lang={otherLocale}
+              aria-label={copy.switchLanguage}
               className={cn(
-                'max-lg:hidden font-mono text-xs uppercase tracking-widest text-accent no-underline transition-colors active:scale-[0.98]',
-                contactHoverClass,
+                'inline-flex h-11 min-w-11 items-center justify-center font-mono text-xs uppercase tracking-widest no-underline hover:text-accent',
+                textClass,
               )}
             >
-              Contact
-            </a>
+              {otherLocale}
+            </Link>
             <button
-              ref={toggleRef}
               type="button"
               aria-expanded={menuOpen}
-              aria-controls="mobile-menu"
-              aria-label={menuOpen ? 'Close navigation' : 'Open navigation'}
-              onClick={() => setMenuOpen((open) => !open)}
+              aria-controls="section-menu"
+              aria-label={`${copy.openMenu}. ${copy.nav[currentSection]}`}
+              onClick={() => setMenuOpen(true)}
               className={cn(
-                'flex h-11 w-11 items-center justify-center border font-mono text-xs lg:hidden',
+                'flex h-11 items-center gap-3 border px-3 font-mono text-xs uppercase tracking-wider lg:hidden',
                 borderClass,
                 textClass,
               )}
             >
-              <span aria-hidden>{menuOpen ? '✕' : '☰'}</span>
+              <span className="max-sm:hidden">
+                {number(SECTION_ORDER.indexOf(currentSection))} · {copy.nav[currentSection]}
+              </span>
+              <span className="sm:hidden">{copy.nav[currentSection]}</span>
+              <span aria-hidden>☰</span>
             </button>
           </div>
         </div>
@@ -172,37 +133,35 @@ export function TopBar(): ReactElement {
 
       {menuOpen ? (
         <div
-          id="mobile-menu"
+          id="section-menu"
           ref={menuRef}
           role="dialog"
           aria-modal="true"
-          aria-label="Navigation"
-          className="fixed inset-0 z-50 flex flex-col justify-center gap-2 bg-night px-6 text-phosphor lg:hidden"
+          aria-label={copy.navLabel}
+          className="fixed inset-0 z-50 flex flex-col justify-center gap-2 overflow-y-auto bg-night px-6 text-phosphor lg:hidden"
         >
-          <span className="mb-8 font-mono text-xs uppercase tracking-widest text-phosphor-dim">
-            [ NAVIGATION ]
-          </span>
-          {NAV_ITEMS.map((item, index) => (
-            <a
-              key={item.label}
-              href={item.href}
+          {SECTION_ORDER.map((id, index) => (
+            <Link
+              key={id}
+              to={`#${id}`}
               onClick={() => setMenuOpen(false)}
-              className="flex items-baseline gap-4 py-3 font-display text-[length:var(--text-h3)] no-underline active:scale-[0.98]"
+              aria-current={id === currentSection ? 'true' : undefined}
+              className={cn(
+                'flex items-baseline gap-4 border-l-2 py-3 pl-4 font-display text-[length:var(--text-h3)] text-phosphor no-underline',
+                id === currentSection ? 'border-accent' : 'border-transparent',
+              )}
             >
-              <span className="font-mono text-xs text-accent">
-                {String(index + 1).padStart(2, '0')}
-              </span>
-              {item.label}
-            </a>
+              <span className="font-mono text-xs text-phosphor-dim">{number(index)}</span>
+              {copy.nav[id]}
+            </Link>
           ))}
-          <a
-            href="#contact"
+          <button
+            type="button"
             onClick={() => setMenuOpen(false)}
-            className="mt-6 flex items-baseline gap-4 py-3 font-display text-[length:var(--text-h3)] text-accent no-underline"
+            className="mt-6 flex h-11 items-center self-start border border-phosphor/20 px-4 font-mono text-xs uppercase tracking-widest"
           >
-            <span className="font-mono text-xs">05</span>
-            Contact
-          </a>
+            {copy.closeMenu}
+          </button>
         </div>
       ) : null}
     </>

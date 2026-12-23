@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Hero } from '@/sections/Hero';
-import { getHeroProof } from '@/content/hero';
 
 const mockUseReducedMotion = vi.fn();
 
@@ -31,7 +30,7 @@ describe('Hero', () => {
   it('renders the one-line manifesto', () => {
     renderHero();
     expect(
-      screen.getByText(/student and builder of open-source software and hardware/i),
+      screen.getByText(/^Student building open-source software and firmware/),
     ).toBeInTheDocument();
   });
 
@@ -40,17 +39,15 @@ describe('Hero', () => {
     expect(screen.getByText('[ The Ascent ]')).toBeInTheDocument();
   });
 
-  it('offers immediate proof and a reading CTA', () => {
+  it('leads to the projects first, then to the GitHub profile', () => {
     renderHero();
-    for (const item of getHeroProof()) {
-      expect(screen.getByRole('link', { name: new RegExp(item.label, 'i') })).toHaveAttribute(
-        'href',
-        item.href,
-      );
-    }
-    expect(screen.getByRole('link', { name: /read the work/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'See the projects' })).toHaveAttribute(
       'href',
-      '#ai-physics',
+      '/#projects',
+    );
+    expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+      'href',
+      'https://github.com/AlessioBrillo',
     );
   });
 

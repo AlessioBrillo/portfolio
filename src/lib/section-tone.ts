@@ -13,7 +13,3 @@ export { NIGHT_SECTIONS };
 export function isNightSection(section: SectionId | null): boolean {
   return section !== null && NIGHT_SECTIONS.has(section);
 }
-
-/** Legacy aliases for backward compatibility */
-export const isNotteSection = isNightSection;
-export const NOTTE_SECTIONS = NIGHT_SECTIONS;

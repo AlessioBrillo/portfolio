@@ -15,7 +15,7 @@ function measureAnchors(): FlightAnchors {
     const top = el.getBoundingClientRect().top + window.scrollY;
     return Math.min(1, Math.max(0, top / scrollable));
   };
-  return { ground: at('hero'), cruise: at('ai-physics'), night: at('contact') };
+  return { ground: at('hero'), cruise: at('projects'), night: at('contact') };
 }
 
 /**

@@ -1,38 +1,59 @@
+import type { Locale } from '@/lib/locale';
 import type { ProjectEntry } from '@/types/domain';
 
 /**
- * The work & school band (04): real repositories, each with an honest status.
- * The status wording mirrors the repository's own README/description; update
- * it here when the project moves on. Ids are stable anchors for tests.
+ * Real repositories with an honest status. What each line claims must match the
+ * repository's own README; update it here when the project moves on.
  */
-const PROJECT_ENTRIES: readonly ProjectEntry[] = [
+const PROJECTS: ReadonlyArray<
+  Omit<ProjectEntry, 'line'> & { readonly line: Readonly<Record<Locale, string>> }
+> = [
   {
     id: 'averyn',
     title: 'Averyn',
-    line: 'An open-source, self-hostable sports tracker for Android, iOS and the web. Covered by automated tests, not yet verified on real phones.',
     year: '2026',
-    status: 'Pre-alpha',
+    status: 'pre-alpha',
     href: 'https://github.com/AlessioBrillo/averyn',
+    line: {
+      it: 'Un’app open source per registrare corse e uscite in bici, con un server che puoi gestire tu. Coperta da test automatici, non ancora verificata su telefoni reali.',
+      en: 'An open-source app to record runs and rides, on a server you can run yourself. Covered by automated tests, not yet verified on real phones.',
+    },
   },
   {
     id: 'synapse-24',
     title: 'SYNAPSE-24',
-    line: 'Firmware and signal pipeline for an open research wristband (ECG, PPG, IMU). Tested on public datasets and a simulated band; it has not run on real hardware yet. Not a medical device.',
     year: '2026',
-    status: 'Pre-hardware',
+    status: 'pre-hardware',
     href: 'https://github.com/AlessioBrillo/SYNAPSE-24',
+    line: {
+      it: 'Firmware e analisi dei segnali per un bracciale di ricerca (ECG, PPG, IMU). Provato su dataset pubblici e su un bracciale simulato, mai su una scheda reale. Non è un dispositivo medico.',
+      en: 'Firmware and signal analysis for a research wristband (ECG, PPG, IMU). Tested on public datasets and a simulated band, never on a real board. Not a medical device.',
+    },
   },
   {
     id: 'from-gradient-to-transformer',
     title: 'From gradient to transformer',
-    line: 'Training small transformers and reverse-engineering what they learn, negative results included. Every public number traces to a committed run.',
     year: '2026',
-    status: 'In progress',
+    status: 'in-progress',
     href: 'https://github.com/AlessioBrillo/from-gradient-to-transformer',
+    line: {
+      it: 'Addestro piccoli transformer e cerco di capire cosa imparano, risultati negativi compresi. Ogni numero pubblicato rimanda a un esperimento salvato nella repo.',
+      en: 'I train small transformers and try to work out what they learn, negative results included. Every published number traces to a run committed in the repo.',
+    },
+  },
+  {
+    id: 'the-ascent',
+    title: 'The Ascent',
+    year: '2026',
+    status: 'in-progress',
+    href: '/work/the-ascent',
+    line: {
+      it: 'Questo sito. Come passa dal giorno alla notte restando leggibile, e cosa ho sbagliato lungo la strada.',
+      en: 'This site. How it travels from day to night and stays readable, and what I got wrong along the way.',
+    },
   },
 ];
 
-/** The curated project entries, as an immutable snapshot. */
-export function getProjectEntries(): readonly ProjectEntry[] {
-  return PROJECT_ENTRIES.map((entry) => Object.freeze({ ...entry }));
+export function getProjectEntries(locale: Locale = 'en'): readonly ProjectEntry[] {
+  return PROJECTS.map((entry) => Object.freeze({ ...entry, line: entry.line[locale] }));
 }

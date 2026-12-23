@@ -1,4 +1,3 @@
-import type { SectionId } from '@/types/domain';
 import { TONAL_TRANSITIONS } from '@/lib/flight-profile';
 
 /**
@@ -12,42 +11,13 @@ import { TONAL_TRANSITIONS } from '@/lib/flight-profile';
  * in the pure helpers used to compute the flip lines.
  */
 
-/** All backdrop tones the flight uses (including intermediates). */
-export const BACKDROP_TONES = {
-  /** Carta — Newsprint light substrate (ground) */
-  paper: '#F4F4F0',
-  /** Foschia — intermediate climb tone (haze) */
-  foschia: '#7A7A7A',
-  /** Notte — Deactivated CRT dark substrate (cruise/night) */
-  night: '#0A0A0A',
-  /** Alba — intermediate descent tone (dawn) */
-  alba: '#858585',
-} as const;
-
-export type BackdropToneName = keyof typeof BACKDROP_TONES;
-
-/** The two primary surfaces (for text tone families).
- *  Hardcoded to match CSS tokens exactly — prevents drift if BACKDROP_TONES
- *  changes for animation but not for text tone families. */
+/** The two surfaces the backdrop moves between; they mirror the CSS tokens. */
 export const TONE = {
   paper: '#F4F4F0', // Newsprint - matches --color-paper
   night: '#0A0A0A', // Deactivated CRT - matches --color-night
 } as const;
 
 export type ToneName = keyof typeof TONE;
-
-/**
- * The scene text tone published when the backdrop rests on `backdrop`.
- *
- * Intermediate backdrop tones (foschia, alba) carry no text family of their
- * own — scene text is always either the ink or the phosphor family — so they
- * resolve to the light family. Only cruise/night rests dark. Centralises the
- * `=== 'night'` check every consumer already performs, and keeps
- * `SCENE_SOFT_TEXT` lookups total (it is keyed by `ToneName` only).
- */
-export function publishedToneFor(backdrop: BackdropToneName): ToneName {
-  return backdrop === 'night' ? 'night' : 'paper';
-}
 
 /**
  * The scene's body text family (ADR-0012): the ink-family colour that sits
@@ -71,43 +41,15 @@ export const SOFT_TEXT_TONE = {
   night: '#8D8D8D', // Phosphor Dim
 } as const;
 
-/**
- * One scroll-driven crossfade of the backdrop, anchored to a real section.
- * The fade runs as `trigger` scrolls through the window; `start`/`end` are
- * viewport positions of the trigger heading (tuned so the fade completes as the section
- * reaches centre, keeping each section's text on its correct, AA-legible tone).
- */
-export interface TonalTransition {
-  /** id of the `Band` section whose scroll-through drives this crossfade */
-  trigger: SectionId;
-  from: BackdropToneName;
-  to: BackdropToneName;
-  start: string;
-  end: string;
-}
+/** One scroll-driven crossfade, declared in `flight-profile.ts`. */
+export type TonalTransition = (typeof TONAL_TRANSITIONS)[number];
 
-/**
- * The flight profile as a sequence of backdrop crossfades (ADR-0010):
- * climb (paper → foschia → night) into cruise, then descent (night → alba → paper)
- * back to daylight, finally night landing at Contact.
- *
- * `trigger` is the scroll anchor — the section that fade flies *into*.
- *
- * Re-exported from flight-profile.ts (single source of truth).
- */
 export { TONAL_TRANSITIONS };
 
 /**
  * Progress thresholds (0..1) for body and soft flips per transition trigger.
  * Computed once at module load from the declared palette.
  * Keys are the transition triggers (section IDs that drive each crossfade).
- *
- * The flip line is computed per transition over the transition's ACTUAL
- * backdrop blend (e.g. foschia → night) against the text tone family of the
- * flight phase (climb: ink → phosphor; descent: phosphor → ink). The text
- * tone family depends on flight phase, not on the immediate from/to names:
- * intermediate backdrop tones (foschia, alba) have no text family of their
- * own — scene text is always either the ink or the phosphor family.
  */
 export const FLIP_PROGRESS: Record<string, { body: number; soft: number }> = (() => {
   const out: Record<string, { body: number; soft: number }> = {};
@@ -166,8 +108,8 @@ export function contrastRatio(a: string, b: string): number {
  * computed flip lines match the rendered blend.
  */
 export function backdropColorAt(transition: TonalTransition, progress: number): string {
-  const from = hexToRgb(BACKDROP_TONES[transition.from]);
-  const to = hexToRgb(BACKDROP_TONES[transition.to]);
+  const from = hexToRgb(TONE[transition.from]);
+  const to = hexToRgb(TONE[transition.to]);
   const rgb = from.map((v, i) => Math.round(v + (to[i]! - v) * progress));
   return `#${rgb.map((v) => v.toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 }
@@ -179,17 +121,8 @@ export function backdropColorAt(transition: TonalTransition, progress: number): 
  * difference, which is strictly decreasing across the fade: the outgoing
  * tone loses legibility as the backdrop approaches the incoming tone.
  *
- * The line is computed per transition over the transition's ACTUAL backdrop
- * segment (transition.from → transition.to, exactly what CSS paints). The
- * text pair follows the flight phase, not the segment names: a transition
- * flying toward night/foschia is climb (outgoing ink, incoming phosphor),
- * anything else is descent (outgoing phosphor, incoming ink). Intermediate
- * backdrop tones (foschia, alba) carry no text family — scene text is always
- * ink-family or phosphor-family.
- *
- * When the outgoing tone wins the whole segment the line clamps to 1 (flip
- * at the window end — e.g. the who window never gets dark enough to dethrone
- * ink); when the incoming tone already wins at the start it clamps to 0.
+ * A fade toward night hands over from ink to phosphor, a fade toward paper the
+ * other way round.
  *
  * The position string derives from the transition window geometry
  * (`top bottom` = heading top at 100% of the viewport, `top center` = 50%).
@@ -198,7 +131,7 @@ export function flipLineFor(
   textTone: Readonly<Record<ToneName, string>>,
   transition: TonalTransition,
 ): FlipLine {
-  const climb = transition.to === 'foschia' || transition.to === 'night';
+  const climb = transition.to === 'night';
   const outgoingText = textTone[climb ? 'paper' : 'night'];
   const incomingText = textTone[climb ? 'night' : 'paper'];
   let lo = 0;
@@ -217,24 +150,6 @@ export function flipLineFor(
   return { progress, position: `top ${(100 - 50 * progress).toFixed(3)}%` };
 }
 
-/**
- * Where the scene's *body* text family flips on the climb (ADR-0012): the
- * equal-legibility line of ink/phosphor over the mosaic window
- * (foschia → night), the segment where the backdrop actually gets dark enough
- * to dethrone ink — the who window never does (its line clamps to 1). The
- * reduced-motion discrete switch is anchored to the per-direction body line
- * of each transition (see FLIP_PROGRESS); this export names the climb's
- * decisive one. Worst case at the line (~3.7:1) is the documented body floor
- * (ADR-0023): the maximin optimum for this palette, not a defect.
- */
-export const BODY_FLIP_LINE: FlipLine = flipLineFor(TEXT_TONE, TONAL_TRANSITIONS[1]!);
-
-/**
- * Where the scene's *muted* text family flips on the climb (ADR-0012): the
- * equal-legibility line of ink-soft/phosphor-dim over the same segment,
- * which fires after the body line (its pair is luminance-close, so it can
- * afford to hold the light tone longer). Its worst case at the line (~1.0:1)
- * is the documented floor of the hierarchy; the descent mirrors it per
- * direction (sky-sport soft fires *before* its body line).
- */
-export const SOFT_FLIP_LINE: FlipLine = flipLineFor(SOFT_TEXT_TONE, TONAL_TRANSITIONS[1]!);
+/** Body and muted flip lines of the climb (paper to night). */
+export const BODY_FLIP_LINE: FlipLine = flipLineFor(TEXT_TONE, TONAL_TRANSITIONS[0]!);
+export const SOFT_FLIP_LINE: FlipLine = flipLineFor(SOFT_TEXT_TONE, TONAL_TRANSITIONS[0]!);

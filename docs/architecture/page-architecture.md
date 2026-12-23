@@ -1,62 +1,33 @@
-# Page Architecture — the Puzzle, Top-Down = the Flight Profile
+# Page Architecture
 
-> Decision records: [ADR-0001](../adr/0001-single-page-ascent-architecture.md),
-> reframed by [ADR-0010](../adr/0010-flight-profile-tonal-bands.md).
+> Decisions: [ADR-0030](../adr/0030-five-sections-and-direct-crossfades.md) (sections and
+> fades), [ADR-0026](../adr/0026-scroll-driven-tonal-engine.md) (engine),
+> [ADR-0031](../adr/0031-italian-and-english-routes.md) (languages).
 
-The vertical order of the page _is_ the flight. Top is the human ground; the
-professional core sits at cruise — above the cloud deck, where the sky is dark
-even by day — reached immediately by a recruiter; the descent breaks back into
-daylight for sport and experiences before the night landing.
+| Section     | Component                   | Rests on | Content                                         |
+| ----------- | --------------------------- | -------- | ----------------------------------------------- |
+| 00 Hero     | `src/sections/Hero.tsx`     | paper    | Name, one line, the way to the projects         |
+| 01 About    | `src/sections/About.tsx`    | paper    | What I study, how I work, where I am heading    |
+| 02 Projects | `src/sections/Projects.tsx` | night    | Real repositories, each with its current status |
+| 03 Beyond   | `src/sections/Beyond.tsx`   | paper    | Flying (a goal), tennis, mountain bike          |
+| 04 Contact  | `src/sections/Contact.tsx`  | night    | Email, LinkedIn, GitHub                         |
 
-```
-00 · HERO         — the thesis: name + one-line manifesto        [PAPER  · ground]
-01 · WHO          — character: enterprising, adventurous, curious [PAPER  · ground]
-02 · THE MOSAIC   — the puzzle index; tiles open into case studies[PAPER -> NIGHT · climb]
-03 · AI & PHYSICS — the serious core for a recruiter              [NIGHT  · cruise]
-04 · WORK & SCHOOL— projects, each enlarges                       [NIGHT  · cruise]
-05 · SKY & SPORT  — flying (a goal), tennis, MTB; very visual        [NIGHT -> PAPER · descent]
-06 · EXPERIENCES  — curated storytelling -> archive on "dig deeper"[PAPER  · descent]
-07 · CONTACT      — one clear invitation                          [NIGHT  · night landing]
-```
+Order, fades and night sections are declared once, in `src/lib/flight-profile.ts`.
+Contact paints its own night outside `TonalScene`.
 
-## How the puzzle works
+## Navigation
 
-- **The Mosaic (02)** is the visual index: modular tiles, distinct yet cohesive
-  (same typography, same orange thread). It is the promise of "pieces under one
-  roof".
-- Each tile is a curated teaser on the surface; clicking enlarges it into a long,
-  detailed case study (a dedicated route — see
-  [ADR-0005](../adr/0005-case-studies-as-mdx-routes.md)).
-- Top-down order coincides with the flight: human ground first, then the
-  professional cruise (the serious part a recruiter sees, above the clouds), then
-  daylight again on the descent for sport and experiences, then the night landing.
+- **Top bar** (`TopBar.tsx`): the numbered index, always visible. On narrow screens it
+  shows the current section and opens a full-screen menu.
+- **Gauge** (`AltitudeGauge.tsx`): the same five names on wide screens, with an altitude
+  fill that rises to Projects and falls to Contact. On narrow screens, a progress bar.
+- In-page links must be router `Link`s, never `<a href="#id">` (ADR-0030).
 
-## Implementation map
+## Routes
 
-| Section          | Component                      | Flight band | Tone          | Surface | Backdrop crossfade                               |
-| ---------------- | ------------------------------ | ----------- | ------------- | ------- | ------------------------------------------------ |
-| 00 Hero          | `src/sections/Hero.tsx`        | ground      | paper         | scene   | — (holds paper)                                  |
-| 01 Who           | `src/sections/Who.tsx`         | ground      | paper         | scene   | drives the paper → haze fade                     |
-| 02 Mosaic        | `src/sections/Mosaic.tsx`      | climb       | paper → night | scene   | drives the haze → night fade (climb completes)   |
-| 03 AI & Physics  | `src/sections/AiPhysics.tsx`   | cruise      | night         | scene   | — (holds night)                                  |
-| 04 Work & School | `src/sections/WorkSchool.tsx`  | cruise      | night         | scene   | — (holds night)                                  |
-| 05 Sky & Sport   | `src/sections/SkySport.tsx`    | descent     | night → paper | scene   | drives the night → dawn fade                     |
-| 06 Experiences   | `src/sections/Experiences.tsx` | descent     | paper         | scene   | drives the dawn → paper fade (descent completes) |
-| 07 Contact       | `src/sections/Contact.tsx`     | night       | night         | solid   | — (paints its own night, outside `TonalScene`)   |
-
-> **Status:** All four crossfades (climb paper→haze→night, descent
-> night→dawn→paper) are live via `useSceneTonePublisher` (ADR-0026),
-> driving the single `TonalScene` backdrop that spans sections 00–06.
-> Each fade's trigger (the section heading) is the section the fade completes
-> _into_ — Who, Mosaic, Sky & Sport, Experiences (see `TONAL_TRANSITIONS`
-> in `src/lib/flight-profile.ts`, the mechanical source of truth). ADR-0010 names
-> each band by where it is narrated to _occur_ (climb at Mosaic, descent
-> at Sky & Sport) — same crossfade, two vocabularies (narrative anchor
-> vs. mechanical trigger), not a contradiction.
-> The full multi-band altitude gauge (rise-and-fall fill) and scroll-up top bar
-> are live (Phase 3): see `docs/architecture/navigation-altitude-gauge.md` and
-> the `useAltitudeProfile` hook. The mobile gauge collapse renders as a thin top
-> journey-progress bar.
-
-Section order and bands are encoded in `src/lib/altitude.ts`
-(`SECTION_ORDER`, `ALTITUDE_STOPS`). Flight-profile vocabulary per ADR-0010.
+| Italian            | English               | Page                                       |
+| ------------------ | --------------------- | ------------------------------------------ |
+| `/`                | `/en`                 | The single page                            |
+| `/{domain}/{slug}` | `/en/{domain}/{slug}` | A case study                               |
+| `/privacy`         | same                  | Bilingual privacy notice                   |
+| `/legal`           | same                  | Bilingual terms, credits and font licences |

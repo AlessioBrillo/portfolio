@@ -15,13 +15,13 @@ describe('GhostLink', () => {
     expect(link).toHaveAttribute('rel', 'noreferrer');
   });
 
-  it('inherits the surrounding text colour and prepends >>> on hover', () => {
+  it('inherits the surrounding text colour and is underlined on hover', () => {
     render(<GhostLink href="#contact">Contact</GhostLink>);
     const link = screen.getByRole('link');
     expect(link).toHaveClass('text-current', 'no-underline');
     expect(link).toHaveClass('font-mono', 'uppercase', 'tracking-[var(--tracking-wide)]');
     expect(link).toHaveClass('hover:text-accent');
-    expect(link).toHaveClass('before:content-[">>>_"]');
+    expect(link).toHaveClass('hover:underline');
   });
 
   it('merges a custom className', () => {

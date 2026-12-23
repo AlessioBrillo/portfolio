@@ -1,188 +1,112 @@
-import { act, fireEvent, render } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ToneProvider } from '@/components/ascent/ToneProvider';
 import { TopBar } from '@/components/navigation/TopBar';
+import { LocaleContext, type Locale } from '@/lib/locale';
 
-const mockUseCurrentSection = vi.fn();
-const mockUseReducedMotion = vi.fn();
+const currentSection = vi.fn();
+vi.mock('@/hooks/useCurrentSection', () => ({ useCurrentSection: () => currentSection() }));
 
-vi.mock('@/hooks/useCurrentSection', () => ({
-  useCurrentSection: (...args: unknown[]) => mockUseCurrentSection(...args),
-}));
-
-vi.mock('@/hooks/useReducedMotion', () => ({
-  useReducedMotion: (...args: unknown[]) => mockUseReducedMotion(...args),
-}));
-
-function setScrollY(y: number): void {
-  Object.defineProperty(window, 'scrollY', {
-    writable: true,
-    configurable: true,
-    value: y,
-  });
-}
-
-function scroll(): void {
-  act(() => {
-    window.dispatchEvent(new Event('scroll', { cancelable: true }));
-    vi.advanceTimersByTime(16);
-  });
+function renderBar(
+  path = '/en',
+  locale: Locale = 'en',
+  tone: 'paper' | 'night' = 'paper',
+): HTMLElement {
+  render(
+    <MemoryRouter initialEntries={[path]}>
+      <LocaleContext value={locale}>
+        <ToneProvider initialTone={tone}>
+          <TopBar />
+        </ToneProvider>
+      </LocaleContext>
+    </MemoryRouter>,
+  );
+  return screen.getByRole('banner');
 }
 
 describe('TopBar', () => {
   beforeEach(() => {
-    vi.useFakeTimers();
-    setScrollY(0);
-    mockUseCurrentSection.mockReturnValue(null);
-    mockUseReducedMotion.mockReturnValue(false);
+    currentSection.mockReturnValue(null);
   });
 
-  afterEach(() => {
-    vi.useRealTimers();
-  });
-
-  function headerClass(): string {
-    const { container } = render(<TopBar />);
-    return container.querySelector('header')!.className;
-  }
-
-  it('is visible on mount', () => {
-    expect(headerClass()).toContain('translate-y-0');
-  });
-
-  it('hides when scrolling down past the threshold', () => {
-    const { container } = render(<TopBar />);
-    const header = container.querySelector('header')!;
-
-    setScrollY(600);
-    scroll();
-    expect(header.className).toContain('-translate-y-full');
-  });
-
-  it('reveals again when scrolling up', () => {
-    const { container } = render(<TopBar />);
-    const header = container.querySelector('header')!;
-
-    setScrollY(600);
-    scroll();
-    expect(header.className).toContain('-translate-y-full');
-
-    setScrollY(200);
-    scroll();
-    expect(header.className).toContain('translate-y-0');
-  });
-
-  it('stays visible under reduced motion regardless of direction', () => {
-    mockUseReducedMotion.mockReturnValue(true);
-    const { container } = render(<TopBar />);
-    const header = container.querySelector('header')!;
-
-    setScrollY(600);
-    scroll();
-    expect(header.className).toContain('translate-y-0');
-
-    setScrollY(200);
-    scroll();
-    expect(header.className).toContain('translate-y-0');
-  });
-
-  it('ignores sub-threshold scroll jitter', () => {
-    const { container } = render(<TopBar />);
-    const header = container.querySelector('header')!;
-
-    setScrollY(4);
-    scroll();
-    expect(header.className).toContain('translate-y-0');
-
-    setScrollY(5);
-    scroll();
-    expect(header.className).toContain('translate-y-0');
-  });
-
-  it('coalesces rapid scroll events into a single animation frame', () => {
-    const { container } = render(<TopBar />);
-    const header = container.querySelector('header')!;
-
-    setScrollY(600);
-    act(() => {
-      window.dispatchEvent(new Event('scroll', { cancelable: true }));
-    });
-    act(() => {
-      window.dispatchEvent(new Event('scroll', { cancelable: true }));
-    });
-    act(() => {
-      vi.advanceTimersByTime(16);
-    });
-
-    expect(header.className).toContain('-translate-y-full');
-  });
-
-  it('cancels the pending frame when the bar unmounts mid-scroll', () => {
-    const cancelSpy = vi.spyOn(window, 'cancelAnimationFrame');
-    const { unmount } = render(<TopBar />);
-
-    act(() => {
-      window.dispatchEvent(new Event('scroll', { cancelable: true }));
-    });
-    unmount();
-
-    expect(cancelSpy).toHaveBeenCalled();
-    cancelSpy.mockRestore();
-  });
-
-  it('renders the name and contact link', () => {
-    mockUseCurrentSection.mockReturnValue(null);
-    const { getByRole } = render(<TopBar />);
-    expect(getByRole('link', { name: 'Alessio Brillo' })).toBeInTheDocument();
-    expect(getByRole('link', { name: 'Contact' })).toBeInTheDocument();
-  });
-
-  it('follows the live scene tone on a blend section (ADR-0011)', () => {
-    mockUseCurrentSection.mockReturnValue('sky-sport');
-    const { container } = render(
-      <ToneProvider initialTone="night">
-        <TopBar />
-      </ToneProvider>,
+  it('lists the sections in page order and marks the current one', () => {
+    currentSection.mockReturnValue('projects');
+    renderBar();
+    const links = within(screen.getByRole('navigation', { name: 'Page sections' })).getAllByRole(
+      'link',
     );
-    const header = container.querySelector('header')!;
-    expect(header.className).toContain('bg-night/70');
-    expect(header.className).toContain('text-phosphor');
+    expect(links.map((link) => link.textContent)).toEqual([
+      '01 About',
+      '02 Projects',
+      '03 Beyond',
+      '04 Contact',
+    ]);
+    expect(links.map((link) => link.getAttribute('aria-current'))).toEqual([
+      null,
+      'true',
+      null,
+      null,
+    ]);
   });
 
-  it('keeps explicit solid-night sections dark even when the scene reads paper', () => {
-    mockUseCurrentSection.mockReturnValue('contact');
-    const { container } = render(
-      <ToneProvider initialTone="paper">
-        <TopBar />
-      </ToneProvider>,
+  it('names the current section on the menu button, for narrow screens', () => {
+    currentSection.mockReturnValue('beyond');
+    renderBar();
+    expect(screen.getByRole('button', { name: 'Open menu. Beyond' })).toHaveTextContent(
+      '03 · Beyond',
     );
-    const header = container.querySelector('header')!;
-    expect(header.className).toContain('bg-night/70');
-    expect(header.className).toContain('text-phosphor');
   });
 
-  it('opens and closes the mobile menu and handles keyboard navigation', () => {
-    const { getByRole, queryByRole } = render(<TopBar />);
-    const toggle = getByRole('button', { name: /open navigation/i });
-    fireEvent.click(toggle);
-    expect(getByRole('dialog', { name: /navigation/i })).toBeInTheDocument();
+  it.each([
+    ['/', 'it', null, 'Read in English', '/en'],
+    ['/en', 'en', 'projects', 'Leggi in italiano', '/#projects'],
+  ] as const)(
+    'links %s to the same place in the other language',
+    (path, locale, at, name, href) => {
+      currentSection.mockReturnValue(at);
+      renderBar(path, locale);
+      expect(screen.getByRole('link', { name })).toHaveAttribute('href', href);
+    },
+  );
 
-    // Press Escape to close
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(queryByRole('dialog', { name: /navigation/i })).not.toBeInTheDocument();
+  it.each([
+    ['about', 'night', 'bg-night'],
+    ['contact', 'paper', 'bg-night'],
+    ['about', 'paper', 'bg-paper'],
+  ] as const)('on %s with a %s scene paints %s', (section, tone, expected) => {
+    currentSection.mockReturnValue(section);
+    expect(renderBar('/en', 'en', tone)).toHaveClass(expected);
+  });
 
-    // Reopen and test tab trapping
+  it('opens a modal menu, traps focus, and closes on Escape or on a choice', () => {
+    renderBar();
+    const toggle = screen.getByRole('button', { name: /open menu/i });
+    toggle.focus();
     fireEvent.click(toggle);
-    const dialog = getByRole('dialog', { name: /navigation/i });
-    expect(dialog).toBeInTheDocument();
+    const dialog = screen.getByRole('dialog', { name: 'Page sections' });
+    const links = within(dialog).getAllByRole('link');
+    const close = within(dialog).getByRole('button', { name: 'Close menu' });
+    expect(links).toHaveLength(5);
+    expect(links[0]).toHaveFocus();
 
     fireEvent.keyDown(document, { key: 'Tab', shiftKey: true });
-    fireEvent.keyDown(document, { key: 'Tab', shiftKey: false });
-    fireEvent.keyDown(document, { key: 'ArrowDown' }); // non-tab key
+    expect(close).toHaveFocus();
+    fireEvent.keyDown(document, { key: 'Tab' });
+    expect(links[0]).toHaveFocus();
+    fireEvent.keyDown(document, { key: 'ArrowDown' });
+    expect(links[0]).toHaveFocus();
 
-    // Close via menu item click
-    const aboutLink = dialog.querySelectorAll('a')[0]!;
-    fireEvent.click(aboutLink);
-    expect(queryByRole('dialog', { name: /navigation/i })).not.toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(toggle).toHaveFocus();
+
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getByRole('button', { name: 'Close menu' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+    fireEvent.click(within(screen.getByRole('dialog')).getAllByRole('link')[2]!);
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

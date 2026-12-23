@@ -9,7 +9,7 @@ import { expect, test } from '@playwright/test';
  */
 test.describe('case study error boundaries', () => {
   test('case study page renders with error boundaries in component tree', async ({ page }) => {
-    await page.goto('/work/the-ascent');
+    await page.goto('/en/work/the-ascent');
 
     // Wait for the MDX content to load
     await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible({ timeout: 15000 });
@@ -22,17 +22,17 @@ test.describe('case study error boundaries', () => {
   });
 
   test('unknown slug lands on the 404 in voice', async ({ page }) => {
-    await page.goto('/ai/does-not-exist');
+    await page.goto('/en/ai/does-not-exist');
 
     await expect(page.getByRole('heading', { name: 'Lost altitude.' })).toBeVisible();
     await expect(page).toHaveTitle(/Lost altitude/);
   });
 
   test('back navigation from case study returns to ascent', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/en');
 
-    // Scroll to mosaic and click a tile - anchor to the tile itself
-    const tile = page.getByRole('link', { name: /What this site can prove/ });
+    // Anchor the scroll depth to the card itself
+    const tile = page.getByRole('link', { name: /^The Ascent In progress/ });
     await tile.scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollTo(0, Math.max(0, window.scrollY - 150)));
     await page.waitForTimeout(150);
@@ -40,14 +40,14 @@ test.describe('case study error boundaries', () => {
     expect(before).toBeGreaterThan(200);
 
     await tile.click();
-    await expect(page).toHaveURL(/\/work\/the-ascent$/);
+    await expect(page).toHaveURL(/\/en\/work\/the-ascent$/);
 
     // Wait for content to load
     await expect(page.getByRole('heading', { level: 2 }).first()).toBeVisible({ timeout: 15000 });
 
     // Go back
     await page.goBack();
-    await expect(page).toHaveURL('/');
+    await expect(page).toHaveURL('/en');
     await page.waitForTimeout(250);
 
     // ScrollRestoration should return to the exact position (ADR-0005)

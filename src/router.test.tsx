@@ -1,67 +1,29 @@
-import { render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { router } from '@/router';
-import { HomePage } from '@/pages/HomePage';
-import { ArchivePage } from '@/pages/ArchivePage';
-import { LegalPage } from '@/pages/LegalPage';
-import { PrivacyPage } from '@/pages/PrivacyPage';
-import { CaseStudyPage } from '@/pages/CaseStudyPage';
-import { NotFoundPage } from '@/pages/NotFoundPage';
 
-/** The component type of a route element, or `undefined` for non-element nodes. */
-function elementType(node: ReactNode): unknown {
-  return typeof node === 'object' && node !== null && 'type' in node ? node.type : undefined;
-}
+vi.mock('@/components/ascent/TonalScene', () => ({
+  TonalScene: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+}));
 
 describe('router', () => {
-  const layout = router.routes[0];
-
-  it('wraps the six expected routes in the scroll-restoring layout', () => {
-    expect(layout).toBeDefined();
-    expect(layout!.children?.map((r) => r.path)).toEqual([
-      '/',
-      '/archive',
-      '/privacy',
-      '/legal',
-      '/:domain/:slug',
-      '*',
-    ]);
-  });
-
-  it('maps the root to the single page', () => {
-    expect(elementType(layout!.children?.[0]?.element)).toBe(HomePage);
-  });
-
-  it('maps the archive route to the archive page', () => {
-    expect(elementType(layout!.children?.[1]?.element)).toBe(ArchivePage);
-  });
-
-  it('maps the legal routes to their pages, ahead of the dynamic route', () => {
-    expect(elementType(layout!.children?.[2]?.element)).toBe(PrivacyPage);
-    expect(elementType(layout!.children?.[3]?.element)).toBe(LegalPage);
-  });
-
-  it('maps the dynamic route to the case-study page', () => {
-    expect(elementType(layout!.children?.[4]?.element)).toBe(CaseStudyPage);
-  });
-
-  it('maps the catch-all to the not-found page', () => {
-    expect(elementType(layout!.children?.[5]?.element)).toBe(NotFoundPage);
-  });
-
-  it('renders the layout (ScrollRestoration + Outlet) inside a data router', () => {
-    const memoryRouter = createMemoryRouter(
-      [
-        {
-          element: layout!.element,
-          children: [{ path: '*', element: <div data-testid="outlet-content" /> }],
-        },
-      ],
-      { initialEntries: ['/'] },
-    );
+  it.each([
+    ['/', 'it', 'ALESSIO BRILLO'],
+    ['/en', 'en', 'ALESSIO BRILLO'],
+    ['/work/the-ascent', 'it', 'The Ascent, progettato in pubblico'],
+    ['/en/work/the-ascent', 'en', 'The Ascent, engineered in the open'],
+    ['/privacy', 'it', 'Privacy'],
+    ['/legal', 'it', 'Legal'],
+    ['/nope', 'it', 'Quota persa.'],
+    ['/en/nope', 'en', 'Lost altitude.'],
+  ])('%s renders in %s', async (path, lang, heading) => {
+    const memoryRouter = createMemoryRouter(router.routes, { initialEntries: [path] });
     render(<RouterProvider router={memoryRouter} />);
-    expect(screen.getByTestId('outlet-content')).toBeInTheDocument();
+    await waitFor(
+      () => expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(heading),
+      { timeout: 10_000 },
+    );
+    expect(document.documentElement.lang).toBe(lang);
   });
 });

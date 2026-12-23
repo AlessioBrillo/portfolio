@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useSceneTonePublisher } from '@/hooks/useSceneTonePublisher';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { TONAL_TRANSITIONS } from '@/lib/flight-profile';
-import { BACKDROP_TONES, FLIP_PROGRESS, backdropColorAt } from '@/lib/tone';
+import { FLIP_PROGRESS, TONE, backdropColorAt } from '@/lib/tone';
 
 vi.mock('@/hooks/useReducedMotion', () => ({ useReducedMotion: vi.fn(() => false) }));
 
@@ -69,7 +69,7 @@ describe('useSceneTonePublisher', () => {
     window.addEventListener('tonal-engine-load', loaded, { once: true });
     mount();
 
-    expect(backdrop.style.backgroundColor).toBe(normalised(BACKDROP_TONES.paper));
+    expect(backdrop.style.backgroundColor).toBe(normalised(TONE.paper));
     expect(onToneChange).toHaveBeenCalledWith('paper');
     expect(onSoftToneChange).toHaveBeenCalledWith('paper');
     expect(loaded).toHaveBeenCalledTimes(1);
@@ -78,22 +78,22 @@ describe('useSceneTonePublisher', () => {
 
   it('blends the backdrop with the trigger position as the page scrolls', () => {
     mount();
-    scrollTo({ who: topAt(0.5) });
+    scrollTo({ projects: topAt(0.5) });
     expect(backdrop.style.backgroundColor).toBe(
       normalised(backdropColorAt(TONAL_TRANSITIONS[0]!, 0.5)),
     );
   });
 
-  it('publishes night text only after the mosaic body line, and back below it', () => {
+  it('publishes night text only after the projects body line, and back below it', () => {
     mount();
-    const line = FLIP_PROGRESS.mosaic!.body;
-    scrollTo({ who: 0, mosaic: topAt(line - 0.02) });
+    const line = FLIP_PROGRESS.projects!.body;
+    scrollTo({ projects: topAt(line - 0.02) });
     expect(onToneChange).not.toHaveBeenCalledWith('night');
 
-    scrollTo({ mosaic: topAt(line + 0.02) });
+    scrollTo({ projects: topAt(line + 0.02) });
     expect(onToneChange).toHaveBeenLastCalledWith('night');
 
-    scrollTo({ mosaic: topAt(line - 0.02) });
+    scrollTo({ projects: topAt(line - 0.02) });
     expect(onToneChange).toHaveBeenLastCalledWith('paper');
   });
 
@@ -108,23 +108,23 @@ describe('useSceneTonePublisher', () => {
   it('switches discretely under reduced motion', () => {
     vi.mocked(useReducedMotion).mockReturnValue(true);
     mount();
-    scrollTo({ who: 0, mosaic: topAt(0.05) });
-    expect(backdrop.style.backgroundColor).toBe(normalised(BACKDROP_TONES.foschia));
-    scrollTo({ mosaic: 0 });
-    expect(backdrop.style.backgroundColor).toBe(normalised(BACKDROP_TONES.night));
+    scrollTo({ projects: topAt(0.05) });
+    expect(backdrop.style.backgroundColor).toBe(normalised(TONE.paper));
+    scrollTo({ projects: 0 });
+    expect(backdrop.style.backgroundColor).toBe(normalised(TONE.night));
   });
 
   it('stops listening after unmount', () => {
     const { unmount } = mount();
     unmount();
-    scrollTo({ who: topAt(0.5) });
-    expect(backdrop.style.backgroundColor).toBe(normalised(BACKDROP_TONES.paper));
+    scrollTo({ projects: topAt(0.5) });
+    expect(backdrop.style.backgroundColor).toBe(normalised(TONE.paper));
   });
 
   it('anchors a fade to an explicit tone trigger before the heading', () => {
     const marker = document.createElement('div');
     marker.setAttribute('data-tone-trigger', '');
-    document.getElementById('who')!.prepend(marker);
+    document.getElementById('projects')!.prepend(marker);
     vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
       return { top: this === marker ? topAt(0.5) : 9e3 } as DOMRect;
     });
@@ -136,9 +136,9 @@ describe('useSceneTonePublisher', () => {
   });
 
   it('falls back to the section itself when it has no heading', () => {
-    document.getElementById('who')!.innerHTML = '';
+    document.getElementById('projects')!.innerHTML = '';
     vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
-      return { top: this.id === 'who' ? topAt(0.5) : 9e3 } as DOMRect;
+      return { top: this.id === 'projects' ? topAt(0.5) : 9e3 } as DOMRect;
     });
     mount();
     scrollTo({});

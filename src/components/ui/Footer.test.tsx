@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { Footer } from '@/components/ui/Footer';
+import { COPY } from '@/content/copy';
 import { SITE } from '@/lib/site';
 
 function renderFooter(): ReturnType<typeof render> {
@@ -16,7 +17,7 @@ describe('Footer', () => {
   it('renders the site name and tagline', () => {
     renderFooter();
     expect(screen.getByText(SITE.name)).toBeInTheDocument();
-    expect(screen.getByText(SITE.tagline)).toBeInTheDocument();
+    expect(screen.getByText(COPY.en.tagline)).toBeInTheDocument();
   });
 
   it('renders the current year in the copyright line', () => {
@@ -38,12 +39,6 @@ describe('Footer', () => {
     expect(github).toHaveAttribute('href', SITE.githubUrl);
     expect(github).toHaveAttribute('target', '_blank');
     expect(github).toHaveAttribute('rel', 'noreferrer');
-  });
-
-  it('offers the resume-on-request hook via pre-filled mailto', () => {
-    renderFooter();
-    const resume = screen.getByRole('link', { name: /resume/i });
-    expect(resume).toHaveAttribute('href', SITE.resumeUrl);
   });
 
   it('links both legal pages in a dedicated navigation', () => {

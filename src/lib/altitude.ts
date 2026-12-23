@@ -1,16 +1,3 @@
-import type { SectionId } from '@/types/domain';
-import { SECTION_ORDER, ALTITUDE_STOPS } from '@/lib/flight-profile';
-
-/**
- * The flight profile, top (ground) to landing (night). Order matches the on-page
- * section order so the altitude gauge and scroll position stay aligned. The
- * profile rises and falls — cruise sits above the cloud deck (dark sky), descent
- * breaks back into daylight before the night landing. See ADR-0010.
- *
- * Re-exported from flight-profile.ts (single source of truth).
- */
-export { SECTION_ORDER, ALTITUDE_STOPS };
-
 /**
  * The gauge's rise-and-fall fill (ADR-0006, ADR-0010): the flight's altitude
  * as a pure function of page scroll progress. Ground and landing sit at 0,
@@ -22,7 +9,7 @@ export { SECTION_ORDER, ALTITUDE_STOPS };
 export interface FlightAnchors {
   /** Scroll progress at which the flight is on the ground (hero). */
   readonly ground: number;
-  /** Scroll progress of the cruise peak (ai-physics). */
+  /** Scroll progress of the cruise peak (projects). */
   readonly cruise: number;
   /** Scroll progress of the night landing (contact). */
   readonly night: number;
@@ -37,28 +24,4 @@ export function flightPositionAt(progress: number, anchors: FlightAnchors): numb
   // flat or mirrored ramps, never a division by a non-positive distance.
   if (progress <= cruise) return (progress - ground) / (cruise - ground);
   return 1 - (progress - cruise) / (night - cruise);
-}
-
-/**
- * Maps the section currently observed by `useCurrentSection` to the altitude
- * stop the gauge should light: the direct stop when the section is one, else
- * the nearest previous stop walking backward through the section order. Pure
- * over injected arrays so the degenerate cases are unit-testable; the gauge
- * supplies its own targets/order.
- */
-export function resolveGaugeStop(
-  currentSection: SectionId | null,
-  targets: readonly SectionId[],
-  order: readonly SectionId[],
-): number {
-  if (!currentSection) return 0;
-  const direct = targets.indexOf(currentSection);
-  if (direct !== -1) return direct;
-  const idx = order.indexOf(currentSection);
-  if (idx <= 0) return 0;
-  for (let i = idx; i >= 0; i--) {
-    const t = targets.indexOf(order[i]!);
-    if (t !== -1) return t;
-  }
-  return 0;
 }

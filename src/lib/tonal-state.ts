@@ -1,11 +1,5 @@
 import { TONAL_TRANSITIONS } from '@/lib/flight-profile';
-import {
-  BACKDROP_TONES,
-  FLIP_PROGRESS,
-  backdropColorAt,
-  publishedToneFor,
-  type ToneName,
-} from '@/lib/tone';
+import { FLIP_PROGRESS, backdropColorAt, TONE, type ToneName } from '@/lib/tone';
 
 /** Viewport `top` (px) of each transition trigger, keyed by section id. */
 export type TriggerTops = Readonly<Record<string, number>>;
@@ -45,18 +39,18 @@ export function tonalStateAt(
   reducedMotion: boolean,
 ): TonalState {
   const first = TONAL_TRANSITIONS[0]!;
-  let color = BACKDROP_TONES[first.from].toUpperCase();
-  let tone = publishedToneFor(first.from);
+  let color = TONE[first.from].toUpperCase();
+  let tone: ToneName = first.from;
   let softTone = tone;
 
   for (const transition of TONAL_TRANSITIONS) {
     const progress = windowProgress(tops[transition.trigger] ?? Infinity, viewportHeight);
     const lines = FLIP_PROGRESS[transition.trigger]!;
-    const incoming = publishedToneFor(transition.to);
+    const incoming = transition.to;
 
     if (reducedMotion) {
       if (progress < lines.body) break;
-      color = BACKDROP_TONES[transition.to].toUpperCase();
+      color = TONE[transition.to].toUpperCase();
       tone = incoming;
       softTone = incoming;
       continue;

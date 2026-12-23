@@ -1,108 +1,44 @@
-﻿## Context
+## Context
 
-The Ascent is this site — the portfolio you are reading, and the artifact this
-case study is about. It is a single-page, scroll-driven website whose scroll
-_is_ the design: the page climbs from paper-toned daylight to night, and the
-light/dark shift is the journey, not a toggle. The signature is a tonal
-crossfade driven by a layout-driven scroll handler and a pure tonal state
-function (ADR-0026) — an "ascent" that rises and falls like a real flight
-profile, landing in the dark at the contact section.
-
-The engineering premise is unusual: the repository is part of the portfolio.
-If the site says I care about discipline, tests, and architecture, the commit
-history, the ADR log, and the CI pipeline have to show it. Every architectural
-decision is recorded as an immutable Architecture Decision Record (ADR); the
-design system lives in `@theme` tokens; content is curated data separated from
-presentation. Nothing is improvised, because the code is the showcase.
+This is the site you are reading: one page whose background starts as paper,
+turns to night under the projects and returns to paper before the end. There is
+no light or dark switch, because the change is part of the page. The code is
+public, so the site has to hold up when someone reads the source.
 
 ## Problem
 
-A portfolio has to prove its claims, and the claims here are hard to prove:
-
-1. **A tonal scroll engine must stay legible at every instant.** The backdrop
-   crosses from paper to night and back. Text that sits on the wrong half of
-   the flight fails WCAG contrast; text that flips at the wrong moment is
-   worse than static. The crossfade has to be _engineered_ — per family, per
-   direction — not styled by eye.
-2. **Motion must respect the user's body.** `prefers-reduced-motion` is not a
-   courtesy here; it is a second, discrete implementation of the whole
-   signature that must be rendered and asserted, not just coded.
-3. **The single page has to coexist with real routes.** Case studies are
-   shareable `/{domain}/{slug}` URLs (ADR-0005), each with its own document
-   head, code-split MDX body, error boundary, and scroll restoration. Deep
-   links must survive a static-host SPA deployment.
-4. **The repo must survive its own standard.** A CI-enforced coverage floor
-   typecheck, lint, format checks, and a browser harness that actually
-   renders the crossfade — all of it has to stay green while the content grows.
+Text has to stay readable while the background moves from light to dark.
+Black text works on paper and disappears on night; light text does the opposite.
+Somewhere in between, every page like this has a moment where neither works well.
 
 ## Approach
 
-Three decisions carry the whole design:
+**The change is computed, not animated by hand.** A pure function takes the
+position of two headings in the window and returns the background colour and the
+text colour ([ADR-0026](https://github.com/AlessioBrillo/portfolio/blob/main/docs/adr/0026-scroll-driven-tonal-engine.md)).
+It has no memory, so a given scroll position always looks the same.
 
-### Decision 1 — The flight profile is data, not styling
+**Text switches where the two colours are equally readable.** That point is found
+by bisection on the real contrast values. At the switch the main text drops to
+about 4:1, below the 4.5:1 of WCAG AA. That limit is documented in ADR-0023
+rather than hidden.
 
-The scroll journey is modelled as a flight: ground, climb, cruise, descent,
-night (`src/lib/altitude.ts`, ADR-0010), and the tonal engine
-(`useSceneTonePublisher` + `TonalScene`) publishes the live backdrop tone through
-React context (ADR-0011). Scene text follows that tone, and each text family
-flips at its own per-direction equal-legibility line, computed by bisection
-over the actual blend (ADR-0012). The body family holds AA except in a small
-window around its flip line, where a documented 4.0:1 floor applies (ADR-0023).
+**A browser checks it.** Playwright scrolls the page at several widths, with
+reduced motion and with forced colours, and measures the contrast of the headings
+along both changes.
 
-### Decision 2 — The tonal engine is tested by a harness that renders it
+## What went wrong
 
-Unit tests cover the pure logic (`src/lib/tone.ts`, `useSceneTonePublisher`); the
-Playwright suite (`npm run e2e`) is the only thing that renders the layout-driven
-tonal engine in a real browser. It asserts both crossfades — climb
-paper->night and descent night->paper — hold under `prefers-reduced-motion`,
-across five viewport projects including a reduced-motion emulation that
-reaches `matchMedia` through the runner's `contextOptions`.
+- **The page rested on grey.** The change used to pass through two intermediate
+  greys, and two sections stopped exactly there, with secondary text close to
+  unreadable. The tests were green because they measured the headings. A
+  screenshot showed it. The greys are gone.
+- **There were eight sections and not enough to say.** Several repeated the same
+  links. There are five now.
+- **Some studies were not true.** An earlier version published studies about work
+  I could not back up. I removed them, and a test fails if those claims return.
 
-### Decision 3 — Content is data with tests, routes are lazy and contained
+## What is missing
 
-Sections read from tested content modules (`src/content/`) that return frozen
-snapshots; the mosaic index is validated against the live page structure. Case
-studies are MDX files resolved through a registry, code-split per study, with
-a route-level error boundary so one broken study never crashes the app
-(ADR-0005). Deep links return to the exact scroll position through the data
-router's `ScrollRestoration`.
-
-## What I built
-
-The artefacts of the project are the parts of the repo that survive the
-"who wrote this?" test:
-
-- **An immutable ADR log** (`docs/adr/`) — the architecture's `why` is
-  recoverable, including the decisions that were reframed (ADR-0010) and the
-  follow-ups they spawned (ADR-0011, ADR-0012).
-- **A tonal engine with a regression net** — `useSceneTonePublisher`, `TonalScene`,
-  `tone-context`, `src/lib/tone.ts`, each with unit tests, plus the Playwright
-  signature harness that catches what no unit test can.
-- **A quality floor enforced, not promised** — typecheck, ESLint, Prettier,
-  Vitest with a CI-enforced coverage threshold, Husky pre-commit, commitlint
-  Conventional Commits, and a CI pipeline that runs them all; the browser
-  harness renders the signature across five viewport projects.
-- **Self-hosted typography** — Latin-subset fonts (Archivo / Archivo Black / JetBrains Mono) committed with their OFL licences (ADR-0007, ADR-0022): the typography
-  cannot rot behind a CDN.
-
-## Result / Reflection
-
-The meta-result:
-
-1. **Decision hygiene beats cleverness.** The best engineering decision in
-   this repo is the _discipline_ one: record why, keep the files small, never
-   mutate, and let the CI say no. The scroll engine is the scenographic
-   exception, and it is the exception on purpose (ADR-0004, ADR-0010).
-2. **An invariant you test is real.** Equal legibility through a live blend
-   is not a design opinion once the harness asserts both crossfades in both
-   motion modes — it is a contract the repo can keep.
-3. **The repo is the resume.** The commit history, the ADR log, the coverage
-   floor, and the e2e harness do the talking that a "tech stack" line in a CV
-   cannot.
-
-## What is still missing
-
-The structure shipped before the content. The photo slots are empty, the page
-still has more bands than it has stories to tell, and an earlier version
-published studies that did not describe work I could back up. They were removed,
-and a test now fails if those claims come back.
+Real photographs and a custom domain. Smaller text still gets faint for a moment
+in the middle of each change.

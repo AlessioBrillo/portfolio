@@ -28,8 +28,8 @@ describe('NotFoundPage', () => {
         <NotFoundPage />
       </MemoryRouter>,
     );
-    const link = screen.getByRole('link', { name: /return to ground/i });
-    expect(link).toHaveAttribute('href', '/');
+    const link = screen.getByRole('link', { name: /return to the start page/i });
+    expect(link).toHaveAttribute('href', '/en');
   });
 
   it('marks the page noindex (the SPA fallback serves unknown routes as 200)', () => {

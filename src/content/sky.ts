@@ -1,34 +1,39 @@
-import type { SportEntry } from '@/types/domain';
+import type { Locale } from '@/lib/locale';
+import type { ImageAsset, SportEntry } from '@/types/domain';
 
 /**
- * The sky & sport band (05). Curated data, separate from the presentation
- * shell; ids are stable anchors for tests and analytics. The image slots are
- * deliberately empty: synthetic test images were removed because captions
- * describing them as real flights and courts were misleading. Each slot gets
- * a real, author-owned asset through `npm run images` (docs/content/photos.md).
+ * The beyond section. Photo slots stay empty until real, author-owned photos go
+ * through `npm run images` (docs/content/photos.md); flying has no photo planned.
  */
-const SPORT_ENTRIES: readonly SportEntry[] = [
-  {
-    id: 'vds',
-    title: 'Flying',
-    line: 'A passion and a future goal: an ultralight licence.',
-    image: { alt: 'Photo pending: aircraft' },
-  },
-  {
-    id: 'tennis',
-    title: 'Tennis',
-    line: 'Discipline on the court.',
-    image: { alt: 'Photo pending: tennis court at evening practice' },
-  },
-  {
-    id: 'mtb',
-    title: 'MTB',
-    line: 'Lines down the mountain.',
-    image: { alt: 'Photo pending: mountain bike trail downhill' },
-  },
-];
+const IMAGES: Readonly<Record<'vds' | 'tennis' | 'mtb', ImageAsset>> = {
+  vds: { alt: 'Photo pending: flying' },
+  tennis: { alt: 'Photo pending: tennis' },
+  mtb: { alt: 'Photo pending: mountain bike' },
+};
 
-/** The curated sport entries, as an immutable snapshot. */
-export function getSportEntries(): readonly SportEntry[] {
-  return SPORT_ENTRIES.map((entry) => Object.freeze({ ...entry }));
+const SPORT_ENTRIES: Readonly<Record<Locale, readonly SportEntry[]>> = {
+  it: [
+    {
+      id: 'vds',
+      title: 'Volo',
+      line: 'Una passione. La licenza ultraleggeri è un obiettivo, non ce l’ho ancora.',
+      image: IMAGES.vds,
+    },
+    { id: 'tennis', title: 'Tennis', line: 'Disciplina in campo.', image: IMAGES.tennis },
+    { id: 'mtb', title: 'Mountain bike', line: 'Linee giù per la montagna.', image: IMAGES.mtb },
+  ],
+  en: [
+    {
+      id: 'vds',
+      title: 'Flying',
+      line: 'A passion. The ultralight licence is a goal, not something I have yet.',
+      image: IMAGES.vds,
+    },
+    { id: 'tennis', title: 'Tennis', line: 'Discipline on the court.', image: IMAGES.tennis },
+    { id: 'mtb', title: 'Mountain bike', line: 'Lines down the mountain.', image: IMAGES.mtb },
+  ],
+};
+
+export function getSportEntries(locale: Locale = 'en'): readonly SportEntry[] {
+  return SPORT_ENTRIES[locale].map((entry) => Object.freeze({ ...entry }));
 }

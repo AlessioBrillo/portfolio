@@ -37,93 +37,29 @@ describe('AltitudeGauge', () => {
     mockUseScrollProgress.mockReturnValue(0);
   });
 
-  it('renders all altitude stops', () => {
+  it('names one stop per section, in page order', () => {
     mockUseCurrentSection.mockReturnValue(null);
     render(<AltitudeGauge />);
-    expect(screen.getByText('GROUND')).toBeInTheDocument();
-    expect(screen.getByText('CLIMB')).toBeInTheDocument();
-    expect(screen.getByText('MOSAIC')).toBeInTheDocument();
-    expect(screen.getByText('CRUISE')).toBeInTheDocument();
-    expect(screen.getByText('OPS LOG')).toBeInTheDocument();
-    expect(screen.getByText('DESCENT')).toBeInTheDocument();
-    expect(screen.getByText('ARCHIVE')).toBeInTheDocument();
-    expect(screen.getByText('NIGHT')).toBeInTheDocument();
+    expect(screen.getByRole('navigation', { name: 'Altitude gauge' })).toBeInTheDocument();
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Start',
+      'About',
+      'Projects',
+      'Beyond',
+      'Contact',
+    ]);
   });
 
-  it('renders as a navigation landmark', () => {
-    mockUseCurrentSection.mockReturnValue(null);
+  it.each([
+    [null, 0],
+    ['hero', 0],
+    ['projects', 2],
+    ['contact', 4],
+  ])('lights the stop of the current section (%s)', (section, index) => {
+    mockUseCurrentSection.mockReturnValue(section);
     render(<AltitudeGauge />);
-    expect(screen.getByRole('navigation', { name: /altitude/i })).toBeInTheDocument();
-  });
-
-  it('marks the first stop as current when no section is observed', () => {
-    mockUseCurrentSection.mockReturnValue(null);
-    render(<AltitudeGauge />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons[0]).toHaveAttribute('aria-current', 'step');
-  });
-
-  it('renders all eight buttons', () => {
-    mockUseCurrentSection.mockReturnValue(null);
-    render(<AltitudeGauge />);
-    expect(screen.getAllByRole('button')).toHaveLength(8);
-  });
-
-  it('activates GROUND when hero section is current', () => {
-    mockUseCurrentSection.mockReturnValue('hero');
-    render(<AltitudeGauge />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons[0]).toHaveAttribute('aria-current', 'step');
-    expect(buttons[1]).not.toHaveAttribute('aria-current');
-  });
-
-  it('activates CLIMB when who section is current', () => {
-    mockUseCurrentSection.mockReturnValue('who');
-    render(<AltitudeGauge />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons[1]).toHaveAttribute('aria-current', 'step');
-  });
-
-  it('activates MOSAIC when mosaic section is current', () => {
-    mockUseCurrentSection.mockReturnValue('mosaic');
-    render(<AltitudeGauge />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons[2]).toHaveAttribute('aria-current', 'step');
-  });
-
-  it('activates CRUISE when ai-physics section is current', () => {
-    mockUseCurrentSection.mockReturnValue('ai-physics');
-    render(<AltitudeGauge />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons[3]).toHaveAttribute('aria-current', 'step');
-  });
-
-  it('activates OPS LOG when work-school section is current', () => {
-    mockUseCurrentSection.mockReturnValue('work-school');
-    render(<AltitudeGauge />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons[4]).toHaveAttribute('aria-current', 'step');
-  });
-
-  it('activates DESCENT when sky-sport section is current', () => {
-    mockUseCurrentSection.mockReturnValue('sky-sport');
-    render(<AltitudeGauge />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons[5]).toHaveAttribute('aria-current', 'step');
-  });
-
-  it('activates ARCHIVE when experiences section is current', () => {
-    mockUseCurrentSection.mockReturnValue('experiences');
-    render(<AltitudeGauge />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons[6]).toHaveAttribute('aria-current', 'step');
-  });
-
-  it('activates NIGHT when contact section is current', () => {
-    mockUseCurrentSection.mockReturnValue('contact');
-    render(<AltitudeGauge />);
-    const buttons = screen.getAllByRole('button');
-    expect(buttons[7]).toHaveAttribute('aria-current', 'step');
+    const lit = screen.getAllByRole('button').map((b) => b.getAttribute('aria-current') === 'step');
+    expect(lit).toEqual([0, 1, 2, 3, 4].map((i) => i === index));
   });
 
   it('scrolls smoothly to a stop by default', () => {
@@ -133,7 +69,7 @@ describe('AltitudeGauge', () => {
     const section = { scrollIntoView } as unknown as HTMLElement;
     const spy = vi.spyOn(document, 'getElementById').mockReturnValue(section);
     render(<AltitudeGauge />);
-    fireEvent.click(screen.getByRole('button', { name: 'CRUISE' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Projects' }));
     expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' });
     spy.mockRestore();
   });
@@ -145,7 +81,7 @@ describe('AltitudeGauge', () => {
     const section = { scrollIntoView } as unknown as HTMLElement;
     const spy = vi.spyOn(document, 'getElementById').mockReturnValue(section);
     render(<AltitudeGauge />);
-    fireEvent.click(screen.getByRole('button', { name: 'NIGHT' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Contact' }));
     expect(scrollIntoView).toHaveBeenCalledWith({ behavior: 'auto', block: 'start' });
     spy.mockRestore();
   });
@@ -165,7 +101,7 @@ describe('AltitudeGauge', () => {
   });
 
   it('follows the live scene tone for label colour on a blend section (ADR-0011)', () => {
-    mockUseCurrentSection.mockReturnValue('sky-sport');
+    mockUseCurrentSection.mockReturnValue('beyond');
     render(
       <ToneProvider initialTone="night">
         <AltitudeGauge />

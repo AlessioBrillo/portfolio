@@ -2,12 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { getWhoPortrait, getWhoStatements } from '@/content/who';
 
 describe('who content module', () => {
-  it('shows the three character statements', () => {
+  it('shows the three statements', () => {
     expect(
       getWhoStatements()
         .map((s) => s.id)
         .sort(),
-    ).toEqual(['adventurous', 'curious', 'enterprising']);
+    ).toEqual(['next', 'study', 'work']);
   });
 
   it('uses unique ids and complete metadata', () => {

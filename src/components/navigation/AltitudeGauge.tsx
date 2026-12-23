@@ -1,29 +1,27 @@
 import { useMemo } from 'react';
 import type { ReactElement } from 'react';
-import { ALTITUDE_STOPS, resolveGaugeStop, SECTION_ORDER } from '@/lib/altitude';
+import { SECTION_ORDER } from '@/lib/flight-profile';
 import { useSceneTone } from '@/components/ascent/tone-context';
+import { useCopy } from '@/hooks/useCopy';
 import { useCurrentSection } from '@/hooks/useCurrentSection';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useAltitudeProfile } from '@/hooks/useAltitudeProfile';
 import { useScrollProgress } from '@/hooks/useScrollProgress';
 import { isNightSection } from '@/lib/section-tone';
 import { cn } from '@/lib/utils';
-import type { SectionId } from '@/types/domain';
 
 /**
  * Flight instrument: vertical gauge with structural track, mono labels,
  * accent position marker. Mobile: top progress bar with visible grid ticks.
  * Uses design tokens via sceneTone context.
  */
-const TARGETS: readonly SectionId[] = ALTITUDE_STOPS.map((s) => s.target);
-
 export function AltitudeGauge(): ReactElement {
-  const currentSection = useCurrentSection();
+  const copy = useCopy();
+  const currentSection = useCurrentSection() ?? 'hero';
   const prefersReducedMotion = useReducedMotion();
   const altitude = useAltitudeProfile();
   const progress = useScrollProgress();
   const { tone: sceneTone } = useSceneTone();
-  const activeIndex = resolveGaugeStop(currentSection, TARGETS, SECTION_ORDER);
   const inDark = isNightSection(currentSection) || sceneTone === 'night';
   const trackColor = inDark ? 'bg-phosphor/10' : 'bg-ink/10';
   const labelColor = inDark ? 'text-phosphor-dim' : 'text-ink-soft';
@@ -69,7 +67,7 @@ export function AltitudeGauge(): ReactElement {
         </div>
       </div>
       <nav
-        aria-label="Altitude navigation"
+        aria-label={copy.gaugeLabel}
         className="fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 items-center gap-5 xl:flex"
       >
         <div className="relative">
@@ -78,19 +76,19 @@ export function AltitudeGauge(): ReactElement {
             className={cn('absolute left-1/2 -translate-x-1/2 h-full w-px', trackColor)}
           />
           <div className="flex flex-col items-end gap-6">
-            {ALTITUDE_STOPS.map((stop, index) => (
+            {SECTION_ORDER.map((id) => (
               <button
-                key={stop.target}
+                key={id}
                 type="button"
-                onClick={() => goTo(stop.target)}
-                aria-current={index === activeIndex ? 'step' : undefined}
+                onClick={() => goTo(id)}
+                aria-current={id === currentSection ? 'step' : undefined}
                 className={cn(
                   'relative font-mono text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-widest)] transition-colors active:scale-[0.97] pr-4',
-                  index === activeIndex ? activeColor : cn(labelColor, labelHover),
+                  id === currentSection ? activeColor : cn(labelColor, labelHover),
                 )}
               >
-                {stop.label}
-                {index === activeIndex && (
+                {copy.nav[id]}
+                {id === currentSection && (
                   <span
                     aria-hidden
                     className="absolute right-0 top-1/2 -translate-y-1/2 w-3 h-3 bg-accent rounded-none"

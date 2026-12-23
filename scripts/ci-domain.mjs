@@ -25,8 +25,11 @@ const locs = [...sitemap.matchAll(/<loc>https:\/\/example\.com([^<]*)<\/loc>/g)]
 );
 const expectedPaths = [
   '/',
-  '/archive',
-  ...getPublishedCaseStudies().map((meta) => `/${meta.domain}/${meta.slug}`),
+  '/en',
+  ...getPublishedCaseStudies().flatMap((meta) => [
+    `/${meta.domain}/${meta.slug}`,
+    `/en/${meta.domain}/${meta.slug}`,
+  ]),
   ...LEGAL_ROUTES.map((route) => route.path),
 ];
 const checks = [

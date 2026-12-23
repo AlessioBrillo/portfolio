@@ -18,7 +18,7 @@ MDX (case studies), React Router (case-study routes), Vitest. Package manager: *
 
 ## Non-negotiables
 
-- **English only**, everywhere (code, comments, docs, commits).
+- **English only** for code, comments, docs and commits. Site content is Italian and English.
 - **Read `docs/adr/` before changing architecture.** ADRs are immutable; a change
   of mind is a new ADR, never an in-place edit.
 - **Immutability and small files** — prefer new objects over mutation; keep files
@@ -68,12 +68,13 @@ GitHub Actions is not the gate. The single source of truth is `.woodpecker/ci.ym
 
 ## Current state
 
-The code works end to end: eight bands, tonal engine (ADR-0026), case-study routes
-(ADR-0005), archive (ADR-0019), legal pages. The content is being rebuilt.
+One page of five sections (ADR-0030) in Italian at `/` and English at `/en` (ADR-0031),
+one case study, legal pages. The site is not deployed yet.
 
 - **Only verifiable claims ship.** The author is a high-school student; flying is a
   passion and the ultralight licence a future goal. `public-claims.test.ts` enforces this.
 - Project status text must match each repository's own README.
-- One study is published: `/work/the-ascent`. Photo slots are empty until real photos exist.
-- See `docs/roadmap.md` for what is next. Vercel deploys through its Git integration
-  (ADR-0027); `main` accepts only squash-merged PRs with signed commits and green checks.
+- Every string needs both languages (`src/content/copy.ts` and the content modules).
+- In-page links are router `Link`s, never `<a href="#id">` (ADR-0030).
+- See `docs/roadmap.md` for what is next. `main` accepts only squash-merged PRs with
+  signed commits and green checks.

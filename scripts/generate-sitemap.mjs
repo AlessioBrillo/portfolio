@@ -42,10 +42,12 @@ try {
 }
 
 const entries = [
-  { loc: '/' },
-  // The experiences archive (ADR-0019) — a published surface like the studies.
-  { loc: '/archive' },
-  ...getPublishedCaseStudies().map((meta) => ({ loc: `/${meta.domain}/${meta.slug}` })),
+  ...['/', ...getPublishedCaseStudies().map((meta) => `/${meta.domain}/${meta.slug}`)].flatMap(
+    (path) => {
+      const alternates = { it: path, en: path === '/' ? '/en' : `/en${path}` };
+      return Object.values(alternates).map((loc) => ({ loc, alternates }));
+    },
+  ),
   ...LEGAL_ROUTES.map((route) => ({ loc: route.path, lastmod: LEGAL_UPDATED })),
 ];
 
