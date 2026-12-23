@@ -184,6 +184,52 @@ export const PROJECT_IMAGES = {
       },
     ],
   },
+  'the-ascent-day': {
+    alt: {
+      it: 'L’inizio di questo sito, su fondo chiaro',
+      en: 'The start of this site, on a light background',
+    },
+    caption: { it: 'L’inizio della pagina, di giorno.', en: 'The start of the page, by day.' },
+    src: '/photos/the-ascent-day-1580-729933ce.jpg',
+    width: 1580,
+    height: 988,
+    sizes: '(min-width: 800px) 712px, 100vw',
+    sources: [
+      {
+        type: 'image/avif',
+        srcSet:
+          '/photos/the-ascent-day-480-729933ce.avif 480w, /photos/the-ascent-day-960-729933ce.avif 960w, /photos/the-ascent-day-1270-729933ce.avif 1270w, /photos/the-ascent-day-1580-729933ce.avif 1580w',
+      },
+      {
+        type: 'image/webp',
+        srcSet:
+          '/photos/the-ascent-day-480-729933ce.webp 480w, /photos/the-ascent-day-960-729933ce.webp 960w, /photos/the-ascent-day-1270-729933ce.webp 1270w, /photos/the-ascent-day-1580-729933ce.webp 1580w',
+      },
+    ],
+  },
+  'the-ascent-night': {
+    alt: {
+      it: 'I progetti di questo sito, su fondo scuro',
+      en: 'The projects of this site, on a dark background',
+    },
+    caption: { it: 'I progetti, di notte.', en: 'The projects, at night.' },
+    src: '/photos/the-ascent-night-1580-e005460e.jpg',
+    width: 1580,
+    height: 988,
+    sizes: '(min-width: 800px) 712px, 100vw',
+    sources: [
+      {
+        type: 'image/avif',
+        srcSet:
+          '/photos/the-ascent-night-480-e005460e.avif 480w, /photos/the-ascent-night-960-e005460e.avif 960w, /photos/the-ascent-night-1270-e005460e.avif 1270w, /photos/the-ascent-night-1580-e005460e.avif 1580w',
+      },
+      {
+        type: 'image/webp',
+        srcSet:
+          '/photos/the-ascent-night-480-e005460e.webp 480w, /photos/the-ascent-night-960-e005460e.webp 960w, /photos/the-ascent-night-1270-e005460e.webp 1270w, /photos/the-ascent-night-1580-e005460e.webp 1580w',
+      },
+    ],
+  },
   'transformer-grokking': {
     alt: {
       it: 'Due grafici: la perdita e l’accuratezza durante l’addestramento',

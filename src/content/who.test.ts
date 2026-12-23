@@ -3,11 +3,7 @@ import { getWhoStatements } from '@/content/who';
 
 describe('who content module', () => {
   it('shows the three statements', () => {
-    expect(
-      getWhoStatements()
-        .map((s) => s.id)
-        .sort(),
-    ).toEqual(['next', 'study', 'work']);
+    expect(getWhoStatements().map((s) => s.id)).toEqual(['study', 'why', 'work']);
   });
 
   it('uses unique ids and complete metadata', () => {

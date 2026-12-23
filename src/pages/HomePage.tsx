@@ -49,7 +49,6 @@ export function HomePage(): ReactElement {
   const locale = useLocale();
   const origin = canonicalOrigin();
   useDocumentMeta({
-    title: copy.homeTitle,
     description: copy.tagline,
     canonical: origin ? `${origin}${localizedPath(locale, '/')}` : undefined,
   });

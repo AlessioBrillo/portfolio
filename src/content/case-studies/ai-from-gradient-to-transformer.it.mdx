@@ -1,0 +1,50 @@
+## Perché l'ho iniziato
+
+Usavo i modelli linguistici e volevo sapere cosa succede dentro. Così ne addestro di
+molto piccoli, abbastanza da poterli smontare, e cerco il metodo che hanno imparato.
+
+## Cosa fa
+
+Il lavoro procede a gradini. Prima un modello piccolo impara un compito semplice, per
+esempio sommare due numeri e tenere il resto. Poi gli stessi strumenti, scritti a
+mano, vengono usati su due modelli pubblici, GPT-2 small e Pythia-70m.
+
+L'effetto qui sotto si chiama _grokking_. La rete prima impara gli esempi a memoria;
+molto dopo impara la regola.
+
+<Picture id="transformer-grokking" />
+
+Quando ha imparato la regola, il calcolo sta in poche frequenze: in media 5,7 su 56
+contengono il 90% dell'energia. Usando solo quelle, il modello risponde giusto nel
+99,3% dei casi. Senza, nell'1,3%.
+
+## Cosa ho capito
+
+Spesso era sbagliato lo strumento di misura, non il modello. Una misura sommava il
+rumore e diceva che non c'era niente da trovare. Un'altra guardava la posizione
+sbagliata, e il suo stesso test ripeteva l'errore. Uno strumento va provato prima su
+un caso di cui si conosce già la risposta.
+
+## Cosa funziona oggi
+
+Ogni numero pubblicato rimanda a un esperimento salvato, e la build fallisce se una
+tabella non corrisponde. Altri due risultati che reggono: quante caratteristiche un
+modello riesce a far stare in poco spazio, e il momento in cui Pythia-70m impara a
+copiare dal contesto.
+
+<Picture id="transformer-superposition" />
+
+<Picture id="transformer-pythia" />
+
+## Cosa manca
+
+- Un modello addestrato su due compiti insieme non ha imparato la regola. Conosce le
+  somme già viste e indovina il 17% di quelle nuove.
+- I modelli che addestro sono piccoli e i loro compiti artificiali.
+- Nessuno all'esterno ha ancora riprodotto i risultati.
+
+## Link
+
+- [Il codice](https://github.com/AlessioBrillo/from-gradient-to-transformer)
+- [Tutti i risultati, compresi quelli negativi](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/portfolio/RESULTS.md) (in inglese)
+- [Gli errori che ho trovato e corretto](https://github.com/AlessioBrillo/from-gradient-to-transformer/blob/main/portfolio/LEDGER.md) (in inglese)

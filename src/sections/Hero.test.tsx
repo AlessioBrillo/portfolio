@@ -29,9 +29,7 @@ describe('Hero', () => {
 
   it('renders the one-line manifesto', () => {
     renderHero();
-    expect(
-      screen.getByText(/^Student building open-source software and firmware/),
-    ).toBeInTheDocument();
+    expect(screen.getByText('I build things to understand how they work.')).toBeInTheDocument();
   });
 
   it('leads to the projects first, then to the GitHub profile', () => {

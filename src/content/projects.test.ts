@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getCaseStudy, isPublishedStudy } from '@/content/case-studies';
+import { getPublishedCaseStudies } from '@/content/case-studies';
 import { getProjectEntries } from '@/content/projects';
-import type { CaseStudyDomain } from '@/types/domain';
 
 describe('projects content module', () => {
   it('uses unique ids and four-digit years', () => {
@@ -10,16 +9,9 @@ describe('projects content module', () => {
     for (const entry of entries) expect(entry.year).toMatch(/^\d{4}$/);
   });
 
-  it('links every entry to a public repository or a published study', () => {
-    for (const { href } of getProjectEntries()) {
-      if (href.startsWith('/')) {
-        const [, domain, slug] = href.split('/');
-        const study = getCaseStudy(domain as CaseStudyDomain, slug!);
-        expect(study && isPublishedStudy(study.meta), href).toBe(true);
-      } else {
-        expect(href).toMatch(/^https:\/\/github\.com\/AlessioBrillo\/[\w.-]+$/);
-      }
-    }
+  it('links every entry to its published page, in the order of the pages', () => {
+    const pages = getPublishedCaseStudies().map(({ domain, slug }) => `/${domain}/${slug}`);
+    expect(getProjectEntries().map((entry) => entry.href)).toEqual(pages);
   });
 
   it('states what is not verified, in both languages', () => {

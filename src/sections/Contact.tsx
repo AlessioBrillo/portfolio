@@ -23,7 +23,12 @@ export function Contact(): ReactElement {
 
   return (
     <Band id="contact" ariaLabel={copy.nav.contact} tone="night">
-      <SectionHeader eyebrow={copy.nav.contact} title={copy.contact.title} tone="night" />
+      <SectionHeader
+        eyebrow={copy.nav.contact}
+        title={copy.contact.title}
+        intro={copy.contact.intro}
+        tone="night"
+      />
       <div className="mt-10 flex flex-wrap items-center gap-6">
         <ButtonLink href={`mailto:${SITE.email}`}>{copy.contact.email}</ButtonLink>
         <GhostLink href={SITE.linkedinUrl} target="_blank" rel="noreferrer">

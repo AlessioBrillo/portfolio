@@ -18,7 +18,6 @@ const pages = [
     {
       lang,
       path: lang === 'en' ? 'en' : '',
-      title: COPY[lang].homeTitle,
       description: COPY[lang].tagline,
     },
     ...getPublishedCaseStudies(lang).map((meta) => ({
@@ -41,7 +40,7 @@ for (const { path, title, ...head } of pages) {
   mkdirSync(directory, { recursive: true });
   writeFileSync(
     join(directory, 'index.html'),
-    withPageHead(shell, { ...head, title: `${title} — ${NAME}` }),
+    withPageHead(shell, { ...head, title: title ? `${title} — ${NAME}` : NAME }),
     'utf8',
   );
 }

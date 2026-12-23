@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
@@ -26,8 +26,23 @@ const PUBLIC_FILES = [
   ['src', 'content', 'copy.ts'],
   ['src', 'content', 'projects.ts'],
   ['src', 'sections', 'Hero.tsx'],
-  ['src', 'content', 'case-studies', 'work-the-ascent.mdx'],
-  ['src', 'content', 'case-studies', 'work-the-ascent.it.mdx'],
+  ['src', 'content', 'start.ts'],
+  ['src', 'content', 'case-studies', 'registry.ts'],
+  ...readdirSync(join(process.cwd(), 'src', 'content', 'case-studies'))
+    .filter((name) => name.endsWith('.mdx'))
+    .map((name) => ['src', 'content', 'case-studies', name]),
+];
+
+/** What each project page must keep saying until the repository's README stops saying it. */
+const LIMITS: ReadonlyArray<readonly [string, RegExp]> = [
+  ['work-averyn.mdx', /No feature has been verified on a real phone/],
+  ['work-averyn.it.mdx', /Nessuna funzione è ancora verificata su un telefono reale/],
+  ['work-synapse-24.mdx', /not a medical device[^]*never run on a real board/],
+  ['work-synapse-24.it.mdx', /non un dispositivo medico[^]*mai girato su una scheda reale/],
+  ['work-dominus.mdx', /is not on sale/],
+  ['work-dominus.it.mdx', /non è in vendita/],
+  ['ai-from-gradient-to-transformer.mdx', /Nobody outside has reproduced/],
+  ['ai-from-gradient-to-transformer.it.mdx', /Nessuno all'esterno ha ancora riprodotto/],
 ];
 
 describe('truthful public claims', () => {
@@ -36,6 +51,10 @@ describe('truthful public claims', () => {
     for (const claim of FORBIDDEN) {
       expect(text, `${parts.join('/')} matches ${claim}`).not.toMatch(claim);
     }
+  });
+
+  it.each(LIMITS)('%s states its limits', (name, limit) => {
+    expect(read('src', 'content', 'case-studies', name)).toMatch(limit);
   });
 
   it('the self-referential study no longer states stale facts about the repo', () => {

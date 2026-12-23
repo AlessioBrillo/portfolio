@@ -31,6 +31,8 @@ They live in `src/content/project-images.ts`. A study shows one with
 
 A caption says when data is invented or simulated. `project-images.test.ts` checks it.
 
+`the-ascent-*` are screenshots of this site: the top of the page and the projects.
+
 ## Adding or replacing one
 
 1. Put the original in `photos-src/`, which git ignores. Originals never enter the repository.

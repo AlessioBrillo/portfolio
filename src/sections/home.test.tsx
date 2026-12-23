@@ -5,8 +5,9 @@ import { ToneProvider } from '@/components/ascent/ToneProvider';
 import { COPY } from '@/content/copy';
 import { getProjectEntries } from '@/content/projects';
 import { getSportEntries } from '@/content/sky';
+import { getStartEntries } from '@/content/start';
 import { getWhoStatements } from '@/content/who';
-import { LOCALES, LocaleContext, type Locale } from '@/lib/locale';
+import { LOCALES, LocaleContext, localizedPath, type Locale } from '@/lib/locale';
 import { About } from '@/sections/About';
 import { Beyond } from '@/sections/Beyond';
 import { Projects } from '@/sections/Projects';
@@ -44,8 +45,20 @@ describe.each(LOCALES)('home sections (%s)', (locale) => {
     for (const entry of getProjectEntries(locale)) {
       const card = projects.getByRole('link', { name: new RegExp(`^${entry.title}`) });
       expect(card).toHaveTextContent(COPY[locale].status[entry.status]);
-      const internal = locale === 'en' ? `/en${entry.href}` : entry.href;
-      expect(card).toHaveAttribute('href', entry.href.startsWith('/') ? internal : entry.href);
+      expect(card).toHaveAttribute('href', localizedPath(locale, entry.href));
+    }
+  });
+
+  it('gives each reader a place to start, in the right language', () => {
+    renderSections(locale);
+    const about = within(screen.getByRole('region', { name: COPY[locale].nav.about }));
+    for (const { reader, links } of getStartEntries(locale)) {
+      const row = about.getByText(reader).parentElement!;
+      for (const { label, href } of links) {
+        const expected = href.startsWith('/') ? localizedPath(locale, href) : href;
+        const link = within(row).getByRole('link', { name: label });
+        expect(link.getAttribute('href')).toMatch(new RegExp(`${expected}$`));
+      }
     }
   });
 

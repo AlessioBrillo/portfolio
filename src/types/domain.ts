@@ -61,7 +61,7 @@ export interface LocalizedImage extends Omit<ImageAsset, 'alt' | 'caption'> {
 }
 
 /** How far a project really is; the wording must match its own README. */
-export type ProjectStatus = 'pre-alpha' | 'pre-hardware' | 'in-progress';
+export type ProjectStatus = 'pre-alpha' | 'pre-hardware' | 'self-hosted' | 'in-progress';
 
 /** A card in the projects section. */
 export interface ProjectEntry {
@@ -72,7 +72,7 @@ export interface ProjectEntry {
   /** Year the repository was started. */
   readonly year: string;
   readonly status: ProjectStatus;
-  /** Public repository URL, or a locale-free site path such as `/work/the-ascent`. */
+  /** Locale-free path of the project page, such as `/work/the-ascent`. */
   readonly href: string;
   /** Set on the one featured project: its card is wide and shows this picture. */
   readonly image?: ImageAsset;
@@ -86,6 +86,13 @@ export interface SportEntry {
   readonly line: string;
   /** Absent until a real, author-owned photo exists. */
   readonly image?: ImageAsset;
+}
+
+/** A row of "where to start": who is reading, and the two places to go. */
+export interface StartEntry {
+  readonly id: string;
+  readonly reader: string;
+  readonly links: ReadonlyArray<{ readonly label: string; readonly href: string }>;
 }
 
 /** One of the statements in the about section. */
