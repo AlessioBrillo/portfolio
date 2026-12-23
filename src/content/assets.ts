@@ -1,17 +1,20 @@
 import type { ImageAsset } from '@/types/domain';
-import { getWhoPortrait } from './who.ts';
+import { localizeImage } from './localize-image.ts';
+import { PROJECT_IMAGES } from './project-images.ts';
 import { getSportEntries } from './sky.ts';
+import { getWhoPortrait } from './who.ts';
 
 /**
- * Every photo slot the site renders, aggregated for the photo-asset contract
- * (`src/lib/photo-assets.ts`, `npm run photos:check`): the Who portrait and
- * the Sky & Sport grid. A new photo slot must be registered here or the
- * contract cannot see it — the same single-source-of-truth role the
- * case-study registry plays for studies.
+ * Every image the site renders, for the asset contract (`src/lib/photo-assets.ts`,
+ * `npm run photos:check`). An image that is not listed here fails the check as an orphan.
  *
- * Explicit `.ts`-extension imports keep this module loadable by Node's native
- * type stripping (the check scripts import it), by Vite, and by Vitest alike.
+ * Explicit `.ts` imports keep this module loadable by Node's native type stripping (the
+ * check scripts import it), by Vite and by Vitest alike.
  */
 export function getAllImageAssets(): readonly ImageAsset[] {
-  return [getWhoPortrait(), ...getSportEntries().map((entry) => entry.image)];
+  return [
+    getWhoPortrait(),
+    ...getSportEntries().map((entry) => entry.image),
+    ...Object.values(PROJECT_IMAGES).map((image) => localizeImage(image, 'en')),
+  ].filter((image) => image !== undefined);
 }

@@ -1,4 +1,8 @@
 import type { ComponentProps, ReactElement } from 'react';
+import { ImageBlock } from '@/components/ui/ImageBlock';
+import { localizeImage } from '@/content/localize-image';
+import { PROJECT_IMAGES, type ProjectImageId } from '@/content/project-images';
+import { useLocale } from '@/lib/locale';
 
 /**
  * Maps the HTML blocks an MDX case study body can produce onto the design
@@ -36,9 +40,19 @@ type MdxBlockTag =
   | 'th'
   | 'td';
 
-export type MdxComponentMap = Readonly<{
-  [Tag in MdxBlockTag]: (props: ComponentProps<Tag>) => ReactElement;
-}>;
+export type MdxComponentMap = Readonly<
+  {
+    [Tag in MdxBlockTag]: (props: ComponentProps<Tag>) => ReactElement;
+  } & { Picture: typeof Picture }
+>;
+
+/** `<Picture id="..." />` in a study: a project image with its caption, in the page language. */
+function Picture({ id }: { id: ProjectImageId }): ReactElement {
+  const locale = useLocale();
+  // MDX is not type-checked: name the mistake instead of failing on an undefined image.
+  if (!(id in PROJECT_IMAGES)) throw new Error(`Unknown project image "${id}"`);
+  return <ImageBlock {...localizeImage(PROJECT_IMAGES[id], locale)} />;
+}
 
 function H2(props: ComponentProps<'h2'>): ReactElement {
   return (
@@ -175,4 +189,5 @@ export const mdxComponents: MdxComponentMap = {
   tr: TableRow,
   th: TableHeaderCell,
   td: TableCell,
+  Picture,
 };

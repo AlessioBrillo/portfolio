@@ -15,10 +15,6 @@ describe('sky content module', () => {
     for (const entry of entries) {
       expect(entry.title).not.toBe('');
       expect(entry.line).not.toBe('');
-      expect(entry.image.alt).not.toBe('');
-      expect(entry.image.src).toBeUndefined();
-      expect(entry.image.sources).toBeUndefined();
-      expect(entry.image.alt).toContain('pending');
     }
   });
 

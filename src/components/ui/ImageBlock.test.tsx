@@ -4,11 +4,6 @@ import { ImageBlock } from '@/components/ui/ImageBlock';
 import { ToneProvider } from '@/components/ascent/ToneProvider';
 
 describe('ImageBlock', () => {
-  it('renders placeholder text when no src', () => {
-    render(<ImageBlock alt="Placeholder image" />);
-    expect(screen.getByText('Placeholder image')).toBeInTheDocument();
-  });
-
   it('renders an img element when src is provided', () => {
     render(<ImageBlock alt="Photo" src="/photo.jpg" />);
     const img = screen.getByRole('img');
@@ -44,12 +39,6 @@ describe('ImageBlock', () => {
     expect(container.querySelector('figure > div')).not.toHaveStyle('aspect-ratio: 1200 / 1');
   });
 
-  it('keeps the placeholder frame when src is absent even with intrinsic dimensions', () => {
-    const { container } = render(<ImageBlock alt="Photo" width={1200} height={1500} />);
-    expect(screen.getByText('Photo')).toBeInTheDocument();
-    expect(container.querySelector('figure > div')).not.toHaveStyle('aspect-ratio: 1200 / 1500');
-  });
-
   it('renders typed picture sources before the fallback img when given', () => {
     const { container } = render(
       <ImageBlock
@@ -77,19 +66,19 @@ describe('ImageBlock', () => {
   });
 
   it('renders caption when provided', () => {
-    render(<ImageBlock alt="Photo" caption="A nice view" />);
+    render(<ImageBlock src="/photo.jpg" alt="Photo" caption="A nice view" />);
     expect(screen.getByText('A nice view')).toBeInTheDocument();
   });
 
   it('does not render caption when omitted', () => {
-    const { container } = render(<ImageBlock alt="Photo" />);
+    const { container } = render(<ImageBlock src="/photo.jpg" alt="Photo" />);
     expect(container.querySelector('figcaption')).not.toBeInTheDocument();
   });
 
   it('uses the night muted tone for captions when the scene is on night', () => {
     render(
       <ToneProvider initialTone="night">
-        <ImageBlock alt="Photo" caption="A night view" />
+        <ImageBlock src="/photo.jpg" alt="Photo" caption="A night view" />
       </ToneProvider>,
     );
     expect(screen.getByText('A night view')).toHaveClass('text-phosphor-dim');

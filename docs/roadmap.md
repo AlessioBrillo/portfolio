@@ -16,7 +16,7 @@ A snapshot, not a diary. Reasons are in the [ADR index](adr/README.md).
 | First deployment on Vercel    | Author | [`domain-runbook.md`](domain-runbook.md) |
 | Domain                        | Author | [`domain-runbook.md`](domain-runbook.md) |
 | Portrait, tennis, bike photos | Author | [`content/photos.md`](content/photos.md) |
-| Project screenshots           | Open   | Needs the projects running               |
+| Project pages                 | Open   | Images are ready, texts are not          |
 
 ## Known limits
 

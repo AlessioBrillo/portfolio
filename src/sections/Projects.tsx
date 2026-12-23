@@ -24,10 +24,11 @@ export function Projects({ surface = 'scene' }: ProjectsProps): ReactElement {
       />
       <ul className="mt-12 grid list-none grid-cols-1 gap-6 p-0 lg:grid-cols-2">
         {getProjectEntries(locale).map((entry) => (
-          <li key={entry.id}>
+          <li key={entry.id} className={entry.image && 'lg:col-span-2'}>
             <EntryCard
               title={entry.title}
               line={entry.line}
+              image={entry.image}
               meta={`${copy.status[entry.status]} · ${entry.year}`}
               href={entry.href.startsWith('/') ? localizedPath(locale, entry.href) : entry.href}
             />

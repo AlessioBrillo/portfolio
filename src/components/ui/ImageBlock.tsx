@@ -10,13 +10,11 @@ interface ImageBlockProps extends ImageAsset {
 
 /**
  * Hairline-framed image with an optional mono caption. Photos are protagonists —
- * no heavy filters. Renders a labelled placeholder until a real src is provided.
+ * no heavy filters.
  *
  * The asset contract (`ImageAsset`) carries the intrinsic `width`/`height`: the
  * browser reserves the photo's true proportions before bytes arrive, keeping
- * layout shift ~0 (ADR-0009's floor) when real photos land. While `src` is
- * absent the placeholder keeps its own 4/3 frame instead — a ratio for a photo
- * that does not exist would be lying to the layout.
+ * layout shift ~0 (ADR-0009's floor).
  *
  * When `sources` (typed AVIF/WebP variants) are given, the image renders inside
  * a `<picture>` so the browser picks the best supported format; otherwise the
@@ -37,13 +35,15 @@ export function ImageBlock({
   const { tone } = useSceneTone();
   const [isLoaded, setIsLoaded] = useState(false);
   const frameStyle: CSSProperties | undefined =
-    src && width && height ? { aspectRatio: `${width} / ${height}` } : undefined;
+    width && height ? { aspectRatio: `${width} / ${height}` } : undefined;
   const image = (
     <img
       src={src}
       srcSet={srcSet}
       sizes={sizes}
       alt={alt}
+      width={width}
+      height={height}
       loading="lazy"
       decoding="async"
       onLoad={() => setIsLoaded(true)}
@@ -63,24 +63,16 @@ export function ImageBlock({
   return (
     <figure className={cn('flex flex-col gap-3', className)}>
       <div className="relative overflow-hidden border border-black/10" style={frameStyle}>
-        {src ? (
-          <>
-            {!isLoaded && shimmer}
-            {sources && sources.length > 0 ? (
-              <picture>
-                {sources.map((source) => (
-                  <source key={source.type} type={source.type} srcSet={source.srcSet} />
-                ))}
-                {image}
-              </picture>
-            ) : (
-              image
-            )}
-          </>
+        {!isLoaded && shimmer}
+        {sources && sources.length > 0 ? (
+          <picture>
+            {sources.map((source) => (
+              <source key={source.type} type={source.type} srcSet={source.srcSet} sizes={sizes} />
+            ))}
+            {image}
+          </picture>
         ) : (
-          <div className="flex aspect-[4/3] items-center justify-center bg-black/5">
-            <span className={`font-mono text-xs ${SCENE_SOFT_TEXT[tone]}`}>{alt}</span>
-          </div>
+          image
         )}
       </div>
       {caption ? (
