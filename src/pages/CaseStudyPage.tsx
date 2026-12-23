@@ -41,7 +41,7 @@ function StudyError(): ReactElement {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="font-mono text-xs uppercase tracking-widest underline underline-offset-4"
+        className="text-sm font-medium underline underline-offset-4"
       >
         {study.reload}
       </button>
@@ -83,8 +83,8 @@ function StudyNavLink({
         align === 'end' ? 'sm:items-end sm:text-right' : 'sm:items-start',
       )}
     >
-      <span className="font-mono text-xs uppercase tracking-widest text-ink-soft">{label}</span>
-      <span className="font-display text-[length:var(--text-h3)] font-medium text-ink transition-colors group-hover:text-accent">
+      <span className="text-sm font-medium text-ink-soft">{label}</span>
+      <span className="font-display text-[length:var(--text-h3)] font-medium text-ink underline-offset-4 decoration-accent decoration-2 group-hover:underline">
         {study.title}
       </span>
     </Link>
@@ -152,10 +152,10 @@ export function CaseStudyPage(): ReactElement {
 
   return (
     <SubPage section="projects" className="bg-paper text-ink">
-      <div className="mx-auto max-w-[760px] px-6 py-[var(--space-section)]">
+      <div className="mx-auto max-w-[760px] px-6 pb-[var(--space-section)] pt-32">
         <Link
           to={`${localizedPath(locale, '/')}#projects`}
-          className="font-mono text-xs uppercase tracking-widest text-ink-soft no-underline"
+          className="text-sm font-medium text-ink-soft underline-offset-4 decoration-accent decoration-2 hover:underline"
         >
           &larr; {copy.study.all}
         </Link>
@@ -201,7 +201,7 @@ export function CaseStudyPage(): ReactElement {
             <Link
               key={id}
               to={`${localizedPath(locale, '/')}#${id}`}
-              className="inline-flex h-11 items-center font-mono text-xs uppercase tracking-widest text-ink underline-offset-4 hover:underline"
+              className="inline-flex h-11 items-center text-sm font-medium text-ink underline-offset-4 hover:underline"
             >
               {id === 'projects' ? copy.study.all : copy.study.contact}
             </Link>

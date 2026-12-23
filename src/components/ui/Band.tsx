@@ -1,4 +1,5 @@
 import type { ReactElement, ReactNode, CSSProperties } from 'react';
+import { FADE_AFTER } from '@/lib/flight-profile';
 import type { SectionId } from '@/types/domain';
 import { useSceneTone } from '@/components/ascent/tone-context';
 import { cn } from '@/lib/utils';
@@ -56,13 +57,12 @@ export function Band({
         background,
         text,
         'border-y',
+        // Keeps the next heading, and so the fade, below the fold while this one rests.
+        FADE_AFTER.has(id) && 'min-h-svh',
         hairline,
       )}
       style={style}
     >
-      {/* Decorative 12-column blueprint, never a layout container (ADR-0032).
-          `currentColor` follows the live scene tone through the crossfade. */}
-      <div aria-hidden className="blueprint-lines" />
       <div className="relative z-10 mx-auto w-full max-w-page min-w-0">{children}</div>
     </section>
   );

@@ -1,8 +1,6 @@
 @import 'tailwindcss';
 @import './styles/tokens.css';
 @import './styles/typography.css';
-@import './styles/grid.css';
-@import './styles/texture.css';
 @import './styles/flight.css';
 
 @layer base {
@@ -43,10 +41,8 @@
     z-index: 100;
     padding: 0.75rem 1rem;
     background-color: var(--color-accent);
-    color: var(--color-ink);
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    text-transform: uppercase;
+    color: var(--color-paper-elevated);
+    font-weight: 600;
     text-decoration: none;
   }
 
@@ -54,10 +50,10 @@
     top: 1rem;
   }
 
-  /* Selection — accent background, ink text */
+  /* Selection — accent background, white text */
   ::selection {
     background-color: var(--color-accent);
-    color: var(--color-ink);
+    color: var(--color-paper-elevated);
   }
 
   /* Reduced motion — disable all animations and transitions */
@@ -103,60 +99,13 @@
     animation-delay: 0.29s;
   }
 
-  /* Macro typography utilities */
-  .text-macro {
-    font-family: var(--font-display);
-    font-size: var(--text-macro);
-    font-weight: 900;
-    line-height: var(--leading-none);
-    letter-spacing: var(--tracking-tight);
-    text-transform: uppercase;
-  }
-
-  .text-macro-sm {
-    font-family: var(--font-display);
-    font-size: var(--text-macro-sm);
-    font-weight: 900;
-    line-height: var(--leading-none);
-    letter-spacing: var(--tracking-tight-sm);
-    text-transform: uppercase;
-  }
-
-  .text-sector {
-    font-family: var(--font-display);
-    font-size: var(--text-sector);
-    font-weight: 900;
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-tight-sm);
-    text-transform: uppercase;
-  }
-
-  /* Micro typography — telemetry data */
-  .text-micro {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro);
-    font-weight: 500;
-    line-height: var(--leading-normal);
-    letter-spacing: var(--tracking-wider);
-    text-transform: uppercase;
-  }
-
-  .text-micro-sm {
-    font-family: var(--font-mono);
-    font-size: var(--text-micro-sm);
-    font-weight: 500;
-    line-height: var(--leading-normal);
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
-  }
-
-  /* Eyebrow / label */
-  .text-eyebrow {
-    font-family: var(--font-mono);
-    font-size: var(--text-eyebrow);
-    font-weight: 500;
-    line-height: var(--leading-snug);
-    letter-spacing: var(--tracking-widest);
-    text-transform: uppercase;
+  /* Structural rule under a section title */
+  .hr-structural {
+    width: 100%;
+    height: var(--hairline-thick);
+    margin: 0;
+    border: none;
+    background-color: currentColor;
+    opacity: 0.15;
   }
 }

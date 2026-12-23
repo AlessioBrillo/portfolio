@@ -17,8 +17,7 @@ interface EntryCardProps {
 }
 
 /**
- * Telemetry card: zero radius, visible structural border, ASCII corners,
- * macro title, micro meta/description. Hover reveals accent edge.
+ * Square card with a hairline border. Status and year are mono data, the rest is prose.
  */
 const CARD_SURFACE: Record<CardTone, string> = {
   paper: 'border-hairline-light',
@@ -32,11 +31,9 @@ const META_COLOR: Record<CardTone, string> = {
 
 const CARD_BASE = cn(
   'relative flex h-full flex-col justify-between gap-4 p-6',
-  'rounded-none',
-  'border-[var(--hairline-thick)]',
+  'border',
   'transition-[transform,border-color] duration-[var(--duration-normal)] ease-[var(--ease-sharp)]',
-  'hover:-translate-y-2 hover:border-accent active:scale-[0.98] active:translate-y-[1px]',
-  'ascii-corners',
+  'hover:-translate-y-1 hover:border-current active:translate-y-0',
 );
 
 /** A project or study card in the cruise bands; links when a route exists. */
@@ -55,7 +52,7 @@ export function EntryCard({ title, line, meta, href, tone }: EntryCardProps): Re
           {meta ? (
             <span
               className={cn(
-                'font-mono text-[length:var(--text-micro-sm)] uppercase tracking-[var(--tracking-widest)] break-words',
+                'font-mono text-[length:var(--text-micro)] break-words',
                 META_COLOR[effectiveTone],
               )}
             >
@@ -65,7 +62,7 @@ export function EntryCard({ title, line, meta, href, tone }: EntryCardProps): Re
         </div>
         <p
           className={cn(
-            'font-sans text-[length:var(--text-body-sm)] leading-[var(--leading-relaxed)]',
+            'text-[length:var(--text-body)] leading-[var(--leading-relaxed)]',
             META_COLOR[effectiveTone],
           )}
         >

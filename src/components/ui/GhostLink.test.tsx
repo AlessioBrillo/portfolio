@@ -19,8 +19,7 @@ describe('GhostLink', () => {
     render(<GhostLink href="#contact">Contact</GhostLink>);
     const link = screen.getByRole('link');
     expect(link).toHaveClass('text-current', 'no-underline');
-    expect(link).toHaveClass('font-mono', 'uppercase', 'tracking-[var(--tracking-wide)]');
-    expect(link).toHaveClass('hover:text-accent');
+    expect(link).toHaveClass('decoration-accent');
     expect(link).toHaveClass('hover:underline');
   });
 

@@ -11,10 +11,8 @@ import { SITE } from '@/lib/site';
 import { cn } from '@/lib/utils';
 import type { SectionId } from '@/types/domain';
 
-const number = (index: number): string => String(index).padStart(2, '0');
-
 /**
- * The one navigation of the site, on every page (ADR-0035): the numbered list on
+ * The one navigation of the site, on every page (ADR-0035): the section list on
  * wide screens, the current section plus a menu on narrow ones. On the home it
  * observes the section and follows the live scene tone (ADR-0011). Elsewhere the
  * page passes `section` (`null` when it belongs to none) and sets its own tone.
@@ -79,32 +77,32 @@ export function TopBar({ section }: { section?: SectionId | null }): ReactElemen
     <>
       <header
         className={cn(
-          'fixed inset-x-0 top-0 z-30 border-b transition-colors duration-[var(--duration-slow)]',
+          'fixed inset-x-0 top-0 z-30 border-b px-6 transition-colors duration-[var(--duration-slow)]',
           borderClass,
           inDark ? 'bg-night' : 'bg-paper',
           textClass,
         )}
       >
-        <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-6 px-6">
+        <div className="mx-auto flex h-16 max-w-page items-center justify-between gap-6">
           <Link
             to={`${home}#hero`}
-            className={cn('font-display text-base no-underline', textClass)}
+            className={cn('font-display text-base leading-tight no-underline', textClass)}
           >
             {SITE.name}
           </Link>
           <nav aria-label={copy.navLabel} className="hidden items-center gap-6 lg:flex">
-            {SECTION_ORDER.slice(1).map((id, index) => (
+            {SECTION_ORDER.slice(1).map((id) => (
               <Link
                 key={id}
                 to={`${home}#${id}`}
                 aria-current={id === currentSection ? 'true' : undefined}
                 className={cn(
-                  'border-b-2 py-1 font-mono text-xs uppercase tracking-widest no-underline transition-colors hover:text-accent',
+                  'border-b-2 py-1 text-sm font-medium no-underline transition-colors hover:border-accent',
                   id === currentSection ? 'border-accent' : 'border-transparent',
                   textClass,
                 )}
               >
-                {number(index + 1)} {copy.nav[id]}
+                {copy.nav[id]}
               </Link>
             ))}
           </nav>
@@ -116,7 +114,7 @@ export function TopBar({ section }: { section?: SectionId | null }): ReactElemen
                 lang={otherLocale}
                 aria-label={copy.switchLanguage}
                 className={cn(
-                  'inline-flex h-11 min-w-11 items-center justify-center font-mono text-xs uppercase tracking-widest no-underline hover:text-accent',
+                  'inline-flex h-11 min-w-11 items-center justify-center text-sm font-medium no-underline underline-offset-4 decoration-accent decoration-2 hover:underline',
                   textClass,
                 )}
               >
@@ -132,19 +130,12 @@ export function TopBar({ section }: { section?: SectionId | null }): ReactElemen
               }
               onClick={() => setMenuOpen(true)}
               className={cn(
-                'flex h-11 items-center gap-3 border px-3 font-mono text-xs uppercase tracking-wider lg:hidden',
+                'flex h-11 items-center gap-3 whitespace-nowrap border px-3 text-sm font-medium lg:hidden',
                 borderClass,
                 textClass,
               )}
             >
-              {currentSection ? (
-                <>
-                  <span className="max-sm:hidden">
-                    {number(SECTION_ORDER.indexOf(currentSection))} · {copy.nav[currentSection]}
-                  </span>
-                  <span className="sm:hidden">{copy.nav[currentSection]}</span>
-                </>
-              ) : null}
+              {currentSection ? <span>{copy.nav[currentSection]}</span> : null}
               <span aria-hidden>☰</span>
             </button>
           </div>
@@ -160,25 +151,24 @@ export function TopBar({ section }: { section?: SectionId | null }): ReactElemen
           aria-label={copy.navLabel}
           className="fixed inset-0 z-50 flex flex-col justify-center gap-2 overflow-y-auto bg-night px-6 text-phosphor lg:hidden"
         >
-          {SECTION_ORDER.map((id, index) => (
+          {SECTION_ORDER.map((id) => (
             <Link
               key={id}
               to={`${home}#${id}`}
               onClick={() => setMenuOpen(false)}
               aria-current={id === currentSection ? 'true' : undefined}
               className={cn(
-                'flex items-baseline gap-4 border-l-2 py-3 pl-4 font-display text-[length:var(--text-h3)] text-phosphor no-underline',
+                'border-l-2 py-3 pl-4 font-display text-[length:var(--text-h3)] text-phosphor no-underline',
                 id === currentSection ? 'border-accent' : 'border-transparent',
               )}
             >
-              <span className="font-mono text-xs text-phosphor-dim">{number(index)}</span>
               {copy.nav[id]}
             </Link>
           ))}
           <button
             type="button"
             onClick={() => setMenuOpen(false)}
-            className="mt-6 flex h-11 items-center self-start border border-phosphor/20 px-4 font-mono text-xs uppercase tracking-widest"
+            className="mt-6 flex h-11 items-center self-start border border-phosphor/20 px-4 text-sm font-medium"
           >
             {copy.closeMenu}
           </button>

@@ -26,7 +26,7 @@ export function NotFoundPage(): ReactElement {
       <p className="text-phosphor-dim">{notFound.line}</p>
       <Link
         to={localizedPath(locale, '/')}
-        className="font-mono text-xs uppercase tracking-widest text-phosphor no-underline"
+        className="text-sm font-medium text-phosphor no-underline"
       >
         {notFound.back} &rarr;
       </Link>

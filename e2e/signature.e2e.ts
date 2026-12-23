@@ -424,7 +424,7 @@ test.describe('tonal signature', () => {
         // One read for both colours: the engine commits them in the same frame, so
         // any single moment must be readable, even while a slow machine catches up.
         const seen = await page.evaluate((id) => {
-          const eyebrow = document.querySelector(`#${id} header > data`);
+          const eyebrow = document.querySelector(`#${id} header > span`);
           const backdrop = document.querySelector('[data-testid="tonal-backdrop"]');
           if (!eyebrow || !backdrop) return null;
           return {

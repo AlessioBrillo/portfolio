@@ -13,8 +13,8 @@ interface EyebrowProps extends ComponentPropsWithoutRef<'span'> {
 }
 
 /**
- * Editorial telemetry label: mono, uppercase, generous tracking, semantic element.
- * Carries real data (coordinates, dates, altitude, stack) — never decoration.
+ * Mono label for data: a role, a year, a stack. Section names are not data and use
+ * the text face (ADR-0036).
  */
 export function Eyebrow({
   children,
@@ -28,11 +28,7 @@ export function Eyebrow({
   const textClass = effectiveTone === 'paper' ? 'text-ink-soft' : 'text-phosphor-dim';
   return (
     <Component
-      className={cn(
-        'font-mono text-[length:var(--text-micro)] font-medium uppercase tracking-[var(--tracking-widest)]',
-        textClass,
-        className,
-      )}
+      className={cn('font-mono text-[length:var(--text-micro)] font-medium', textClass, className)}
       {...props}
     >
       {children}

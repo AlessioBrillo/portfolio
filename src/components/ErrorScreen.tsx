@@ -20,7 +20,7 @@ export function ErrorScreen(): ReactElement {
         {error.title}
       </h1>
       <p className="max-w-md text-ink-soft">{error.line}</p>
-      <a href={localizedPath(locale, '/')} className="font-mono text-xs uppercase tracking-widest">
+      <a href={localizedPath(locale, '/')} className="text-sm font-medium">
         {error.back} &rarr;
       </a>
     </main>

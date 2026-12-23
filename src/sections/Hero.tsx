@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactElement } from 'react';
 import { Link } from 'react-router-dom';
 import { Band, type Surface } from '@/components/ui/Band';
-import { Eyebrow } from '@/components/ui/Eyebrow';
 import { ButtonLink } from '@/components/ui/ButtonLink';
 import { GhostLink } from '@/components/ui/GhostLink';
 import { useCopy } from '@/hooks/useCopy';
@@ -29,12 +28,7 @@ export function Hero({ surface = 'scene' }: HeroProps): ReactElement {
       surface={surface}
       style={{ '--reveal-offset-px': `${REVEAL_OFFSET_PX}px` } as CSSProperties}
     >
-      <div className="flex min-h-[80vh] flex-col justify-center gap-8">
-        <p className={`flex items-center gap-3 ${rise}`}>
-          <span aria-hidden className="h-px w-8 bg-accent" />
-          <Eyebrow>[ The Ascent ]</Eyebrow>
-        </p>
-
+      <div className="flex min-h-[60vh] flex-col justify-center gap-8">
         <h1
           className={`font-display text-[length:var(--text-macro)] font-medium leading-[var(--leading-tight)] tracking-[var(--tracking-tight)] text-balance ${rise}`}
         >
@@ -42,7 +36,7 @@ export function Hero({ surface = 'scene' }: HeroProps): ReactElement {
         </h1>
 
         <p
-          className={`max-w-[60ch] font-sans text-[length:var(--text-body)] leading-[var(--leading-relaxed)] text-ink ${rise}`}
+          className={`max-w-[40ch] text-[length:var(--text-lead)] leading-[var(--leading-normal)] ${rise}`}
         >
           {copy.hero.manifesto}
         </p>
@@ -56,7 +50,7 @@ export function Hero({ surface = 'scene' }: HeroProps): ReactElement {
 
         <Link
           to="#about"
-          className={`font-mono text-[length:var(--text-micro)] uppercase tracking-[var(--tracking-widest)] text-ink-soft no-underline transition-colors hover:text-accent ${rise}`}
+          className={`text-sm font-medium text-ink-soft no-underline underline-offset-4 decoration-accent decoration-2 hover:underline ${rise}`}
         >
           <span aria-hidden>&darr;</span> {copy.hero.scroll}
         </Link>
