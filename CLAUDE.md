@@ -4,10 +4,9 @@ Guidance for AI assistants (and humans) working in this repository.
 
 ## What this is
 
-**The Ascent** — a single-page, scroll-driven personal portfolio. Scrolling gains
-altitude: the page climbs from ground (paper tones, daylight) to night, and the
-light/dark shift is the journey, not a toggle. The repo is itself part of the
-portfolio, so code quality and documentation are first-class.
+**The Ascent**: the personal site of Alessio Brillo. One page whose backdrop climbs from
+paper to night and back as you scroll. The repository is part of the portfolio, so code
+and documentation count as much as the page.
 
 ## Stack
 
@@ -36,8 +35,9 @@ MDX (case studies), React Router (case-study routes), Vitest. Package manager: *
 - Decisions: `docs/adr/`
 - Design tokens: `src/styles/tokens.css` (`@theme`),
   `src/styles/typography.css`
-- Page order and bands: `docs/architecture/page-architecture.md`,
-  `src/lib/altitude.ts`
+- Page order and navigation: `docs/architecture/page-architecture.md`,
+  `src/lib/flight-profile.ts`
+- Look and components: `DESIGN.md`. Voice and claims: `PRODUCT.md`, `docs/content/rules.md`
 - Roadmap and current phase: `docs/roadmap.md`
 
 ## Local gates
@@ -69,7 +69,7 @@ GitHub Actions is not the gate. The single source of truth is `.woodpecker/ci.ym
 ## Current state
 
 One page of five sections (ADR-0030) in Italian at `/` and English at `/en` (ADR-0031),
-one case study, legal pages. The site is not deployed yet.
+one case study, legal pages, no analytics (ADR-0033). The site is not deployed yet.
 
 - **Only verifiable claims ship.** The author is a high-school student; flying is a
   passion and the ultralight licence a future goal. `public-claims.test.ts` enforces this.

@@ -1,96 +1,72 @@
-# The Ascent — Personal Portfolio
+# The Ascent
+
+The personal site of Alessio Brillo.
 
 > Student building open-source software and firmware, curious about AI, physics
 > and flight.
 
-A single-page, scroll-driven portfolio built on one idea: **scrolling flies a
-flight profile.** The page opens at ground level in full daylight and moves
-through bands — ground, climb, cruise, descent, night — each a domain of the
-author's life. Cruise sits above the cloud deck, where the sky is dark even by
-day; the descent breaks back into daylight before the night landing. Light and
-dark are not a toggle; they are the journey. (See
-[ADR-0010](docs/adr/0010-flight-profile-tonal-bands.md).)
+![The hero on paper and the projects on night](docs/design/screenshot.png)
 
-This repository is part of the portfolio: it is meant to read as carefully as
-the site itself. Code, docs and commits are English-only; the public legal pages
-are Italian (binding) with an English courtesy translation.
+One page whose background starts as paper, turns to night under the projects and returns
+to paper before the end. The text stays readable on the way, and a browser test checks it.
+Italian at `/`, English at `/en`.
 
-## Tech stack
+**Status:** working, not deployed yet. Photographs and a domain are missing. See
+[`docs/roadmap.md`](docs/roadmap.md).
 
-| Concern           | Choice                                                        |
-| ----------------- | ------------------------------------------------------------- |
-| Framework / build | React 19 · Vite 8 · TypeScript 5 (strict)                     |
-| Styling           | Tailwind CSS 4 (CSS-first tokens via `@theme`)                |
-| Tonal engine      | Layout-driven scroll handler + pure state function (ADR-0026) |
-| Long-form content | MDX, code-split per case study                                |
-| Routing           | React Router (shareable `/{domain}/{slug}` case-study routes) |
-| Tests             | Vitest + Testing Library + Playwright                         |
-| Quality           | ESLint · Prettier · Husky · commitlint · Woodpecker gate      |
+## Worth reading
 
-See [`docs/adr/`](docs/adr/) for the reasoning behind each choice.
+- [How it works and what went wrong](src/content/case-studies/work-the-ascent.mdx), the
+  case study on the site.
+- [`src/lib/tonal-state.ts`](src/lib/tonal-state.ts), the background as a pure function of
+  scroll position.
+- [`e2e/signature.e2e.ts`](e2e/signature.e2e.ts), the contrast checks in a real browser.
+- [`docs/adr/`](docs/adr/), every decision with the options that lost.
 
-## Getting started
+## Run it
+
+Node 24 or later.
 
 ```bash
 npm install
 npm run dev        # http://localhost:5173
 ```
 
-### Scripts
+| Command                              | What it does                                       |
+| ------------------------------------ | -------------------------------------------------- |
+| `npm run ci`                         | Lint, format, types, tests, build, artifact checks |
+| `npm run ci:domain`                  | The same build as if a domain were configured      |
+| `npm run e2e`, `npm run e2e:preview` | Browser tests on the dev server and on the build   |
+| `npm run images`                     | Optimise photos into `public/photos/`              |
+| `npm run og`, `npm run icon`         | Render the social card and the touch icon          |
 
-| Script                               | What it does                                 |
-| ------------------------------------ | -------------------------------------------- |
-| `npm run dev`                        | Vite dev server                              |
-| `npm run build`                      | Typecheck then production build to `dist/`   |
-| `npm run preview`                    | Preview the production build                 |
-| `npm run typecheck`                  | `tsc --noEmit`                               |
-| `npm run lint`                       | ESLint over `src/`                           |
-| `npm run format` / `format:check`    | Prettier write / check                       |
-| `npm test` / `npm run test:coverage` | Vitest, once / with coverage thresholds      |
-| `npm run e2e` / `e2e:preview`        | Playwright signature harness (dev / preview) |
-| `npm run images`                     | Optimize raw photos into `public/photos/`    |
-| `npm run og` / `icon`                | Re-render the social card / touch icon PNG   |
-| `npm run ci` / `ci:domain`           | Local gate / domain-mode artifact check      |
+## Built with
 
-## Project structure
+React 19, TypeScript, Vite 8, Tailwind CSS 4, MDX, React Router, Vitest, Playwright. No
+animation library, no analytics, no cookies.
 
 ```
 src/
-├─ sections/        # the eight bands of the page (Hero ... Contact)
-├─ components/      # small disciplined component set + navigation
-├─ pages/           # Home, Archive, Privacy, Legal, CaseStudy, NotFound
-├─ content/         # case studies (MDX), legal copy, content modules
-├─ hooks/           # scroll, altitude, tone and document-head hooks
-├─ lib/             # pure logic: tone, sitemap, legal routes, site identity
-├─ styles/          # tokens.css, typography.css, flight.css
-└─ types/           # domain model
+├─ sections/     the five sections of the page
+├─ content/      texts in both languages, case studies, legal copy
+├─ components/   backdrop, navigation, interface pieces
+├─ hooks/        scroll, tone and document head
+├─ lib/          pure logic, tested without a browser
+├─ pages/        routes
+└─ styles/       design tokens
 ```
 
 ## Documentation
 
-| Area                                       | Where                                        |
-| ------------------------------------------ | -------------------------------------------- |
-| Architecture decisions (ADRs)              | [`docs/adr/`](docs/adr/)                     |
-| Design system (color, type, space, motion) | [`docs/design-system/`](docs/design-system/) |
-| Page architecture, navigation, components  | [`docs/architecture/`](docs/architecture/)   |
-| Content direction and pipelines            | [`docs/content/`](docs/content/)             |
-| Status and open inputs                     | [`docs/roadmap.md`](docs/roadmap.md)         |
-| Legal / privacy assessment (internal)      | [`docs/legal/`](docs/legal/)                 |
+[Design system](DESIGN.md) · [Product](PRODUCT.md) ·
+[Page architecture](docs/architecture/page-architecture.md) ·
+[Content rules](docs/content/rules.md) · [Deployment](docs/domain-runbook.md) ·
+[Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 
-## Status
-
-Work in progress. The page, the tonal engine and the test harness work; the
-content is being rebuilt so that it only states what can be verified. One case
-study is published, about this repository. Photographs, an Italian version and a
-custom domain are still missing. See [`docs/roadmap.md`](docs/roadmap.md).
-
-The single source of truth for CI is `.woodpecker/ci.yml`. Locally, run the same
-commands on a throwaway copy (`ci-local` where available). See
-[`CONTRIBUTING.md`](CONTRIBUTING.md).
+The CI gate is `.woodpecker/ci.yml`.
 
 ## Licence
 
-Source code, configuration and build scripts: [MIT](LICENSE). Site content,
-case studies and images: all rights reserved ([CONTENT-LICENSE](CONTENT-LICENSE)).
-Fonts: SIL OFL 1.1 ([public/fonts/OFL.txt](public/fonts/OFL.txt)). Credits are in
-[NOTICE](NOTICE) and on the site's Legal page.
+Code: [MIT](LICENSE). Texts, case studies and images: all rights reserved
+([CONTENT-LICENSE](CONTENT-LICENSE)). Fonts: SIL OFL 1.1
+([OFL.txt](public/fonts/OFL.txt)). Credits in [NOTICE](NOTICE).

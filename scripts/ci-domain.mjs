@@ -5,12 +5,7 @@ import { readFileSync } from 'node:fs';
 import { getPublishedCaseStudies } from '../src/content/case-studies/registry.ts';
 import { LEGAL_ROUTES } from '../src/lib/legal.ts';
 
-const env = {
-  ...process.env,
-  VITE_SITE_URL: 'https://example.com',
-  VITE_PLAUSIBLE_SRC: 'https://plausible.io/js/script.js',
-  VITE_PLAUSIBLE_DOMAIN: 'example.com',
-};
+const env = { ...process.env, VITE_SITE_URL: 'https://example.com' };
 // `build` already runs validate-site-url, generate-sitemap and finalize-dist (postbuild).
 for (const cmd of ['npm run build', 'npm run bundle:check:ci', 'npm run deploy:check']) {
   execSync(cmd, { stdio: 'inherit', env });

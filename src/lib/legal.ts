@@ -6,7 +6,7 @@
  */
 
 /** Last meaningful change to the legal copy, used as the sitemap `lastmod`. */
-export const LEGAL_UPDATED = '2026-11-23';
+export const LEGAL_UPDATED = '2026-12-23';
 
 export interface LegalRoute {
   readonly path: '/privacy' | '/legal';
@@ -19,7 +19,7 @@ export const LEGAL_ROUTES: readonly LegalRoute[] = [
   {
     path: '/privacy',
     title: 'Privacy',
-    description: 'How this personal portfolio handles technical data and cookieless analytics.',
+    description: 'How this personal portfolio handles technical data.',
   },
   {
     path: '/legal',
@@ -33,19 +33,4 @@ export function legalRoute(path: LegalRoute['path']): LegalRoute {
   const route = LEGAL_ROUTES.find((candidate) => candidate.path === path);
   if (!route) throw new Error(`Unknown legal route: ${path}`);
   return route;
-}
-
-/**
- * The address used in the privacy notice for rights requests. Before the
- * domain lands the public mailbox stays the one already used by the site;
- * once a canonical origin is configured the dedicated `privacy@` alias on
- * that domain takes over automatically. The alias must exist before launch.
- */
-export function privacyEmail(siteUrl: string, fallback: string): string {
-  if (!siteUrl) return fallback;
-  try {
-    return `privacy@${new URL(siteUrl).hostname}`;
-  } catch {
-    return fallback;
-  }
 }

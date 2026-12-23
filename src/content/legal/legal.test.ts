@@ -36,11 +36,11 @@ describe('legal content', () => {
     }
   });
 
-  it('names the hosting and analytics providers in the privacy notice', () => {
+  it('names the hosting provider and claims no analytics', () => {
     const italian = privacyDocuments(ADDRESS)[0]!;
     const text = JSON.stringify(italian.sections);
     expect(text).toContain('Vercel');
-    expect(text).toContain('Plausible');
+    expect(text).not.toContain('Plausible');
     expect(text).toContain('Garante');
   });
 

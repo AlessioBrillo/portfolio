@@ -4,7 +4,7 @@ import { LegalDocumentView } from '@/components/ui/LegalDocumentView';
 import { LegalNav } from '@/components/ui/LegalNav';
 import { legalDocuments } from '@/content/legal/terms';
 import { useDocumentMeta } from '@/hooks/useDocumentMeta';
-import { legalRoute, privacyEmail } from '@/lib/legal';
+import { legalRoute } from '@/lib/legal';
 import { canonicalOrigin, SITE } from '@/lib/site';
 
 /** Terms, licensing and credits (Italian binding, English courtesy translation). */
@@ -27,7 +27,7 @@ export function LegalPage(): ReactElement {
           </h1>
         </header>
         <div className="mt-12">
-          <LegalDocumentView documents={legalDocuments(privacyEmail(SITE.siteUrl, SITE.email))} />
+          <LegalDocumentView documents={legalDocuments(SITE.email)} />
         </div>
         <LegalNav current="/legal" />
       </div>

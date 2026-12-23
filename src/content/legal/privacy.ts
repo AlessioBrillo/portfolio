@@ -2,9 +2,8 @@ import { LEGAL_UPDATED } from '@/lib/legal';
 import type { LegalDocument } from '@/types/legal';
 
 /**
- * The privacy notice for this site, in both languages. It describes what this
- * specific portfolio does — no cookieless template — and takes the rights
- * address as an argument so the single source of truth stays in `lib/legal`.
+ * The privacy notice for this site, in both languages. It describes only what
+ * this site does; the rights address is an argument.
  */
 export function privacyDocuments(email: string): readonly LegalDocument[] {
   return [
@@ -26,33 +25,29 @@ export function privacyDocuments(email: string): readonly LegalDocument[] {
           id: 'data',
           heading: '2. Dati trattati',
           paragraphs: [
-            'Questo sito non ha form, account o area riservata. Non imposta cookie e non usa localStorage o sessionStorage. Come qualunque sito statico, riceve però dati tecnici di trasporto: indirizzo IP, User-Agent, URL richiesta, referrer e orario della richiesta.',
-            'Per le statistiche di lettura uso Plausible, in modalità senza cookie. Il proxy del sito inoltra a Plausible l’indirizzo IP per il conteggio dei visitatori unici; Plausible lo usa per il calcolo e non lo conserva nei propri log, restituendo solo dati aggregati.',
+            'Questo sito non ha form, account o area riservata. Non imposta cookie e non usa localStorage o sessionStorage. Come qualunque sito statico, riceve però dati tecnici di trasporto: indirizzo IP, User-Agent, URL richiesta, referrer e orario della richiesta. Non ci sono statistiche di lettura.',
           ],
         },
         {
           id: 'purposes',
           heading: '3. Finalità e base giuridica',
           paragraphs: [
-            'I dati tecnici sono trattati per erogare il sito in modo sicuro e per capire quali contenuti vengono letti. La base giuridica è il legittimo interesse del titolare a mantenere e migliorare un portfolio personale, con impatto minimo perché non ci sono identificatori persistenti, profilazione o tracciamento fra siti.',
+            'I dati tecnici sono trattati per erogare il sito in modo sicuro. La base giuridica è il legittimo interesse del titolare a mantenere un portfolio personale, con impatto minimo perché non ci sono identificatori persistenti, profilazione o tracciamento fra siti.',
           ],
         },
         {
           id: 'recipients',
           heading: '4. Destinatari e trasferimenti',
           paragraphs: [
-            'I dati sono trattati da Vercel (hosting e log di esecuzione, Stati Uniti) e da Plausible (analytics, Unione Europea). Entrambi operano come responsabili del trattamento ai sensi di un accordo di livello di servizio dati (DPA); per Vercel si applicano le clausole contrattuali standard o il Data Privacy Framework.',
+            'I dati sono trattati da Vercel (hosting e log di esecuzione, Stati Uniti), che opera come responsabile del trattamento secondo il proprio accordo sul trattamento dei dati (DPA); si applicano le clausole contrattuali standard o il Data Privacy Framework.',
           ],
-          items: [
-            'Vercel — https://vercel.com/legal/privacy-policy',
-            'Plausible — https://plausible.io/data-policy',
-          ],
+          items: ['Vercel — https://vercel.com/legal/privacy-policy'],
         },
         {
           id: 'retention',
           heading: '5. Conservazione',
           paragraphs: [
-            'I log tecnici di Vercel sono conservati per il tempo previsto dal piano di hosting e poi rimossi automaticamente. Plausible conserva solo dati aggregati secondo la propria policy; l’indirizzo IP non viene memorizzato. Le email inviate per richieste di diritti sono conservate solo per il tempo necessario a rispondere.',
+            'I log tecnici di Vercel sono conservati per il tempo previsto dal piano di hosting e poi rimossi automaticamente. Le email inviate per richieste di diritti sono conservate solo per il tempo necessario a rispondere.',
           ],
         },
         {
@@ -73,7 +68,7 @@ export function privacyDocuments(email: string): readonly LegalDocument[] {
           id: 'changes',
           heading: '8. Modifiche',
           paragraphs: [
-            `Questa informativa viene aggiornata quando cambiano hosting, analytics o finalità. La data dell’ultima modifica è ${LEGAL_UPDATED}; le versioni precedenti sono nella cronologia pubblica del repository.`,
+            `Questa informativa viene aggiornata quando cambiano hosting o finalità. La data dell’ultima modifica è ${LEGAL_UPDATED}; le versioni precedenti sono nella cronologia pubblica del repository.`,
           ],
         },
       ],
@@ -96,33 +91,29 @@ export function privacyDocuments(email: string): readonly LegalDocument[] {
           id: 'data',
           heading: '2. Data processed',
           paragraphs: [
-            'This site has no forms, accounts or members area. It sets no cookies and uses no localStorage or sessionStorage. Like any static site, it still receives transport data: IP address, User-Agent, requested URL, referrer and request time.',
-            'Reading statistics use Plausible, without cookies. The site proxy forwards the IP address to Plausible to count unique visitors; Plausible uses it for that calculation and does not keep it in its logs, returning aggregate data only.',
+            'This site has no forms, accounts or members area. It sets no cookies and uses no localStorage or sessionStorage. Like any static site, it still receives transport data: IP address, User-Agent, requested URL, referrer and request time. There are no analytics.',
           ],
         },
         {
           id: 'purposes',
           heading: '3. Purposes and legal basis',
           paragraphs: [
-            'Transport data is processed to serve the site securely and to understand which content is read. The legal basis is the controller’s legitimate interest in maintaining and improving a personal portfolio, with minimal impact because there are no persistent identifiers, no profiling and no cross-site tracking.',
+            'Transport data is processed to serve the site securely. The legal basis is the controller’s legitimate interest in maintaining a personal portfolio, with minimal impact because there are no persistent identifiers, no profiling and no cross-site tracking.',
           ],
         },
         {
           id: 'recipients',
           heading: '4. Recipients and transfers',
           paragraphs: [
-            'Data is processed by Vercel (hosting and runtime logs, United States) and Plausible (analytics, European Union), both acting as processors under a data processing agreement. For Vercel, standard contractual clauses or the Data Privacy Framework apply.',
+            'Data is processed by Vercel (hosting and runtime logs, United States), acting as a processor under its data processing agreement (DPA). Standard contractual clauses or the Data Privacy Framework apply.',
           ],
-          items: [
-            'Vercel — https://vercel.com/legal/privacy-policy',
-            'Plausible — https://plausible.io/data-policy',
-          ],
+          items: ['Vercel — https://vercel.com/legal/privacy-policy'],
         },
         {
           id: 'retention',
           heading: '5. Retention',
           paragraphs: [
-            'Vercel runtime logs are kept for the period set by the hosting plan and then removed automatically. Plausible keeps aggregate data only under its own policy; the IP address is not stored. Emails about rights requests are kept only as long as needed to reply.',
+            'Vercel runtime logs are kept for the period set by the hosting plan and then removed automatically. Emails about rights requests are kept only as long as needed to reply.',
           ],
         },
         {
@@ -143,7 +134,7 @@ export function privacyDocuments(email: string): readonly LegalDocument[] {
           id: 'changes',
           heading: '8. Changes',
           paragraphs: [
-            `This notice is updated when hosting, analytics or purposes change. The last change is dated ${LEGAL_UPDATED}; earlier versions are in the repository’s public history.`,
+            `This notice is updated when hosting or purposes change. The last change is dated ${LEGAL_UPDATED}; earlier versions are in the repository’s public history.`,
           ],
         },
       ],

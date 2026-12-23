@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { getPublishedCaseStudies } from '../src/content/case-studies/registry';
-import { hasAnalytics, hasCanonicalOrigin } from './env';
+import { hasCanonicalOrigin } from './env';
 
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -42,42 +42,15 @@ test.describe('case study routes', () => {
     await expect(page).toHaveTitle(/Lost altitude/);
   });
 
-  test('analytics beacon matches the deploy-time env pair (ADR-0013/0020)', async ({ page }) => {
-    await page.goto('/');
-    await expect(page.locator('script[data-domain]')).toHaveCount(hasAnalytics ? 1 : 0);
-  });
-
-  test('preview deploy without env vars makes no requests to plausible.io (ADR-0020)', async ({ page }) => {
-    test.skip(hasAnalytics, 'Only meaningful on pre-domain deployments (no Plausible env vars).');
-
-    const plausibleRequests: string[] = [];
+  test('the page talks to no other origin', async ({ page, baseURL }) => {
+    const foreign: string[] = [];
     page.on('request', (request) => {
-      const url = request.url();
-      if (url.includes('plausible.io')) {
-        plausibleRequests.push(url);
-      }
+      const url = new URL(request.url());
+      if (url.protocol.startsWith('http') && url.origin !== baseURL) foreign.push(request.url());
     });
-
     await page.goto('/');
     await page.waitForLoadState('networkidle');
-
-    // Verify GET /js/script.js falls through to SPA fallback (dev HTML in dev, index.html in prod)
-    // Not to plausible.io. In dev mode, Vite serves the dev HTML for unmatched routes.
-    const scriptResponse = await page.request.get('/js/script.js');
-    expect(scriptResponse.status()).toBe(200);
-    const scriptContent = await scriptResponse.text();
-    expect(scriptContent.toLowerCase()).toContain('<!doctype html>');
-
-    // POST /api/event: in dev mode Vite returns 404 (no route), in production Vercel middleware handles it.
-    // Either way, it must NOT reach plausible.io. Accept 200 (prod) or 404 (dev).
-    const eventResponse = await page.request.post('/api/event', { data: {} });
-    expect([200, 404]).toContain(eventResponse.status());
-    if (eventResponse.status() === 200) {
-      const eventContent = await eventResponse.text();
-      expect(eventContent.toLowerCase()).toContain('<!doctype html>');
-    }
-
-    expect(plausibleRequests, 'No requests to plausible.io should be made on preview').toHaveLength(0);
+    expect(foreign).toEqual([]);
   });
 
   test('prev/next navigation walks the curated order end to end', async ({ page }, testInfo) => {

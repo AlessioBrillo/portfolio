@@ -37,14 +37,6 @@ function stubFetch(routes: Record<string, StubRoute>): typeof fetch {
 function greenRoutes(): Record<string, StubRoute> {
   return {
     [`GET ${ORIGIN}/`]: { headers: VERCEL_HEADERS, body: '<html></html>' },
-    [`GET ${ORIGIN}/js/script.js`]: {
-      headers: { 'content-type': 'application/javascript', 'X-Plausible-Proxy': 'active' },
-      body: '/* plausible */',
-    },
-    [`POST ${ORIGIN}/api/event`]: {
-      headers: { 'content-type': 'application/json', 'X-Plausible-Proxy': 'active' },
-      body: '{}',
-    },
     [`GET ${ORIGIN}/sitemap.xml`]: {
       headers: { 'content-type': 'application/xml' },
       body: '<urlset><url><loc>https://example.com/</loc></url></urlset>',
@@ -66,7 +58,7 @@ function names(results: readonly SmokeCheck[]): Record<string, SmokeCheck['statu
 }
 
 describe('runSmokeChecks', () => {
-  it('passes everything on a healthy domain-mode deploy with analytics on', async () => {
+  it('passes everything on a healthy domain-mode deploy', async () => {
     const results = await runSmokeChecks(ORIGIN, stubFetch(greenRoutes()), {
       apexHost: 'example.com',
     });
@@ -85,18 +77,12 @@ describe('runSmokeChecks', () => {
     expect(hasSmokeFailures(full)).toBe(false);
   });
 
-  it('passes the inert pre-domain deploy and skips domain-only checks', async () => {
+  it('passes the pre-domain deploy and skips domain-only checks', async () => {
     const routes = greenRoutes();
     const results = await runSmokeChecks(
       ORIGIN,
       stubFetch({
         ...routes,
-        [`GET ${ORIGIN}/js/script.js`]: {
-          status: 404,
-          headers: { 'content-type': 'text/plain; charset=utf-8', 'X-Plausible-Proxy': 'inactive' },
-          body: 'Not found',
-        },
-        [`POST ${ORIGIN}/api/event`]: { status: 404, headers: { 'X-Plausible-Proxy': 'inactive' } },
         [`GET ${ORIGIN}/sitemap.xml`]: { status: 404 },
         [`GET ${ORIGIN}/robots.txt`]: {
           headers: { 'content-type': 'text/plain' },
@@ -105,55 +91,10 @@ describe('runSmokeChecks', () => {
       }),
     );
     const byName = names(results);
-    expect(byName['analytics-script']).toBe('pass');
-    expect(byName['analytics-beacon']).toBe('pass');
     expect(byName['sitemap']).toBe('skip');
     expect(byName['robots']).toBe('pass');
     expect(byName['apex-redirect']).toBe('skip');
     expect(hasSmokeFailures(results)).toBe(false);
-  });
-
-  it('fails when the script path serves fallback HTML as JavaScript', async () => {
-    const results = await runSmokeChecks(
-      ORIGIN,
-      stubFetch({
-        ...greenRoutes(),
-        [`GET ${ORIGIN}/js/script.js`]: {
-          headers: { 'content-type': 'text/html' },
-          body: '<html></html>',
-        },
-      }),
-    );
-    expect(names(results)['analytics-script']).toBe('fail');
-    expect(hasSmokeFailures(results)).toBe(true);
-  });
-
-  it('fails when the beacon answers HTML', async () => {
-    const results = await runSmokeChecks(
-      ORIGIN,
-      stubFetch({
-        ...greenRoutes(),
-        [`POST ${ORIGIN}/api/event`]: {
-          headers: { 'content-type': 'text/html' },
-          body: '<html></html>',
-        },
-      }),
-    );
-    expect(names(results)['analytics-beacon']).toBe('fail');
-  });
-
-  it('fails on an unexpected beacon status', async () => {
-    const results = await runSmokeChecks(
-      ORIGIN,
-      stubFetch({
-        ...greenRoutes(),
-        [`POST ${ORIGIN}/api/event`]: {
-          status: 502,
-          headers: { 'content-type': 'application/json' },
-        },
-      }),
-    );
-    expect(names(results)['analytics-beacon']).toBe('fail');
   });
 
   it('fails when the root does not serve HTML', async () => {
@@ -172,7 +113,7 @@ describe('runSmokeChecks', () => {
         [`GET ${ORIGIN}/`]: {
           headers: {
             'content-type': 'text/html',
-            'content-security-policy': "script-src 'self' plausible.io",
+            'content-security-policy': "script-src 'self' https://tracker.example",
           },
           body: '<html></html>',
         },
