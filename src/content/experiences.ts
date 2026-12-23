@@ -13,8 +13,8 @@ const EXPERIENCE_ENTRIES: readonly ExperienceEntry[] = [
   },
   {
     id: 'vds',
-    title: 'Flying the VDS pattern',
-    line: 'Ultralight flying with the VDS licence: discipline in the air, and the view that rewards it.',
+    title: 'Aiming for the sky',
+    line: 'Aviation is the goal that shapes this site: a future ultralight licence.',
   },
   {
     id: 'court-and-trail',

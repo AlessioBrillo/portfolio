@@ -10,7 +10,7 @@ flourish per area**, never accumulate.
   single source; `public/apple-touch-icon.png` (180x180, paper background) and
   `public/site.webmanifest` derive from it. Regenerate the PNG with `npm run icon`
   whenever the glyph or palette changes.
-- **Metadata that tells the truth** — dates, VDS coordinates, altitude, stack: no
+- **Metadata that tells the truth** — dates, status, altitude, stack: no
   decorative labels.
 - **One easter egg**, consistent with the curious character — in the Night band, a
   faint constellation surfaces on a deliberate gesture. Just one. Rewards explorers,

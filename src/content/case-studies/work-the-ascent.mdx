@@ -2,7 +2,7 @@
 
 The Ascent is this site — the portfolio you are reading, and the artifact this
 case study is about. It is a single-page, scroll-driven website whose scroll
-*is* the design: the page climbs from paper-toned daylight to night, and the
+_is_ the design: the page climbs from paper-toned daylight to night, and the
 light/dark shift is the journey, not a toggle. The signature is a tonal
 crossfade driven by a layout-driven scroll handler and a pure tonal state
 function (ADR-0026) — an "ascent" that rises and falls like a real flight
@@ -22,7 +22,7 @@ A portfolio has to prove its claims, and the claims here are hard to prove:
 1. **A tonal scroll engine must stay legible at every instant.** The backdrop
    crosses from paper to night and back. Text that sits on the wrong half of
    the flight fails WCAG contrast; text that flips at the wrong moment is
-   worse than static. The crossfade has to be *engineered* — per family, per
+   worse than static. The crossfade has to be _engineered_ — per family, per
    direction — not styled by eye.
 2. **Motion must respect the user's body.** `prefers-reduced-motion` is not a
    courtesy here; it is a second, discrete implementation of the whole
@@ -46,8 +46,8 @@ night (`src/lib/altitude.ts`, ADR-0010), and the tonal engine
 (`useSceneTonePublisher` + `TonalScene`) publishes the live backdrop tone through
 React context (ADR-0011). Scene text follows that tone, and each text family
 flips at its own per-direction equal-legibility line, computed by bisection
-over the actual blend so the body family clears 4.5:1 at every instant of both
-crossfades (ADR-0012).
+over the actual blend (ADR-0012). The body family holds AA except in a small
+window around its flip line, where a documented 4.0:1 floor applies (ADR-0023).
 
 ### Decision 2 — The tonal engine is tested by a harness that renders it
 
@@ -82,18 +82,15 @@ The artefacts of the project are the parts of the repo that survive the
   Vitest with a CI-enforced coverage threshold, Husky pre-commit, commitlint
   Conventional Commits, and a CI pipeline that runs them all; the browser
   harness renders the signature across five viewport projects.
-- **Accessibility as a measured result** — a Lighthouse run on headless
-  Chrome with reduced motion scored 100 on accessibility, 100 on
-  best-practices, zero CLS; small-text contrast is AA-safe on every surface.
 - **Self-hosted typography** — Latin-subset fonts (Archivo / Archivo Black / JetBrains Mono) committed with their OFL licences (ADR-0007, ADR-0022): the typography
   cannot rot behind a CDN.
 
 ## Result / Reflection
 
-The meta-result is the same one the VDS licence taught, mirrored in code:
+The meta-result:
 
 1. **Decision hygiene beats cleverness.** The best engineering decision in
-   this repo is the *discipline* one: record why, keep the files small, never
+   this repo is the _discipline_ one: record why, keep the files small, never
    mutate, and let the CI say no. The scroll engine is the scenographic
    exception, and it is the exception on purpose (ADR-0004, ADR-0010).
 2. **An invariant you test is real.** Equal legibility through a live blend
@@ -103,18 +100,9 @@ The meta-result is the same one the VDS licence taught, mirrored in code:
    floor, and the e2e harness do the talking that a "tech stack" line in a CV
    cannot.
 
-Building this site rewired how I approach every project:
+## What is still missing
 
-1. **The flight profile is the architecture.** Modelling the scroll journey as ground → climb → cruise → descent → night (`src/lib/altitude.ts`) forced every section to earn its altitude. In my other work, I now start with a "flight plan" before a single line of code: what is the ground truth, where is the cruise (the serious core a reviewer sees), and how do we land? If a feature does not map to a band, it does not ship.
-
-2. **An invariant you test is real; an invariant you document is aspirational.** Equal legibility through a live blend (ADR-0012) was a design opinion until the Playwright harness asserted both crossfades in both motion modes across five viewports. Now it is a contract the repo keeps. I carry this into every system: if the correctness property cannot be asserted in CI, it is not a requirement — it is a hope.
-
-3. **The tonal engine is the scenographic exception, and it is the exception on purpose** (ADR-0004, ADR-0010). Everything else — typecheck, lint, format, coverage, bundle budget, photo contract, deploy routing — is disciplined, boring, and enforced. The only thing that flies is the signature. In my other work, I now explicitly designate *one* scenographic exception per project and constrain everything else to the quality floor. The contrast makes the exception visible and the floor defensible.
-
-4. **Content-last shipping is honest.** The structure waited on the words, the photos, and the domain. If the structure is the discipline, the content is the test: whether it survives real images, real copy, and a real deployment is the next check-ride. That mindset — build the runway first, then land the aircraft — is the transferable part.
-
-Would I do it differently? The site shipped content-last, which is honest —
-the structure is now waiting on the words, the photos, and the domain. If the
-structure is the discipline, the content is the test: whether it survives
-real images, real copy, and a real deployment is the next check-ride.
-
+The structure shipped before the content. The photo slots are empty, the page
+still has more bands than it has stories to tell, and an earlier version
+published studies that did not describe work I could back up. They were removed,
+and a test now fails if those claims come back.

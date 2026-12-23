@@ -21,7 +21,8 @@ first impression is frequently the OG preview, then the hero within ~2 seconds.
 ## Product Purpose
 
 A single-page, scroll-driven personal portfolio ("The Ascent") for Alessio Brillo
-— student of AI and physics, ultralight pilot (VDS), sportsperson, builder. The
+— high-school student and builder of open-source software and hardware. Flying is
+a passion and an ultralight licence is a future goal, never a credential. The
 repository is itself part of the portfolio: code and docs are meant to read as
 carefully as the site. Success = a recruiter reaches the serious work and trusts
 it within seconds, while a curious visitor is pulled all the way down the journey.
@@ -34,13 +35,13 @@ journey, not a toggle (see `docs/adr/`, esp. ADR-0001, ADR-0004, ADR-0010).
 ## Brand Personality
 
 - **Three words:** enterprising, adventurous, curious.
-- **Voice:** active, sober, specific. Show, never sell — "I trained a transformer
-  on an Italian-language corpus" beats "passionate AI enthusiast." Adjectives are
+- **Voice:** active, sober, specific. Show, never sell — "Tested on a simulated
+  band, not on hardware yet" beats "passionate AI enthusiast." Adjectives are
   earned by evidence, not asserted.
 - **Emotional goal:** quiet confidence and altitude. The feeling of a disciplined
   craftsperson who also flies — calm, exact, with one breathtaking moment (the
   tonal ascent) that is motivated by the author's real story, never decorative.
-- **Restraint as luxury:** Apple / Loro Piana discipline. One accent (orange), one
+- **Restraint as luxury:** Apple / Loro Piana discipline. One accent (hazard red), one
   scenographic effect (the tonal transition), generous space. Everything else is
   quiet so the one loud thing tells the story.
 
@@ -67,9 +68,9 @@ journey, not a toggle (see `docs/adr/`, esp. ADR-0001, ADR-0004, ADR-0010).
 2. **One risk, justified.** The flight-driven tonal ascent is the only scenographic
    move; it earns its loudness by being the thing that actually tells the story.
    Everything else stays disciplined and quiet.
-3. **Show, don't tell.** Specificity over adjectives — real coordinates, real
-   stacks, real outcomes. Metadata carries truth (dates, VDS coordinates, altitude).
-4. **Orange is the heartbeat, never the wallpaper.** A single accent that is never
+3. **Show, don't tell.** Specificity over adjectives — real stacks, real
+   status, real outcomes. Metadata carries truth, including "not verified yet".
+4. **Hazard red is the heartbeat, never the wallpaper.** A single accent that is never
    diluted; the one place it is purely functional is marking position on the gauge.
 5. **Depth on demand.** Curated on the surface, deep when you dig — case studies
    open into long, shareable routes for those who want the full story.
@@ -77,7 +78,7 @@ journey, not a toggle (see `docs/adr/`, esp. ADR-0001, ADR-0004, ADR-0010).
 ## Accessibility & Inclusion
 
 - **WCAG 2.1 AA** is the floor (ADR-0009). Ink-on-paper and cream-on-night pass
-  comfortably; orange is an accent for large text/details, never small body copy —
+  comfortably; hazard red is an accent for large text/details, never small body copy —
   every pairing is checked against AA.
 - **Reduced motion is a first-class path,** not an afterthought: with
   `prefers-reduced-motion: reduce`, tonal transitions become instant and

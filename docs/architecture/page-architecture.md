@@ -14,7 +14,7 @@ daylight for sport and experiences before the night landing.
 02 · THE MOSAIC   — the puzzle index; tiles open into case studies[PAPER -> NIGHT · climb]
 03 · AI & PHYSICS — the serious core for a recruiter              [NIGHT  · cruise]
 04 · WORK & SCHOOL— projects, each enlarges                       [NIGHT  · cruise]
-05 · SKY & SPORT  — aviation/VDS, tennis, MTB; very visual        [NIGHT -> PAPER · descent]
+05 · SKY & SPORT  — flying (a goal), tennis, MTB; very visual        [NIGHT -> PAPER · descent]
 06 · EXPERIENCES  — curated storytelling -> archive on "dig deeper"[PAPER  · descent]
 07 · CONTACT      — one clear invitation                          [NIGHT  · night landing]
 ```

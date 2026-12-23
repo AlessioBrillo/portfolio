@@ -135,7 +135,7 @@ npm run typecheck && npm run lint && npm run format:check && npm test && npm run
      the measured numbers, then refresh the per-chunk inventory:
      `npm run bundle:check -- --update-baseline --origin "<reason>"`
      (the flag never raises budgets by itself)
-     - **Mandatory**: Update `origin` field with reason (e.g., "Added physics-of-flight case study, +12 kB entry chunk")
+     - **Mandatory**: Update `origin` field with reason (e.g., "Added a case study, +12 kB entry chunk")
      - Commit both baseline files with message: `chore: re-baseline bundle budget after <study> (ADR-0018)`
 4. Re-run full gate until green
 
@@ -177,7 +177,7 @@ npm run typecheck && npm run lint && npm run format:check && npm test && npm run
    investigate on `main`.
 5. Verify **all** of the above PLUS:
    - [ ] `www.<domain>` 301-redirects to the apex (canonical, ADR-0024)
-   - [ ] Canonical links present on case-study routes (`<link rel="canonical" href="https://<domain>/ai/transformer-italian-corpus">`)
+   - [ ] Canonical links present on case-study routes (`<link rel="canonical" href="https://<domain>/work/the-ascent">`)
    - [ ] `sitemap.xml` served at `https://<domain>/sitemap.xml` with correct URLs
    - [ ] `robots.txt` served with `Sitemap: https://<domain>/sitemap.xml`
    - [ ] OG image loads: `https://<domain>/og-image.png` (automatic: `postbuild` finalizes `dist/index.html` from `VITE_SITE_URL`, no code change)

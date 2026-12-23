@@ -8,17 +8,17 @@ const WHO_STATEMENTS: readonly WhoStatement[] = [
   {
     id: 'enterprising',
     title: 'Enterprising',
-    line: 'I ship end to end: a transformer trained from scratch, this site authored and deployed — each piece closed before the next opens.',
+    line: 'I build in the open: a sports tracker, firmware for a research wristband, and this site.',
   },
   {
     id: 'adventurous',
     title: 'Adventurous',
-    line: 'I fly ultralight aircraft on a VDS licence — altitude is a habit, and the sky is the narrative thread of this site.',
+    line: 'Flying is the long-term goal behind this site: a future ultralight licence. Tennis and mountain biking fill the rest of the week.',
   },
   {
     id: 'curious',
     title: 'Curious',
-    line: 'AI and physics, studied seriously and built hands-on: tokenizers, training runs, and the questions that survive them.',
+    line: 'Small transformers and what they learn, studied by training them and reading the results.',
   },
 ];
 

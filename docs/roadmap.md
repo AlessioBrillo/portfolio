@@ -14,10 +14,10 @@ read the [ADR index](adr/README.md).
   their own document head, code-split MDX bodies, error boundaries and exact
   scroll restoration (ADR-0005). The SPA-fallback contract is gated by
   `npm run deploy:check`.
-- **Phase 5 — content.** Five long-form studies: `transformer-italian-corpus`,
-  `grokking-modular-addition`, `physics-of-flight`, `work-the-ascent` and
-  `vds-licence`. The experiences archive is a real route with reverse-chronological
-  projection and automatic dedupe (ADR-0019).
+- **Phase 5 — content.** One published study, `the-ascent`. Four earlier studies
+  were withdrawn because they did not describe work the author could back up;
+  `public-claims.test.ts` guards against those claims returning. The experiences
+  archive is a real route (ADR-0019).
 - **Phase 6 — finishing.** Bundle budget (ADR-0018), photo-asset contract
   (ADR-0016), strict CSP/HSTS, OG card, canonical URLs and sitemap gated on
   `VITE_SITE_URL`, cookieless Plausible proxy (ADR-0013, ADR-0024), and the
@@ -25,7 +25,8 @@ read the [ADR index](adr/README.md).
 
 ## Now
 
-The code is launch-ready. What remains is owner input, not engineering:
+The content is being rebuilt around verifiable work: fewer bands, two languages,
+real photographs. Open inputs from the owner:
 
 | Input                                | Where it lands                                                |
 | ------------------------------------ | ------------------------------------------------------------- |
@@ -33,7 +34,6 @@ The code is launch-ready. What remains is owner input, not engineering:
 | Create the `privacy@` alias          | Derived automatically from the canonical origin               |
 | Publish the CV PDF                   | `RESUME_PDF` in `src/lib/site.ts` (ADR-0028)                  |
 | Supply real photographs              | `npm run images -- --src photos-src` (docs/content/photos.md) |
-| Sign off the aviation figures        | `src/content/case-studies/physics-of-flight.mdx`              |
 | Confirm DPA acceptance and retention | `docs/legal/analytics-assessment.md`                          |
 
 ## Gates

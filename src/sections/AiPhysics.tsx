@@ -11,13 +11,13 @@ interface AiPhysicsProps {
 
 /** 03 — The serious core for a recruiter. Rigorous, deep, case-study driven. */
 export function AiPhysics({ surface = 'scene' }: AiPhysicsProps): ReactElement {
-  const studies = getPublishedCaseStudies().filter((meta) => meta.domain === 'ai');
+  const studies = getPublishedCaseStudies();
 
   return (
     <Band id="ai-physics" ariaLabel="AI and physics" tone="night" surface={surface}>
       <SectionHeader
         eyebrow={`SECTOR 03 · CORE TELEMETRY · ${countLabel(studies.length, 'STUDY', 'STUDIES')}`}
-        title="Core Telemetry: Where the Thinking Shows"
+        title="Core Telemetry: Claims That Can Be Checked"
         intro="Problem → Approach → Result. Long-form case studies open as their own routes."
       />
       <ul className="mt-12 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2">

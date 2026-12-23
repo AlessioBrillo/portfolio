@@ -28,30 +28,6 @@ function studyKey(meta: Pick<CaseStudyMeta, 'domain' | 'slug'>): DomainKey {
  * the sitemap, and the prev/next navigation until it is added to the order.
  */
 export const CASE_STUDIES: Readonly<Record<DomainKey, CaseStudyEntry>> = {
-  'ai/transformer-italian-corpus': {
-    meta: {
-      slug: 'transformer-italian-corpus',
-      domain: 'ai',
-      title: 'A transformer on an Italian-language corpus',
-      role: 'Independent project',
-      year: '2025',
-      stack: ['PyTorch', 'Tokenizers', 'Python'],
-      summary: 'Training a small transformer from scratch on Italian text.',
-    },
-    load: () => import('./transformer-italian-corpus.mdx'),
-  },
-  'sky/vds-licence': {
-    meta: {
-      slug: 'vds-licence',
-      domain: 'sky',
-      title: 'The VDS licence, on purpose',
-      role: 'Personal discipline',
-      year: '2026',
-      stack: ['Ultralight aircraft', 'VDS licence'],
-      summary: 'Earning the Italian ultralight licence as a study in decision hygiene.',
-    },
-    load: () => import('./vds-licence.mdx'),
-  },
   'work/the-ascent': {
     meta: {
       slug: 'the-ascent',
@@ -65,39 +41,6 @@ export const CASE_STUDIES: Readonly<Record<DomainKey, CaseStudyEntry>> = {
     },
     load: () => import('./work-the-ascent.mdx'),
   },
-  'ai/grokking-modular-addition': {
-    meta: {
-      slug: 'grokking-modular-addition',
-      domain: 'ai',
-      title: 'In search of grokking: a positive-negative on modular addition',
-      role: 'Independent research',
-      year: '2026',
-      stack: ['PyTorch', 'Mechanistic interpretability', 'Python'],
-      summary:
-        'Three seeds, five thousand epochs, and an honest negative — the search for the grokking phase transition on modular addition.',
-    },
-    load: () => import('./grokking-modular-addition.mdx'),
-  },
-  /**
-   * The physics half of the AI & Physics core — the flight manual derived
-   * from first principles, companion to the VDS licence study. Published
-   * with the POH figures and the logbook example tracked as KNOWN_DEBT in
-   * the registry contract (same discipline as the corpus study's run-log
-   * numbers): the ledger entry self-expires the day the author fills them.
-   */
-  'ai/physics-of-flight': {
-    meta: {
-      slug: 'physics-of-flight',
-      domain: 'ai',
-      title: 'The physics of flight: owning the numbers in the flight manual',
-      role: 'Independent study',
-      year: '2026',
-      stack: ['Aerodynamics', 'Flight physics', 'VDS licence'],
-      summary:
-        'Deriving the flight manual from first principles — stall speed, glide and ground effect, in the ultralight regime.',
-    },
-    load: () => import('./physics-of-flight.mdx'),
-  },
 };
 
 /** The entry for a route pair, or `undefined` when the route is unknown. */
@@ -108,21 +51,13 @@ export function getCaseStudy(domain: CaseStudyDomain, slug: string): CaseStudyEn
 /**
  * Curated reading order for the published studies — the source of truth for
  * cross-study prev/next navigation, the build-time sitemap, and the
- * publish/draft boundary (ADR-0015, ADR-0017). The order is the mosaic's
- * narrative: the serious core first (all three AI studies — the language
- * one, the grokking one, the flight physics one), the engineered showcase
- * next, the sky closing the flight.
+ * publish/draft boundary (ADR-0015, ADR-0017). Only studies whose claims the
+ * repository itself can prove are published.
  *
  * Stored as a mutable object property to allow controlled mutation via
  * publishStudy/unpublishStudy while keeping the public API readonly.
  */
-const _publishedOrder: string[] = [
-  'ai/transformer-italian-corpus',
-  'ai/grokking-modular-addition',
-  'ai/physics-of-flight',
-  'work/the-ascent',
-  'sky/vds-licence',
-];
+const _publishedOrder: string[] = ['work/the-ascent'];
 
 /** Public readonly view of the published order. */
 export const PUBLISHED_ORDER: readonly string[] = _publishedOrder;

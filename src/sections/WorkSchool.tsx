@@ -17,13 +17,18 @@ export function WorkSchool({ surface = 'scene' }: WorkSchoolProps): ReactElement
     <Band id="work-school" ariaLabel="Work and school" tone="night" surface={surface}>
       <SectionHeader
         eyebrow={`SECTOR 04 · OPERATIONAL LOG · ${countLabel(entries.length, 'ENTRY', 'ENTRIES')}`}
-        title="Operational Log: Projects That Enlarge"
-        intro="Built end to end, from the first commit to the deploy that proves it."
+        title="Operational Log: Open Projects"
+        intro="Each card says what works today and what does not."
       />
       <ul className="mt-12 grid list-none grid-cols-1 gap-6 p-0 sm:grid-cols-2">
         {entries.map((entry) => (
           <li key={entry.id}>
-            <EntryCard title={entry.title} line={entry.line} meta={entry.year} href={entry.href} />
+            <EntryCard
+              title={entry.title}
+              line={entry.line}
+              meta={`${entry.status} · ${entry.year}`}
+              href={entry.href}
+            />
           </li>
         ))}
       </ul>

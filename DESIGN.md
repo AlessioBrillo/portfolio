@@ -149,7 +149,7 @@ A single-archetype Swiss Industrial Print palette (ADR-0021): matte newsprint da
 
 ### Named Rules
 
-**The Real-Data Rule.** The mono label carries true information — `45.6306° N · 8.7281° E — VDS`, a date, an altitude, a stack, a revision — never a decorative kicker. If the eyebrow does not say something true, it does not ship.
+**The Real-Data Rule.** The mono label carries true information — a project status, a date, an altitude, a stack, a revision — never a decorative kicker. If the eyebrow does not say something true, it does not ship.
 
 **The Semantic Element Rule.** Eyebrows use `<data>`, `<samp>`, `<kbd>` per content type — never generic `<span>`. Telemetry is machine-readable.
 

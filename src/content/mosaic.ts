@@ -11,9 +11,9 @@ import type { MosaicEntry } from '@/types/domain';
 const MOSAIC_ENTRIES: readonly MosaicEntry[] = [
   {
     id: 'ai-physics',
-    title: 'AI & Physics',
-    line: 'The serious core.',
-    href: '/ai/transformer-italian-corpus',
+    title: 'Studies',
+    line: 'What this site can prove about itself.',
+    href: '/work/the-ascent',
   },
   {
     id: 'projects',
@@ -24,8 +24,8 @@ const MOSAIC_ENTRIES: readonly MosaicEntry[] = [
   {
     id: 'sky',
     title: 'Sky',
-    line: 'Aviation and the VDS licence.',
-    href: '/sky/vds-licence',
+    line: 'Aviation as a goal.',
+    href: '#sky-sport',
   },
   { id: 'tennis', title: 'Tennis', line: 'Discipline on the court.', href: '#sky-sport' },
   { id: 'mtb', title: 'MTB', line: 'Lines down the mountain.', href: '#sky-sport' },

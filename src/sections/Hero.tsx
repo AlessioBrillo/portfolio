@@ -40,7 +40,7 @@ export function Hero({ surface = 'scene' }: HeroProps): ReactElement {
       <div className="flex min-h-[80vh] flex-col justify-center gap-8">
         <p className={`flex items-center gap-3 ${rise()}`}>
           <span aria-hidden className="h-px w-8 bg-accent" />
-          <Eyebrow as="data">[ 45.63° N · 8.72° E — VDS ]</Eyebrow>
+          <Eyebrow as="data">[ The Ascent ]</Eyebrow>
         </p>
 
         <h1
@@ -52,8 +52,8 @@ export function Hero({ surface = 'scene' }: HeroProps): ReactElement {
         <p
           className={`max-w-[60ch] font-sans text-[length:var(--text-body)] leading-[var(--leading-relaxed)] text-ink ${rise()}`}
         >
-          Student of AI and physics. I build things, fly small aircraft, and chase the next hard
-          problem.
+          Student and builder of open-source software and hardware, curious about AI, physics and
+          flight.
         </p>
 
         <ul className={`flex list-none flex-wrap gap-x-8 gap-y-3 p-0 ${rise()}`}>

@@ -52,11 +52,7 @@ describe('home content truth', () => {
       countLabel(getExperienceEntries().length, 'RECORD'),
       countLabel(getSportEntries().length, 'DISCIPLINE'),
       countLabel(getProjectEntries().length, 'ENTRY', 'ENTRIES'),
-      countLabel(
-        getPublishedCaseStudies().filter((meta) => meta.domain === 'ai').length,
-        'STUDY',
-        'STUDIES',
-      ),
+      countLabel(getPublishedCaseStudies().length, 'STUDY', 'STUDIES'),
     ];
     for (const label of labels) {
       expect(screen.getByText(new RegExp(label, 'i'))).toBeInTheDocument();

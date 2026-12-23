@@ -109,7 +109,7 @@ test.describe('case study routes', () => {
     // the mosaic grow with content (Phase 5), so a fixed offset would land on
     // different sections per breakpoint — and Playwright's actionability
     // scroll would silently change the position the back button must restore.
-    const tile = page.getByRole('link', { name: /AI & Physics/ });
+    const tile = page.getByRole('link', { name: /What this site can prove/ });
     await tile.scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollTo(0, Math.max(0, window.scrollY - 150)));
     await page.waitForTimeout(150);
@@ -117,7 +117,7 @@ test.describe('case study routes', () => {
     expect(before).toBeGreaterThan(200);
 
     await tile.click();
-    await expect(page).toHaveURL(/\/ai\/transformer-italian-corpus$/);
+    await expect(page).toHaveURL(/\/work\/the-ascent$/);
 
     await page.goBack();
     await expect(page).toHaveURL('/');

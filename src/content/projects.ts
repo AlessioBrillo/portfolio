@@ -1,25 +1,34 @@
 import type { ProjectEntry } from '@/types/domain';
 
 /**
- * The work & school band (04). Curated data, separate from the presentation
- * shell; ids are stable anchors for tests and analytics. Entries with an
- * `href` must follow the /{domain}/{slug} case-study route shape (asserted in
- * projects.test.ts).
+ * The work & school band (04): real repositories, each with an honest status.
+ * The status wording mirrors the repository's own README/description; update
+ * it here when the project moves on. Ids are stable anchors for tests.
  */
 const PROJECT_ENTRIES: readonly ProjectEntry[] = [
   {
-    id: 'the-ascent',
-    title: 'The Ascent',
-    line: 'This portfolio — a scroll-driven tonal flight in React 19, TypeScript and a layout-driven scroll engine.',
+    id: 'averyn',
+    title: 'Averyn',
+    line: 'An open-source, self-hostable sports tracker for Android, iOS and the web. Covered by automated tests, not yet verified on real phones.',
     year: '2026',
-    href: '/work/the-ascent',
+    status: 'Pre-alpha',
+    href: 'https://github.com/AlessioBrillo/averyn',
   },
   {
-    id: 'transformer-italian-corpus',
-    title: 'A transformer on Italian',
-    line: 'A small transformer trained from scratch on an Italian-language corpus.',
-    year: '2025',
-    href: '/ai/transformer-italian-corpus',
+    id: 'synapse-24',
+    title: 'SYNAPSE-24',
+    line: 'Firmware and signal pipeline for an open research wristband (ECG, PPG, IMU). Tested on public datasets and a simulated band; it has not run on real hardware yet. Not a medical device.',
+    year: '2026',
+    status: 'Pre-hardware',
+    href: 'https://github.com/AlessioBrillo/SYNAPSE-24',
+  },
+  {
+    id: 'from-gradient-to-transformer',
+    title: 'From gradient to transformer',
+    line: 'Training small transformers and reverse-engineering what they learn, negative results included. Every public number traces to a committed run.',
+    year: '2026',
+    status: 'In progress',
+    href: 'https://github.com/AlessioBrillo/from-gradient-to-transformer',
   },
 ];
 

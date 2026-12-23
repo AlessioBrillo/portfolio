@@ -1,13 +1,13 @@
 # Content — Section by Section (Copy Direction, EN)
 
-> Voice: active, sober, specific. Never sell with adjectives — _show_. "I trained
-> a transformer on an Italian-language corpus" beats "passionate AI enthusiast".
+> Voice: active, sober, specific. Never sell with adjectives — _show_. "Tested
+> on a simulated band, not on hardware yet" beats "passionate AI enthusiast".
 
 **00 · Hero.** No template "big number". Name in Archivo Black + a one-line manifesto.
 Tone: intelligent, high-impact. Direction:
 
-> _"Student of AI and physics. I build things, fly small aircraft, and chase the
-> next hard problem."_
+> _"Student and builder of open-source software and hardware, curious about AI,
+> physics and flight."_
 > Below it, a micro mono eyebrow with the current role.
 
 **01 · Who.** The three adjectives made concrete, not listed: three short
@@ -22,7 +22,7 @@ approach -> result. Where you prove "growing but serious".
 **04 · Work & School.** School and work projects. Light grid, each enlarges. If
 anything is confidential: anonymise ("a client in X") or omit.
 
-**05 · Sky & Sport.** Aviation + the **VDS licence** (ultralight pilot), tennis,
+**05 · Sky & Sport.** Flying (a passion; the licence is a **future goal**), tennis,
 MTB. Visual when real photos land; until then the slots show honest labels.
 Hazard red is the only accent. Aviation is also
 the narrative thread of the whole site; close the circle.
